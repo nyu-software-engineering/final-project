@@ -2,6 +2,16 @@
 
 An exercise to put to practice software development teamwork, database integration, containers, deployment, and CI/CD pipelines.
 
+## Team repository
+
+Your team works from a single shared GitHub repository.
+
+To create it, exactly one member of the team - decide among yourselves who - clicks the `Fork` button on this repository to make a copy of it in their own GitHub account. That member then gives the rest of the team access to it: in the new repository's `Settings` tab, under `Collaborators and teams`, add each teammate and the course admins by their GitHub usernames. Everyone else clones that one shared repository, rather than making further copies of their own.
+
+All code changes are made in feature branches within that one repository and merged by pull request. Because the team's repository is a fork of this one, GitHub will set the `base repository` of a new pull request to this repository rather than to your team's - change it back to your own team's repository, or your teammates will not be able to review or merge your work.
+
+Post the web address of the team's repository in the team's Discord channel once it exists. That is how the work is submitted.
+
 ## Requirements
 
 This is an open-ended exercise for you to show your mastery of software engineering, with some specific requirements:
