@@ -10,7 +10,7 @@ To create it, exactly one member of the team - decide among yourselves who - cli
 
 All code changes are made in feature branches within that one repository and merged by pull request. Because the team's repository is a fork of this one, GitHub will set the `base repository` of a new pull request to this repository rather than to your team's - change it back to your own team's repository, or your teammates will not be able to review or merge your work.
 
-Post the web address of the team's repository in the team's Discord channel once it exists. That is how the work is submitted.
+Share the web address of the team's repository using the messaging app specified by your instructor, posting it wherever the instructor has directed. That is how the work is submitted.
 
 ## Requirements
 
