@@ -1,0 +1,69 @@
+name: Deploy to DigitalOcean
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brute-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_HOST != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for both Docker Hub images
+        shell: bash
+        run: |
+          for attempt in {1..30}; do
+            if docker buildx imagetools inspect "nihalsundari06/brute-web-app:$GITHUB_SHA" >/dev/null 2>&1 &&
+               docker buildx imagetools inspect "nihalsundari06/brute-backend:$GITHUB_SHA" >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 10
+          done
+
+          echo "Both images were not available for commit $GITHUB_SHA."
+          exit 1
+
+      - name: Deploy and check health
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          main_sha="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$main_sha" != "$GITHUB_SHA" ]; then
+            echo "A newer commit is on main. Skipping this deployment."
+            exit 0
+          fi
+
+          : "${DEPLOY_SSH_KEY:?Set the DEPLOY_SSH_KEY secret}"
+          : "${DEPLOY_KNOWN_HOSTS:?Set the DEPLOY_KNOWN_HOSTS secret}"
+
+          install -d -m 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/brute_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          scp -i ~/.ssh/brute_deploy -o StrictHostKeyChecking=yes \
+            compose.deploy.yaml "deploy@$DEPLOY_HOST:/opt/brute/"
+
+          ssh -i ~/.ssh/brute_deploy -o StrictHostKeyChecking=yes \
+            "deploy@$DEPLOY_HOST" "IMAGE_TAG=$GITHUB_SHA bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd /opt/brute
+          docker compose -f compose.deploy.yaml pull
+          docker compose -f compose.deploy.yaml up -d --wait
+          curl -fsS --retry 5 --retry-delay 2 --retry-connrefused \
+            http://127.0.0.1:5000/health
+          REMOTE
