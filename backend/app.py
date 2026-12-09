@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, request 
+from flask import Flask, request
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from rooms import create_room
@@ -22,9 +22,10 @@ def health():
         return {"status": "unavailable", "dependency": "mongodb"}, 503
 
     return {"status": "ok"}
+
+
 @app.post("/rooms")
 def create_room_endpoint():
-    """Create a multiplayer game room."""
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):

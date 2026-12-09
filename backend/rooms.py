@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from pymongo.errors import DuplicateKeyError
 
+
 def generate_room_code():
     return str(secrets.randbelow(900000) + 100000)
 
@@ -44,6 +45,8 @@ def build_room(nickname, room_code):
         "current_round": 0,
         "created_at": datetime.now(timezone.utc),
     }
+
+
 def create_room(collection, nickname):
     nickname = validate_nickname(nickname)
 
