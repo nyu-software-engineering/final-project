@@ -1,7 +1,7 @@
 import secrets
 import uuid
 from datetime import datetime, timezone
-
+from pymongo.errors import DuplicateKeyError
 
 def generate_room_code():
     return str(secrets.randbelow(900000) + 100000)
@@ -44,3 +44,27 @@ def build_room(nickname, room_code):
         "current_round": 0,
         "created_at": datetime.now(timezone.utc),
     }
+def create_room(collection, nickname):
+    nickname = validate_nickname(nickname)
+
+    collection.create_index("room_code", unique=True)
+
+    for _ in range(10):
+        room_code = generate_room_code()
+        room = build_room(nickname, room_code)
+
+        try:
+            collection.insert_one(room)
+            return room
+        except DuplicateKeyError:
+            continue
+
+    raise RuntimeError("Unable to generate a unique room code.")
+
+
+def find_room(collection, room_code):
+    """Find an existing room by its game PIN."""
+    return collection.find_one(
+        {"room_code": room_code},
+        {"_id": 0},
+    )
