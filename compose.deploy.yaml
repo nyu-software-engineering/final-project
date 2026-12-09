@@ -1,0 +1,30 @@
+services:
+  web-app:
+    image: nihalsundari06/brute-web-app:${IMAGE_TAG:-latest}
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
+
+  backend:
+    image: nihalsundari06/brute-backend:${IMAGE_TAG:-latest}
+    environment:
+      MONGO_URI: ${MONGO_URI:-mongodb://mongodb:27017/}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  mongodb:
+    image: mongo:8
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping: 1})"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mongodb_data:
