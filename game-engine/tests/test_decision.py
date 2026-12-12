@@ -6,10 +6,12 @@ from engine.decision import (
     continue_line,
     decide,
     hand_strength,
+    invested,
     lateness,
     position_discount,
     raise_line,
     raise_size,
+    stubborn_discount
 )
 from engine.validate import SLIDER_KEYS
 ROYAL_BOARD = ["Ah", "Kh", "Qh", "Jh", "Th"]
@@ -144,3 +146,27 @@ def test_position_loosens_late_play(seat, expected):
 def test_position_slider_off_ignores_seat():
     view = make_view(["As", "Ah"], seats_after_button=0)
     assert position_discount(view, sliders(position=0)) == 0
+
+def mine(amount):
+    return {"street": "flop", "bot_id": "me", "action": "call", "amount": amount, "reason": ""}
+
+
+def test_invested_counts_only_own_chips():
+    other = {"street": "flop", "bot_id": "x", "action": "bet", "amount": 500, "reason": ""}
+    view = make_view(["As", "Ah"], actions=[mine(20), other, mine(80)])
+    assert invested(view) == 100
+
+
+@pytest.mark.parametrize("stubbornness, expected", [(1.0, "call"), (0.0, "fold")])
+def test_stubborn_bots_call_once_invested(stubbornness, expected):
+    view = make_view(
+        ["2c", "3d"], ROYAL_BOARD, street="river", to_call=700, pot=600,
+        players_in=2, actions=[mine(500)],
+    )
+    action, _, _ = decide(view, sliders(stubbornness=stubbornness), random.Random(1), trials=10)
+    assert action == expected
+
+
+def test_no_stubbornness_before_investing():
+    view = make_view(["2c", "3d"], to_call=200)
+    assert stubborn_discount(view, sliders(stubbornness=1)) == 0.0
