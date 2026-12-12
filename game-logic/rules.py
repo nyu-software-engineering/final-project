@@ -9,7 +9,11 @@ State layout (one game):
 """
 
 import copy
+import random
+
 import config
+
+DIRECTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]  # Up, down, left, right
 
 
 class GameError(Exception):
@@ -42,6 +46,61 @@ def _check_coins(state, cost):
     """Raise GameError if the player can't pay the energy cost"""
     if state["coins"] < cost:
         raise GameError("Not enough coins")
+
+
+def _update_crops(state):
+    """Grow, eat, or rot each crop
+
+    Ripe + bug: eaten (score penalty). Ripe, no bug: rots
+    Unripe + bug: no growth. Unripe, no bug: grows one stage
+    """
+    for row in state["plots"]:
+        for plot in row:
+            if plot["crop"] is None:
+                continue
+            if plot["crop"] >= config.RIPE_GROWTH:
+                if plot["bug"]:
+                    state["score"] = max(0, state["score"] - config.EAT_PENALTY)
+                plot["crop"] = None
+            elif not plot["bug"]:
+                plot["crop"] += 1
+
+
+def _spread_bugs(state, rng):
+    """Give each bug a chance to spread to one random orthogonal neighbor"""
+    plots = state["plots"]
+
+    # Collect bug plots today, so only existing ones can spread
+    bugs = []
+    for row, plots_row in enumerate(plots):
+        for col, plot in enumerate(plots_row):
+            if plot["bug"]:
+                bugs.append((row, col))
+
+    # Go through bug plots, run the spread chance, and randomly pick a direction
+    # If invalid it just won't spread, it won't reroll, might want to change this
+    for row, col in bugs:
+        if rng.random() < config.SPREAD_CHANCE:
+            d_row, d_col = rng.choice(DIRECTIONS)
+            new_row, new_col = row + d_row, col + d_col
+            if 0 <= new_row <= len(plots) and 0 <= new_col <= len(plots[0]):
+                plots[new_row][new_col]["bug"] = True
+
+
+def _spawn_bug(state, rng):
+    """Add a bug on a random bug-free plot once the game is far enough along"""
+    if state["day"] < config.BUGS_START_AFTER_DAY:
+        return
+
+    free = []
+    for row, plots_row in enumerate(state["plots"]):
+        for col, plot in enumerate(plots_row):
+            if not plot["bug"]:
+                free.append((row, col))
+
+    if free:
+        row, col = rng.choice(free)
+        state["plots"][row][col]["bug"] = True
 
 
 def new_game():
@@ -117,4 +176,77 @@ def swat(state, row, col):
     new_state["energy"] -= config.SWAT_ENERGY
     new_state["score"] += config.SWAT_SCORE
     new_state["plots"][row][col]["bug"] = False
+    return new_state
+
+
+def end_day(state, rng=random):
+    """Run the end-of-day steps, then start the next day with full energy
+
+    `rng` is anything with random() and choice(), so tests can control chance
+    """
+    _check_active(state)
+    new_state = copy.deepcopy(state)
+    _update_crops(new_state)
+    _spread_bugs(new_state, rng)
+    _spawn_bug(new_state, rng)
+    if new_state["day"] >= config.SEASON_DAYS:
+        new_state["status"] = "finished"
+        return new_state
+    new_state["day"] += 1
+    new_state["energy"] = new_state["max_energy"]
+    return new_state
+
+
+def upgrade_energy(state):
+    """Buy more max energy. The price rises with each upgrade bought"""
+    _check_active(state)
+    bought = (state["max_energy"] - config.START_ENERGY) // config.ENERGY_UPGRADE_AMOUNT
+    if state["max_energy"] >= config.MAX_ENERGY or bought >= len(
+        config.ENERGY_UPGRADE_COSTS
+    ):
+        raise GameError("Energy is already at the maximum")
+    cost = config.ENERGY_UPGRADE_COSTS[bought]
+    if state["coins"] < cost:
+        raise GameError("Not enough coins")
+
+    new_state = copy.deepcopy(state)
+    new_state["coins"] -= cost
+    new_state["max_energy"] += config.ENERGY_UPGRADE_AMOUNT
+    return new_state
+
+
+def expand_field(state):
+    """Grow the field by one row and one column of empty plots"""
+    _check_active(state)
+    size = len(state["plots"])
+    if size >= config.GRID_MAX:
+        raise GameError("The field is already at its maximum size")
+    cost = config.EXPAND_COSTS[size + 1]
+    if state["coins"] < cost:
+        raise GameError("Not enough coins")
+
+    new_state = copy.deepcopy(state)
+    new_state["coins"] -= cost
+    for row in new_state["plots"]:
+        row.append({"crop": None, "bug": False})
+    new_state["plots"].append([{"crop": None, "bug": False} for _ in range(size + 1)])
+    return new_state
+
+
+def submit_initials(state, initials):
+    """Save the player's 3 initials once the season is over"""
+    if state["status"] != "finished":
+        raise GameError("The season isn't over yet")
+    if state["player"] is not None:
+        raise GameError("Initials have already been submitted")
+    if not (
+        isinstance(initials, str)
+        and len(initials) == 3
+        and initials.isascii()  # Refuses accent marks
+        and initials.isalpha()
+    ):
+        raise GameError("Initials must be exactly 3 letters")
+
+    new_state = copy.deepcopy(state)
+    new_state["player"] = initials.upper()
     return new_state
