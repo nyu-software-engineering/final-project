@@ -28,7 +28,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest --cov=app --cov=engine --cov-report=term-missing --cov-fail-under=80
 
-    build:
+  build:
     needs: test
     runs-on: ubuntu-latest
     env:
