@@ -147,3 +147,14 @@ dmypy.json
 
 # Cython debug symbols
 cython_debug/
+
+.env.*
+!env.example
+*.pem
+*.key
+deploy_key
+deploy_key.pub
+id_ed25519*
+id_rsa*
+
+docker-compose.override.yml
