@@ -47,3 +47,9 @@ Decided by Rishi. A pull request linked to an issue moves its card to Awaiting r
 
 ## 2026-12-11: One pull request closes one issue
 Decided by Rishi. Each pull request has one `Closes #<number>` and covers only that issue's scope, and the reviewer sends back one that does not. This keeps pull requests small enough to review and ties each card to its change. Other option: one pull request for several related issues.
+
+## 2026-12-12: Each service keeps test tools in requirements-dev.txt
+Decided by Christina. requirements.txt holds only what the service needs to run, and requirements-dev.txt adds pytest, mongomock, black and pylint. This keeps the Docker images small, and CI installs both. Other option: one requirements.txt, as architecture.md lists, which puts test tools in the image. Chosen for smaller images; #10 (submission-service) should do the same.
+
+## 2026-12-12: All services use Python 3.14
+Decided by Christina. The docs say every service and CI must use the same Python version, but they don't name one, and #10 and #12 need to match game-web. I chose 3.14 because it matches my computer, so local tests, CI and the Docker image all run the same version. Other option: 3.12, the newest version mongomock lists, which would mean installing an older Python to test locally. Claude checked that mongomock works on 3.14 before we committed to it. If a teammate can't use 3.14, we can still change it, since it's one line in each Dockerfile at this stage.

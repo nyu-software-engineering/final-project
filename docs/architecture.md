@@ -356,7 +356,9 @@ game-web/
   static/
   tests/
   Dockerfile
-  requirements.txt
+  .dockerignore            what stays out of the image
+  requirements.txt         what the service needs to run
+  requirements-dev.txt     adds the test and lint tools
   pytest.ini
 submission-service/
   app/
