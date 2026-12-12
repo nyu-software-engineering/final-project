@@ -48,8 +48,14 @@ def test_blackjack_stage_integration():
     run["current_game"] = "blackjack"
     run["blackjack_state"] = {
         "deck": [],
-        "player_hand": [{"rank": "10", "suit": "Hearts"}, {"rank": "K", "suit": "Clubs"}],
-        "dealer_hand": [{"rank": "10", "suit": "Diamonds"}, {"rank": "7", "suit": "Spades"}],
+        "player_hand": [
+            {"rank": "10", "suit": "Hearts"},
+            {"rank": "K", "suit": "Clubs"},
+        ],
+        "dealer_hand": [
+            {"rank": "10", "suit": "Diamonds"},
+            {"rank": "7", "suit": "Spades"},
+        ],
         "player_total": 20,
         "dealer_total": 17,
         "status": "playing",

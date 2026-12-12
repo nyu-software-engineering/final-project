@@ -19,9 +19,28 @@ def test_create_deck():
 
 def test_calculate_total_with_aces():
     """Aces should count as 11 unless the hand would bust."""
-    assert calculate_total([{"rank": "A", "suit": "Spades"}, {"rank": "K", "suit": "Hearts"}]) == 21
-    assert calculate_total([{"rank": "A", "suit": "Spades"}, {"rank": "9", "suit": "Hearts"}, {"rank": "5", "suit": "Clubs"}]) == 15
-    assert calculate_total([{"rank": "A", "suit": "Spades"}, {"rank": "A", "suit": "Hearts"}]) == 12
+    assert (
+        calculate_total(
+            [{"rank": "A", "suit": "Spades"}, {"rank": "K", "suit": "Hearts"}]
+        )
+        == 21
+    )
+    assert (
+        calculate_total(
+            [
+                {"rank": "A", "suit": "Spades"},
+                {"rank": "9", "suit": "Hearts"},
+                {"rank": "5", "suit": "Clubs"},
+            ]
+        )
+        == 15
+    )
+    assert (
+        calculate_total(
+            [{"rank": "A", "suit": "Spades"}, {"rank": "A", "suit": "Hearts"}]
+        )
+        == 12
+    )
 
 
 def test_start_blackjack():
@@ -36,8 +55,14 @@ def test_hit_bust():
     """Hitting past 21 should set status to loss."""
     state = {
         "deck": [{"rank": "10", "suit": "Spades"}],
-        "player_hand": [{"rank": "10", "suit": "Hearts"}, {"rank": "8", "suit": "Clubs"}],
-        "dealer_hand": [{"rank": "7", "suit": "Diamonds"}, {"rank": "9", "suit": "Spades"}],
+        "player_hand": [
+            {"rank": "10", "suit": "Hearts"},
+            {"rank": "8", "suit": "Clubs"},
+        ],
+        "dealer_hand": [
+            {"rank": "7", "suit": "Diamonds"},
+            {"rank": "9", "suit": "Spades"},
+        ],
         "player_total": 18,
         "dealer_total": 16,
         "status": "playing",
@@ -51,8 +76,14 @@ def test_stand_outcomes():
     """Standing resolves dealer draws and determines win, loss, or push."""
     base_state = {
         "deck": [{"rank": "10", "suit": "Clubs"}],
-        "player_hand": [{"rank": "10", "suit": "Hearts"}, {"rank": "9", "suit": "Clubs"}],
-        "dealer_hand": [{"rank": "10", "suit": "Diamonds"}, {"rank": "6", "suit": "Spades"}],
+        "player_hand": [
+            {"rank": "10", "suit": "Hearts"},
+            {"rank": "9", "suit": "Clubs"},
+        ],
+        "dealer_hand": [
+            {"rank": "10", "suit": "Diamonds"},
+            {"rank": "6", "suit": "Spades"},
+        ],
         "player_total": 19,
         "dealer_total": 16,
         "status": "playing",
@@ -63,8 +94,14 @@ def test_stand_outcomes():
 
     push_state = {
         "deck": [],
-        "player_hand": [{"rank": "10", "suit": "Hearts"}, {"rank": "8", "suit": "Clubs"}],
-        "dealer_hand": [{"rank": "10", "suit": "Diamonds"}, {"rank": "8", "suit": "Spades"}],
+        "player_hand": [
+            {"rank": "10", "suit": "Hearts"},
+            {"rank": "8", "suit": "Clubs"},
+        ],
+        "dealer_hand": [
+            {"rank": "10", "suit": "Diamonds"},
+            {"rank": "8", "suit": "Spades"},
+        ],
         "player_total": 18,
         "dealer_total": 18,
         "status": "playing",
