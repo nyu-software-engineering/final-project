@@ -1,8 +1,9 @@
 import random
 
-from engine.decision import continue_line, hand_strength, raise_line, raise_size
-from engine.validate import SLIDER_KEYS
+import pytest
 
+from engine.decision import continue_line, decide, hand_strength, raise_line, raise_size
+from engine.validate import SLIDER_KEYS
 ROYAL_BOARD = ["Ah", "Kh", "Qh", "Jh", "Th"]
 
 
@@ -70,3 +71,45 @@ def test_bet_size_scales_with_pot():
 def test_raise_size_capped_at_stack():
     view = make_view(["As", "Ah"], max_raise_to=60)
     assert raise_size(view, sliders(bet_size=1)) == 60
+
+@pytest.mark.parametrize("tightness, expected", [(0.0, "call"), (0.9, "fold")])
+def test_tightness_decides_whether_to_play(tightness, expected):
+    action, _, _ = decide(make_view(["9h", "8h"]), sliders(tightness=tightness), random.Random(1))
+    assert action == expected
+
+
+@pytest.mark.parametrize("aggression, expected", [(1.0, "raise"), (0.0, "call")])
+def test_aggression_decides_whether_to_raise(aggression, expected):
+    action, _, _ = decide(make_view(["As", "Ks"]), sliders(aggression=aggression), random.Random(1))
+    assert action == expected
+
+
+def test_raise_uses_bet_size():
+    action, raise_to, reason = decide(
+        make_view(["As", "Ah"]), sliders(bet_size=0), random.Random(1)
+    )
+    assert (action, raise_to) == ("raise", 50)
+    assert "raising to 50" in reason
+
+
+def test_checks_when_free_and_weak():
+    action, _, reason = decide(make_view(["7h", "2d"], to_call=0), sliders(), random.Random(1))
+    assert action == "check"
+    assert "checking" in reason
+
+
+def test_calls_when_raising_not_allowed():
+    action, _, _ = decide(make_view(["As", "Ah"], can_raise=False), sliders(), random.Random(1))
+    assert action == "call"
+
+
+def test_folds_split_pot_to_big_bet_but_calls_small_one():
+    big = make_view(["2c", "3d"], ROYAL_BOARD, street="river", to_call=300, pot=100, players_in=2)
+    small = make_view(["2c", "3d"], ROYAL_BOARD, street="river", to_call=10, pot=100, players_in=2)
+    assert decide(big, sliders(), random.Random(1), trials=10)[0] == "fold"
+    assert decide(small, sliders(), random.Random(1), trials=10)[0] == "call"
+
+
+def test_raises_the_nuts_on_the_river():
+    view = make_view(["Ah", "Kh"], ["Qh", "Jh", "Th", "2c", "3d"], street="river", to_call=0, pot=100)
+    assert decide(view, sliders(aggression=0), random.Random(1), trials=10)[0] == "raise"

@@ -23,3 +23,17 @@ def raise_size(view, sliders):
     options = view["options"]
     fraction = 0.33 + 0.9 * sliders["bet_size"]
     return min(options["max_raise_to"], options["min_raise_to"] + round(fraction * view["pot"]))
+
+def decide(view, sliders, rng, trials=50):
+    options = view["options"]
+    strength = hand_strength(view, rng, trials)
+    need = 0.0 if options["can_check"] else continue_line(view, sliders)
+    line = max(raise_line(sliders), need)
+    if options["can_raise"] and strength >= line:
+        raise_to = raise_size(view, sliders)
+        return "raise", raise_to, f"strength {strength:.2f} over raise line {line:.2f}, raising to {raise_to}"
+    if options["can_check"]:
+        return "check", 0, f"strength {strength:.2f} under raise line {line:.2f}, checking"
+    if strength >= need:
+        return "call", 0, f"strength {strength:.2f} worth the price {need:.2f}, calling"
+    return "fold", 0, f"strength {strength:.2f} under {need:.2f}, folding"
