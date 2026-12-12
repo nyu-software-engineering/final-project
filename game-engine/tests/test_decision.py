@@ -3,6 +3,7 @@ import random
 import pytest
 
 from engine.decision import (
+    bluff_chance,
     continue_line,
     decide,
     hand_strength,
@@ -170,3 +171,38 @@ def test_stubborn_bots_call_once_invested(stubbornness, expected):
 def test_no_stubbornness_before_investing():
     view = make_view(["2c", "3d"], to_call=200)
     assert stubborn_discount(view, sliders(stubbornness=1)) == 0.0
+
+class FixedRoll(random.Random):
+    def __init__(self, roll):
+        super().__init__(0)
+        self.roll = roll
+
+    def random(self):
+        return self.roll
+
+
+def test_bluff_chance_halved_facing_bet():
+    assert bluff_chance(make_view(["7h", "2d"], to_call=0), sliders(bluff=1)) == pytest.approx(0.3)
+    assert bluff_chance(make_view(["7h", "2d"], to_call=20), sliders(bluff=1)) == pytest.approx(0.15)
+
+
+def test_bluffs_when_checked_to():
+    view = make_view(["7h", "2d"], to_call=0)
+    action, _, reason = decide(view, sliders(bluff=1), FixedRoll(0.2))
+    assert action == "raise"
+    assert "bluffing" in reason
+
+
+def test_no_bluff_when_roll_misses():
+    view = make_view(["7h", "2d"], to_call=0)
+    assert decide(view, sliders(bluff=1), FixedRoll(0.5))[0] == "check"
+
+
+def test_bluffs_less_facing_a_bet():
+    view = make_view(["7h", "2d"], to_call=20)
+    assert decide(view, sliders(bluff=1), FixedRoll(0.2))[0] == "fold"
+
+
+def test_zero_bluff_never_bluffs():
+    view = make_view(["7h", "2d"], to_call=0)
+    assert decide(view, sliders(bluff=0), FixedRoll(0.0))[0] == "check"
