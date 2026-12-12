@@ -17,3 +17,5 @@ def test_slug_has_4_char_ending():
 def test_empty_name_uses_default():
     slug = make_slug("???")
     assert slug.startswith("household-")
+
+# later on should do a test to ensure unique generation but uniqueness is handled in issue 2.7 
