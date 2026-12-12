@@ -1,5 +1,6 @@
 """Web app serves the game pages. Game data comes from the game-logic API"""
 
+import importlib
 import os
 import secrets
 import sys
@@ -8,12 +9,16 @@ from pathlib import Path
 from flask import Flask, flash, jsonify, redirect, render_template, session, url_for
 
 # Share the pure game rules with the standalone web server.
-sys.path.append(str(Path(__file__).resolve().parents[1] / "game-logic"))
-import rules
+GAME_LOGIC = Path(__file__).resolve().parents[1] / "game-logic"
+sys.path.insert(0, str(GAME_LOGIC))
+try:
+    rules = importlib.import_module("rules")
+finally:
+    sys.path.pop(0)
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_bytes(32)
-app.config.from_pyfile("../game-logic/config.py")
+app.config.from_pyfile(str(GAME_LOGIC / "config.py"))
 app.config["GAME_API_URL"] = os.environ.get("GAME_API_URL", "http://localhost:5001")
 
 
