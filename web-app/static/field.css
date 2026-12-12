@@ -1,0 +1,112 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #a9d575;
+}
+
+#field {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(84vmin, 432px);
+  gap: clamp(4px, 1vmin, 8px);
+}
+
+.plot {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background: #bf794b;
+  border: 3px solid #75432e;
+  border-radius: 8px;
+}
+
+.plot img {
+  width: min(64px, 60%);
+  image-rendering: pixelated;
+}
+
+.plot img + .bug {
+  position: absolute;
+  bottom: 3%;
+  right: 2%;
+  width: 44%;
+  filter: drop-shadow(1px 2px 1px #492a1c);
+}
+
+.plot img[src$="stage-0.png"] {
+  /* The sprite's seeds sit in the lower half of the tile. */
+  transform: translateY(-20%);
+}
+
+body {
+  grid-template-rows: auto 1fr;
+  font-family: system-ui, sans-serif;
+  color: #492a1c;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 20px 0;
+  width: min(86vw, 560px);
+  padding: 14px;
+  background: #fff1c9;
+  border: 3px solid #75432e;
+  border-radius: 12px;
+}
+
+dl {
+  display: flex;
+  flex: 1 1 300px;
+  margin: 0;
+  text-align: center;
+}
+
+dl div { flex: 1; }
+dl div + div { border-left: 2px solid #e2c18e; }
+dt { font-size: 0.85rem; font-weight: 700; }
+dd { margin: 0; font: bold 1.5rem monospace; }
+
+button {
+  background: #ad3535;
+  color: white;
+  border: 2px solid #702421;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font: bold 1rem system-ui, sans-serif;
+  cursor: pointer;
+}
+
+button:hover:enabled { text-decoration: underline; }
+header form:last-child button {
+  background: #fff1c9;
+  color: #492a1c;
+  border-color: #75432e;
+}
+header button:disabled { background: #795644; cursor: default; }
+main { width: min(84vmin, 432px); text-align: center; margin-bottom: 20px; }
+#plant { margin-top: 20px; min-width: 126px; background: #326333; border-color: #214727; }
+
+main button[aria-pressed="true"] { background: #75432e; }
+#hint { min-height: 1.5em; margin: 8px 0 0; font-weight: 600; }
+.plot:disabled { cursor: default; }
+.plot[data-action="harvest"]:enabled { outline: 3px solid #ffdf69; outline-offset: -5px; }
+.plot:enabled:hover, .plot:focus-visible { outline: 3px solid #fff1c9; outline-offset: -6px; }
+#preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 56px;
+  opacity: 0.72;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
