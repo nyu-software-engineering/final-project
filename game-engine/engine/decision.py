@@ -15,6 +15,7 @@ def continue_line(view, sliders):
     pot_odds = to_call / (view["pot"] + to_call)
     return pot_odds + (sliders["tightness"] - 0.5) * 0.2
 
+
 def raise_line(sliders):
     return 0.85 - 0.45 * sliders["aggression"]
 
@@ -24,11 +25,24 @@ def raise_size(view, sliders):
     fraction = 0.33 + 0.9 * sliders["bet_size"]
     return min(options["max_raise_to"], options["min_raise_to"] + round(fraction * view["pot"]))
 
+
+def lateness(view):
+    seats = view["num_players"]
+    return ((view["seats_after_button"] - 1) % seats) / (seats - 1)
+
+
+def position_discount(view, sliders):
+    return 0.15 * sliders["position"] * lateness(view)
+
+
 def decide(view, sliders, rng, trials=50):
     options = view["options"]
     strength = hand_strength(view, rng, trials)
-    need = 0.0 if options["can_check"] else continue_line(view, sliders)
-    line = max(raise_line(sliders), need)
+    edge = position_discount(view, sliders)
+    need = 0.0
+    if not options["can_check"]:
+        need = max(continue_line(view, sliders) - edge, 0.0)
+    line = max(raise_line(sliders) - edge, need)
     if options["can_raise"] and strength >= line:
         raise_to = raise_size(view, sliders)
         return "raise", raise_to, f"strength {strength:.2f} over raise line {line:.2f}, raising to {raise_to}"
