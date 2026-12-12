@@ -1,0 +1,40 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+  engine:
+    image: ${DOCKERHUB_USERNAME}/albert-planner-engine:latest
+    restart: unless-stopped
+    environment:
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB: ${MONGO_DB}
+    depends_on:
+      - mongo
+
+  ingest:
+    image: ${DOCKERHUB_USERNAME}/albert-planner-ingest:latest
+    restart: unless-stopped
+    environment:
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB: ${MONGO_DB}
+    depends_on:
+      - mongo
+
+  web-app:
+    image: ${DOCKERHUB_USERNAME}/albert-planner-web-app:latest
+    restart: unless-stopped
+    environment:
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB: ${MONGO_DB}
+      ENGINE_URL: ${ENGINE_URL}
+    ports:
+      - "80:5000"
+    depends_on:
+      - mongo
+      - engine
+
+volumes:
+  mongo_data:
