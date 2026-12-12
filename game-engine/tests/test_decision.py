@@ -1,6 +1,6 @@
 import random
 
-from engine.decision import continue_line, hand_strength
+from engine.decision import continue_line, hand_strength, raise_line, raise_size
 from engine.validate import SLIDER_KEYS
 
 ROYAL_BOARD = ["Ah", "Kh", "Qh", "Jh", "Th"]
@@ -56,3 +56,17 @@ def test_bigger_preflop_bets_need_stronger_hands():
 def test_postflop_line_follows_pot_odds():
     view = make_view(["2c", "3d"], ROYAL_BOARD, street="river", to_call=300, pot=100)
     assert continue_line(view, sliders()) == 0.75
+
+def test_aggressive_bots_raise_lighter():
+    assert raise_line(sliders(aggression=1)) < raise_line(sliders(aggression=0))
+
+
+def test_bet_size_scales_with_pot():
+    view = make_view(["As", "Ah"])
+    assert raise_size(view, sliders(bet_size=0)) == 50
+    assert raise_size(view, sliders(bet_size=1)) == 77
+
+
+def test_raise_size_capped_at_stack():
+    view = make_view(["As", "Ah"], max_raise_to=60)
+    assert raise_size(view, sliders(bet_size=1)) == 60

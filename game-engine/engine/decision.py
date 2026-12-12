@@ -14,3 +14,12 @@ def continue_line(view, sliders):
         return 0.2 + 0.4 * sliders["tightness"] + 0.3 * pressure
     pot_odds = to_call / (view["pot"] + to_call)
     return pot_odds + (sliders["tightness"] - 0.5) * 0.2
+
+def raise_line(sliders):
+    return 0.85 - 0.45 * sliders["aggression"]
+
+
+def raise_size(view, sliders):
+    options = view["options"]
+    fraction = 0.33 + 0.9 * sliders["bet_size"]
+    return min(options["max_raise_to"], options["min_raise_to"] + round(fraction * view["pot"]))
