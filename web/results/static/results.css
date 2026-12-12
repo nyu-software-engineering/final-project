@@ -1,0 +1,41 @@
+.rs-tabs, .rs-page { font-family: Arial, Helvetica, sans-serif; }
+
+.rs-tabs { display: flex; align-items: center; gap: 36px; padding: 22px 36px; background: #4f5b45; }
+.rs-tab { color: #fff; font-size: 17px; font-weight: bold; text-decoration: none; }
+.rs-tab:hover, .rs-tab.is-active { text-decoration: underline; text-underline-offset: 6px; }
+
+.rs-page { box-sizing: border-box; max-width: 1100px; margin: 48px auto; padding: 48px; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06); color: #333; }
+.rs-page h1, .rs-page h2 { color: #2d3142; }
+.rs-page h2 { font-size: 26px; margin: 48px 0 16px; }
+.rs-page a { color: #4f5b45; }
+.rs-back { display: inline-block; font-size: 14px; }
+.rs-sub, .rs-muted { color: #666; }
+
+.rs-hero { text-align: center; padding: 16px 0 8px; }
+.rs-hero h1 { font-size: 38px; margin: 0 0 20px; }
+.rs-hero p { font-size: 18px; margin: 0 0 28px; color: #444; }
+
+.rs-page a.rs-button, .rs-page button { display: inline-block; padding: 14px 32px; border: none; border-radius: 4px; background: #8a9e7a; color: #fff; font: bold 16px Arial, Helvetica, sans-serif; text-decoration: none; cursor: pointer; }
+.rs-page a.rs-button:hover, .rs-page button:hover { background: #76896a; }
+
+.rs-filters { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; margin: 8px 0 16px; }
+.rs-filters label { display: flex; align-items: center; gap: 8px; font-weight: bold; color: #2d3142; }
+.rs-filters select { padding: 10px 12px; border: 1px solid #ccc; border-radius: 4px; background: #fff; font: 15px Arial, Helvetica, sans-serif; }
+
+.rs-scroll { overflow-x: auto; }
+.rs-table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 15px; }
+.rs-table th, .rs-table td { padding: 12px 14px; border-bottom: 1px solid #e6e6e6; text-align: left; }
+.rs-table tr:first-child th { font-size: 13px; color: #666; text-transform: uppercase; letter-spacing: 0.05em; }
+.rs-table tr:hover td { background: #f7f8f5; }
+.rs-num { text-align: right !important; }
+.rs-center { text-align: center !important; }
+.rs-pager { display: flex; justify-content: center; gap: 24px; margin-top: 24px; }
+
+.rs-up, .rs-win { color: #2e7d32; }
+.rs-down, .rs-loss { color: #c62828; }
+.rs-cell-win { background: #e6f4ea; }
+.rs-cell-loss { background: #fdecea; }
+.rs-cell-self { background: #f0f0ee; }
+
+.rs-card { display: inline-block; min-width: 20px; margin-right: 3px; padding: 3px 5px; border: 1px solid #bbb; border-radius: 4px; background: #fff; font-weight: bold; text-align: center; }
+.rs-red { color: #c62828; }

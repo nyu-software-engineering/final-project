@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "results/_macros.html" import chips %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+{% include "results/_header.html" %}
+<section class="rs-page">
+  <div class="rs-hero">
+    <h1>Leaderboard</h1>
+    <p>Every bot starts at 1200 Elo and moves up or down after each match it plays.</p>
+    <a class="rs-button" href="{{ url_for('results.matches') }}">See all matches</a>
+  </div>
+
+  <h2>Rankings</h2>
+  {% if rows %}
+  <table class="rs-table">
+    <tr>
+      <th class="rs-num">#</th><th>Bot</th><th>Owner</th><th class="rs-num">Elo</th>
+      <th class="rs-num">W-L-D</th><th class="rs-num">Win rate</th><th class="rs-num">Net chips</th><th class="rs-num">Hands won</th>
+    </tr>
+    {% for row in rows %}
+    <tr>
+      <td class="rs-num">{{ row.rank }}</td>
+      <td><a href="{{ url_for('results.matches', bot=row.bot_id) }}">{{ row.name }}</a></td>
+      <td>{{ row.owner or "-" }}</td>
+      <td class="rs-num"><b>{{ row.elo }}</b></td>
+      <td class="rs-num">{{ row.wins }}-{{ row.losses }}-{{ row.draws }}</td>
+      <td class="rs-num">{{ "%.0f"|format(row.win_rate * 100) }}%</td>
+      <td class="rs-num">{{ chips(row.net_chips) }}</td>
+      <td class="rs-num">{{ "{:,}".format(row.hands_won) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No bots have played yet. Rankings show up here once a tournament finishes.</p>
+  {% endif %}
+</section>
+{% endblock %}
