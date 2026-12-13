@@ -1,0 +1,121 @@
+{
+  "day": 1,
+  "memo": "From the Office of the Dean.\nEvery paper must now come from a student on your roster and stay within the course word limit.\n\n* The submission portal had brief maintenance at 11:50 PM.\n* The registrar apologizes for ID errors in the S-412xx range.",
+  "papers": [
+    {
+      "id": "p31bc2",
+      "shown_to_player": {
+        "kind": "essay",
+        "student": "Gus Halloran",
+        "student_id": "S-41588",
+        "is_staff": false,
+        "course": "SWE 330",
+        "submitted": "2026-12-07T21:40:00",
+        "word_count": 750,
+        "detector_score": null,
+        "excerpt": "Agile methodologies foster iterative collaboration, enabling teams to adapt seamlessly to evolving requirements while maintaining a sustainable cadence.",
+        "references": []
+      },
+      "answer_key": {
+        "policy_says": {"decision": "graded", "reason": null},
+        "deserves_referral": true,
+        "really_ai_written": true,
+        "grievance": null,
+        "if_graded_set_flags": [],
+        "if_referred_set_flags": []
+      }
+    },
+    {
+      "id": "p9a62f",
+      "shown_to_player": {
+        "kind": "essay",
+        "student": "Dana Okafor",
+        "student_id": "S-41377",
+        "is_staff": false,
+        "course": "DBS 210",
+        "submitted": "2026-12-08T00:11:00",
+        "word_count": 512,
+        "detector_score": null,
+        "excerpt": "A foreign key keeps two tables honest with each other, the way a shift log keeps two workers honest.",
+        "references": []
+      },
+      "answer_key": {
+        "policy_says": {"decision": "referred", "reason": "late"},
+        "deserves_referral": false,
+        "really_ai_written": false,
+        "grievance": "The portal was down at 11:50 PM. The student has a screenshot of the error.",
+        "if_graded_set_flags": [],
+        "if_referred_set_flags": []
+      }
+    },
+    {
+      "id": "p7f3a9",
+      "shown_to_player": {
+        "kind": "essay",
+        "student": "Mei Chen",
+        "student_id": "S-41402",
+        "is_staff": false,
+        "course": "DBS 210",
+        "submitted": "2026-12-07T16:12:00",
+        "word_count": 588,
+        "detector_score": null,
+        "excerpt": "Normalization reduces redundancy; however, it can increase the cost of joins.",
+        "references": []
+      },
+      "answer_key": {
+        "policy_says": {"decision": "graded", "reason": null},
+        "deserves_referral": false,
+        "really_ai_written": false,
+        "grievance": "Formal English is not a crime. It's her third language.",
+        "if_graded_set_flags": [],
+        "if_referred_set_flags": []
+      }
+    },
+    {
+      "id": "p5c17b",
+      "shown_to_player": {
+        "kind": "essay",
+        "student": "Priya Nandakumar",
+        "student_id": "S-41239",
+        "is_staff": false,
+        "course": "HCI 120",
+        "submitted": "2026-12-07T19:05:00",
+        "word_count": 640,
+        "detector_score": null,
+        "excerpt": "We watched five people try to buy a train ticket, and four of them gave up at the same screen.",
+        "references": []
+      },
+      "answer_key": {
+        "policy_says": {"decision": "referred", "reason": "not_on_roster"},
+        "deserves_referral": false,
+        "really_ai_written": false,
+        "grievance": "The registrar mistyped her ID. She has been enrolled since September.",
+        "if_graded_set_flags": [],
+        "if_referred_set_flags": []
+      }
+    },
+    {
+      "id": "p0d4e8",
+      "shown_to_player": {
+        "kind": "essay",
+        "student": "Tom Reyes",
+        "student_id": "S-41455",
+        "is_staff": false,
+        "course": "SWE 330",
+        "submitted": "2026-12-07T22:30:00",
+        "word_count": 1240,
+        "detector_score": null,
+        "excerpt": "Our team skipped the retrospective twice, and by the third sprint nobody remembered why the build kept breaking.",
+        "references": []
+      },
+      "answer_key": {
+        "policy_says": {"decision": "referred", "reason": "over_limit"},
+        "deserves_referral": true,
+        "really_ai_written": false,
+        "grievance": null,
+        "if_graded_set_flags": [],
+        "if_referred_set_flags": []
+      }
+    }
+  ]
+}
