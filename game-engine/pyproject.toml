@@ -14,4 +14,8 @@ disable = [
     "too-many-positional-arguments",
     "too-many-locals",
     "redefined-outer-name",
+    "too-few-public-methods",
 ]
+
+[tool.pylint.design]
+max-returns = 9
