@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Washington Square City Walk</title>
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p>Team Soymilk</p>
+      <h1>Washington Square City Walk</h1>
+      <p>Plan a short walk around the park.</p>
+    </header>
+
+    <form id="trip-form"
+          data-generate-url="{{ url_for('generate_itinerary') }}">
+      <label for="minutes">Available time (minutes)</label>
+      <input id="minutes" name="time_limit_minutes" type="number"
+             min="1" step="1" value="90" required>
+
+      <label for="budget">Budget ($)</label>
+      <input id="budget" name="budget" type="number"
+             min="0" step="0.01" value="15" required>
+
+      <fieldset>
+        <legend>Your interests</legend>
+        <label>
+          <input type="checkbox" name="interests" value="books" checked>
+          Books
+        </label>
+        <label>
+          <input type="checkbox" name="interests" value="coffee" checked>
+          Coffee
+        </label>
+        <label>
+          <input type="checkbox" name="interests" value="park">
+          Parks
+        </label>
+        <label>
+          <input type="checkbox" name="interests" value="outdoors">
+          Outdoors
+        </label>
+      </fieldset>
+
+      <button type="submit">Generate walk</button>
+    </form>
+
+    <p id="status" role="status"></p>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Your walk</h2>
+      <p id="summary"></p>
+      <ol id="stops"></ol>
+      <p>Walking times and costs are estimates.</p>
+    </section>
+  </main>
+</body>
+</html>
