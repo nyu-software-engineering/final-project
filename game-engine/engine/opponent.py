@@ -1,6 +1,8 @@
 from collections import Counter
 
 MIN_ACTIONS = 10
+NORMAL_FOLD_RATE = 0.4
+NORMAL_AGGRESSION = 0.3
 
 
 def record_hand(stats, history):
@@ -26,3 +28,20 @@ def table_read(stats, me):
     if not reads:
         return None
     return {key: sum(read[key] for read in reads) / len(reads) for key in ("fold_rate", "aggression")}
+
+
+def _clamp(value):
+    return min(max(value, 0.0), 1.0)
+
+
+def adapted_sliders(sliders, stats, me):
+    read = table_read(stats, me)
+    if read is None or not sliders["adapt"]:
+        return sliders
+    weight = sliders["adapt"]
+    adjusted = dict(sliders)
+    adjusted["bluff"] = _clamp(sliders["bluff"] + weight * (read["fold_rate"] - NORMAL_FOLD_RATE))
+    adjusted["tightness"] = _clamp(
+        sliders["tightness"] - weight * (read["aggression"] - NORMAL_AGGRESSION)
+    )
+    return adjusted

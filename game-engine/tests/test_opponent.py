@@ -2,7 +2,9 @@ from collections import Counter
 
 import pytest
 
-from engine.opponent import record_hand, table_read, tendencies
+from engine.opponent import adapted_sliders, record_hand, table_read, tendencies
+from engine.validate import SLIDER_KEYS
+
 def hand(*moves):
     return {"actions": [{"bot_id": bot, "action": action} for bot, action in moves]}
 
@@ -55,3 +57,47 @@ def test_table_read_skips_self_and_unknown_bots():
 
 def test_no_read_without_data():
     assert table_read({"me": Counter(fold=20)}, "me") is None
+
+
+
+FOLDY_TABLE = {"a": Counter({"fold": 9, "call": 1, "check": 7, "bet": 3})}
+AGGRESSIVE_TABLE = {"a": Counter({"fold": 1, "call": 5, "raise": 4, "bet": 10})}
+
+
+def sliders(**changes):
+    base = {key: 0.5 for key in SLIDER_KEYS}
+    base.update(changes)
+    return base
+
+
+def test_no_adapt_ignores_opponents():
+    bot = sliders(adapt=0.0)
+    assert adapted_sliders(bot, FOLDY_TABLE, "me") == bot
+
+
+def test_no_read_leaves_sliders_alone():
+    bot = sliders(adapt=1.0)
+    assert adapted_sliders(bot, {}, "me") == bot
+
+
+def test_bluffs_more_against_folders():
+    tuned = adapted_sliders(sliders(adapt=1.0), FOLDY_TABLE, "me")
+    assert tuned["bluff"] == pytest.approx(1.0)
+    assert tuned["tightness"] == pytest.approx(0.65)
+
+
+def test_calls_lighter_against_aggression():
+    tuned = adapted_sliders(sliders(adapt=0.5), AGGRESSIVE_TABLE, "me")
+    assert tuned["bluff"] == pytest.approx(0.35)
+    assert tuned["tightness"] == pytest.approx(0.3)
+
+
+def test_adapted_sliders_stay_in_range():
+    tuned = adapted_sliders(sliders(adapt=1.0, bluff=0.8), FOLDY_TABLE, "me")
+    assert tuned["bluff"] == 1.0
+
+
+def test_original_sliders_not_changed():
+    bot = sliders(adapt=1.0)
+    adapted_sliders(bot, FOLDY_TABLE, "me")
+    assert bot["bluff"] == 0.5
