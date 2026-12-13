@@ -1,0 +1,76 @@
+const config = {
+    type: Phaser.AUTO,
+    width: 960,
+    height: 540,
+    parent: "game-container",
+    backgroundColor: "#b9dfed",
+    physics: {
+        default: "arcade",
+        arcade: {
+            gravity: { y: 800 }
+        }
+    },
+    scene: {
+        create: create,
+        update: update
+    }
+};
+
+function createPlatform(scene, x, y, width) {
+    const platform = scene.add.rectangle(
+        x, y, width, 60, 0x567d46
+    );
+
+    scene.physics.add.existing(platform, true);
+    scene.physics.add.collider(scene.player, platform);
+}
+
+function create() {
+    this.physics.world.setBounds(
+        0, 0, 2600, 540, true, true, true, false
+    );
+
+    this.player = this.add.rectangle(100, 456, 32, 48, 0x8b5a2b);
+    this.physics.add.existing(this.player);
+    this.player.body.setCollideWorldBounds(true);
+
+    createPlatform(this, 240, 510, 480);
+    createPlatform(this, 760, 510, 380);
+    createPlatform(this, 1235, 490, 390);
+    createPlatform(this, 1730, 510, 420);
+    createPlatform(this, 2315, 480, 570);
+
+    this.cameras.main.setBounds(0, 0, 2600, 540);
+    this.cameras.main.startFollow(this.player);
+
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.wasLoud = false;
+}
+
+function update() {
+    const body = this.player.body;
+    const loud = volumeLevel >= 35;
+
+    const walk = this.cursors.right.isDown || volumeLevel >= 10;
+
+    const jump = Phaser.Input.Keyboard.JustDown(
+        this.cursors.space
+    ) || (loud && !this.wasLoud);
+
+    if (body.blocked.down) {
+        body.setVelocityX(walk ? 150 : 0);
+
+        if (jump) {
+            body.setVelocityX(150);
+            body.setVelocityY(-400);
+        }
+    }
+
+    if (this.player.y > 580) {
+        body.reset(100, 456);
+    }
+
+    this.wasLoud = loud;
+}
+
+const game = new Phaser.Game(config);
