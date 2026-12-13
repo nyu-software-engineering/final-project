@@ -1,6 +1,7 @@
+from engine import match
 from engine.match import play_match
 from engine.presets import PRESETS
-
+from engine.validate import SLIDER_KEYS
 
 def bots(count=2):
     return [{"id": preset["name"], "sliders": preset["sliders"]} for preset in PRESETS[:count]]
@@ -42,3 +43,30 @@ def test_hands_won_matches_winners():
     for row in result["results"]:
         won = sum(any(w["bot_id"] == row["bot_id"] for w in h["winners"]) for h in result["histories"])
         assert row["hands_won"] == won
+
+
+
+def spy_on_decide(monkeypatch):
+    used = []
+    real_decide = match.decide
+
+    def spy(view, sliders, rng, trials):
+        used.append(sliders)
+        return real_decide(view, sliders, rng, trials)
+
+    monkeypatch.setattr(match, "decide", spy)
+    return used
+
+
+def test_calm_bots_keep_their_sliders(monkeypatch):
+    used = spy_on_decide(monkeypatch)
+    calm = {key: 0.5 for key in SLIDER_KEYS} | {"tilt": 0.0, "adapt": 0.0}
+    play_match([{"id": "a", "sliders": calm}, {"id": "b", "sliders": calm}], 40, seed=8, trials=5)
+    assert all(sliders == calm for sliders in used)
+
+
+def test_tilt_and_reads_shift_sliders(monkeypatch):
+    used = spy_on_decide(monkeypatch)
+    moody = {key: 0.5 for key in SLIDER_KEYS} | {"tilt": 1.0, "adapt": 1.0}
+    play_match([{"id": "a", "sliders": moody}, {"id": "b", "sliders": moody}], 40, seed=8, trials=5)
+    assert any(sliders != moody for sliders in used)
