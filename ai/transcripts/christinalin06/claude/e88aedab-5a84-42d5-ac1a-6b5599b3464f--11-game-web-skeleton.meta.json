@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-13T01:35:22+00:00",
+  "branches": [
+    "11-game-web-skeleton"
+  ],
+  "tool": "claude",
+  "session_id": "e88aedab-5a84-42d5-ac1a-6b5599b3464f",
+  "git_user_name": "christinalin06",
+  "git_user_email": "christinalin006@gmail.com",
+  "repository_url": "https://github.com/software-students-fall2026/final-project-nocnoc.git",
+  "last_saved": "2026-12-13T01:35:22+00:00",
+  "last_event": "Stop",
+  "source_file": "e88aedab-5a84-42d5-ac1a-6b5599b3464f.jsonl",
+  "source_sha256": "29f47a5cc302765de4223739cdd430793d1ec70e8e259a19e8bca89489a63534",
+  "copy": {
+    "records": 855,
+    "skipped": 246,
+    "shortened": 32,
+    "redacted": 1,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 1
+}

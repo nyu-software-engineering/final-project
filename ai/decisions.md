@@ -63,6 +63,12 @@ Decided by Christina. Any teammate but the author can approve a change to `.gith
 ## 2026-12-12: Claude's permission settings also deny git push and git rebase
 Decided by Christina. The course says to block rebase and force-push in the tool's permission settings, and our guard alone gives a chained force-push only "ask". Other option: rely on the guard only. Chosen to follow the course rule and add a second layer; agents never push anyway, so blocking all of git push costs nothing.
 
+## 2026-12-12: Each service keeps test tools in requirements-dev.txt
+Decided by Christina. requirements.txt holds only what the service needs to run, and requirements-dev.txt adds pytest, mongomock, black and pylint. This keeps the Docker images small, and CI installs both. Other option: one requirements.txt, as architecture.md lists, which puts test tools in the image. Chosen for smaller images; #10 (submission-service) should do the same.
+
+## 2026-12-12: All services use Python 3.14
+Decided by Christina. The docs say every service and CI must use the same Python version, but they don't name one, and #10 and #12 need to match game-web. I chose 3.14 because it matches my computer, so local tests, CI and the Docker image all run the same version. Other option: 3.12, the newest version mongomock lists, which would mean installing an older Python to test locally. Claude checked that mongomock works on 3.14 before we committed to it. If a teammate can't use 3.14, we can still change it, since it's one line in each Dockerfile at this stage.
+
 ## 2026-12-12: The contract keeps only fields a service reads
 Decided by Rishi, for #8. `docs/contracts.md` drops `clue` from the answer key, because only a submission-service content test reads it, and adds no `story` field, because the report card's per-story lines can be epilogue lines picked by flags. It adds `grievance`, because the report card shows one for each wrongly referred paper and nothing else held that text. Every key is always present, with `null` or `[]` when it does not apply. The problem: fields with no reader make both services carry and test data nobody uses. Other option: copy every field from the story file into the response. Why: less to build, store and keep in step.
 

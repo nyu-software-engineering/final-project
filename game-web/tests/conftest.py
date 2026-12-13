@@ -1,0 +1,61 @@
+import re
+
+import mongomock
+import pytest
+import responses
+
+from app import create_app
+
+INLINE_ATTRIBUTE = re.compile(
+    r"""
+    <[a-z]                              # an opening tag
+    (?:[^>"']|"[^"]*"|'[^']*')*         # what comes before, skipping quoted values
+    (?<=[\s"'/])                        # the end of the tag name or last attribute
+    (style|on[a-z]+)                    # style, or an event such as onclick
+    \s*=
+    """,
+    re.VERBOSE | re.IGNORECASE,
+)
+
+
+@pytest.fixture(name="app")
+def make_app():
+    app = create_app(
+        {
+            "TESTING": True,
+            "SECRET_KEY": "only-for-tests",
+            "MONGO_CLIENT": mongomock.MongoClient(),
+        }
+    )
+    app.after_request(reject_inline_attributes)
+
+    return app
+
+
+@pytest.fixture(name="client")
+def make_client(app):
+    return app.test_client()
+
+
+@pytest.fixture(name="sign_in")
+def make_sign_in(client):
+    def sign_in(github_id):
+        with client.session_transaction() as session:
+            session["github_id"] = github_id
+
+    return sign_in
+
+
+@pytest.fixture(name="submission_service")
+def fake_submission_service():
+    with responses.RequestsMock(assert_all_requests_are_fired=True) as fake:
+        yield fake
+
+
+def reject_inline_attributes(response):
+    """Check every page any test renders, because the CSP blocks inline attributes."""
+    if response.mimetype == "text/html":
+        found = INLINE_ATTRIBUTE.search(response.get_data(as_text=True))
+        assert not found, f"Inline attribute in a page: {found.group()}"
+
+    return response
