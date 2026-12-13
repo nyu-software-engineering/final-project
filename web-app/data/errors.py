@@ -7,3 +7,15 @@ class DataStoreError(Exception):
 
 class DatabaseConfigurationError(DataStoreError):
     """Raised when database configuration is missing or invalid."""
+
+
+class DuplicateUserError(DataStoreError):
+    """Raised when a username or email already exists."""
+
+
+class UserNotFoundError(DataStoreError):
+    """Raised when a required user does not exist."""
+
+
+class InvalidDataError(DataStoreError):
+    """Raised when supplied data is invalid."""
