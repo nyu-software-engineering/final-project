@@ -1,8 +1,8 @@
 import os
-from flask import Flask, redirect, render_template, request
-from db import create_household, get_db
+from flask import Flask, abort, redirect, render_template, request
+from db import create_household, get_db, get_household
 
-def create_app():
+def create_app(db=None):
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev")
     # tests pass in a fake db, otherwise use the real one
@@ -30,6 +30,7 @@ def create_app():
         # no household with that code
         if household is None:
             abort(404)
+
         return render_template("household.html", household=household)
 
     return app
