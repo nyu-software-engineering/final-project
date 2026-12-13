@@ -70,3 +70,16 @@ def test_tilt_and_reads_shift_sliders(monkeypatch):
     moody = {key: 0.5 for key in SLIDER_KEYS} | {"tilt": 1.0, "adapt": 1.0}
     play_match([{"id": "a", "sliders": moody}, {"id": "b", "sliders": moody}], 40, seed=8, trials=5)
     assert any(sliders != moody for sliders in used)
+
+
+
+def test_results_include_play_style():
+    row = play_match(bots(), 20, seed=9, trials=5)["results"][0]
+    assert set(row) == {"bot_id", "net_chips", "hands_won", "showdowns_won", "biggest_pot", "vpip", "pfr"}
+    assert 0 <= row["vpip"] <= 1
+
+
+def test_sliders_show_up_in_play_style():
+    result = play_match(bots(), 60, seed=10, trials=5)
+    rock, maniac = result["results"]
+    assert maniac["vpip"] > rock["vpip"]

@@ -2,7 +2,7 @@ import random
 
 from engine.decision import decide
 from engine.opponent import adapted_sliders, record_hand
-from engine.stats import add_hand, new_stats
+from engine.stats import add_hand, new_stats, rates
 from engine.table import play_hand
 from engine.tilt import WINDOW, tilted_sliders
 
@@ -34,8 +34,7 @@ def play_match(bots, hands, seed, starting_stack=1000, big_blind=20, history_sam
         if hand_no <= history_sample:
             histories.append(history)
 
-    results = [
-        {"bot_id": player, "net_chips": net[player], "hands_won": stats[player]["hands_won"]}
-        for player in players
-    ]
+        
+    summary = rates(stats, hands)
+    results = [{"bot_id": player, "net_chips": net[player], **summary[player]} for player in players]
     return {"seed": seed, "hands_played": hands, "results": results, "histories": histories}
