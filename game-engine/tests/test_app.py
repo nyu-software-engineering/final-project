@@ -60,3 +60,12 @@ def test_wrong_method_returns_json(client):
     resp = client.get("/play")
     assert resp.status_code == 405
     assert resp.get_json() == {"error": "method not allowed"}
+
+
+
+def test_unexpected_error_returns_json():
+    app = create_app()
+    app.add_url_rule("/boom", "boom", lambda: 1 / 0)
+    resp = app.test_client().get("/boom")
+    assert resp.status_code == 500
+    assert resp.get_json() == {"error": "internal error"}

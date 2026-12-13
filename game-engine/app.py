@@ -13,6 +13,12 @@ def create_app():
     def http_error(err):
         return jsonify(error=err.name.lower()), err.code
 
+    
+    @app.errorhandler(Exception)
+    def server_error(err):
+        app.logger.exception("unhandled error")
+        return jsonify(error="internal error"), 500
+
     @app.get("/health")
     def health():
         return jsonify(status="ok")
