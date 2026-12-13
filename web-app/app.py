@@ -1,15 +1,30 @@
 import os
-
-from flask import Flask, render_template
-
+from flask import Flask, redirect, render_template, request
+from db import create_household, get_db
 
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev")
 
+    # tests pass in a fake db, otherwise use the real one
+    if db is None:
+        db = get_db()
+    app.config["DB"] = db
+
     @app.route("/")
     def home():
         return render_template("index.html")
+
+    @app.route("/households", methods=["POST"])
+    def make_household():
+        name = request.form.get("name", "").strip()
+
+        # no name, send them back to the home page
+        if name == "":
+            return redirect("/")
+
+        household = create_household(app.config["DB"], name)
+        return redirect("/h/" + household["slug"])
 
     return app
 
