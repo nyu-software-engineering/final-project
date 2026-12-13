@@ -13,4 +13,4 @@ RUN useradd --no-create-home --shell /usr/sbin/nologin engine
 USER engine
 
 EXPOSE 5001
-CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "2", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "2", "--timeout", "300", "app:app"]
