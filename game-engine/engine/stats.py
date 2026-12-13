@@ -25,3 +25,11 @@ def add_hand(stats, history):
         line["showdowns_won"] += winner["hand"] is not None
         line["biggest_pot"] = max(line["biggest_pot"], pot)
     return stats
+
+
+
+def rates(stats, hands):
+    return {
+        player: dict(line, vpip=round(line["vpip"] / hands, 3), pfr=round(line["pfr"] / hands, 3))
+        for player, line in stats.items()
+    }

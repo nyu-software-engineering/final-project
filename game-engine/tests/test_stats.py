@@ -1,5 +1,4 @@
-from engine.stats import add_hand, new_stats
-
+from engine.stats import add_hand, new_stats, rates
 
 def act(bot, action, street="preflop", amount=0):
     return {"street": street, "bot_id": bot, "action": action, "amount": amount, "reason": ""}
@@ -90,3 +89,15 @@ def test_postflop_bets_are_not_preflop_raises():
     stats = add_hand(new_stats(["a", "b"]), history)
     assert stats["b"]["vpip"] == 0
     assert stats["b"]["pfr"] == 0
+
+
+
+def test_rates_turn_counts_into_fractions():
+    stats = new_stats(["a", "b"])
+    for history in (SHOWDOWN, SPLIT, FOLDED_PREFLOP):
+        add_hand(stats, history)
+    summary = rates(stats, 3)
+    assert summary["a"]["vpip"] == 0.667
+    assert summary["a"]["pfr"] == 0.333
+    assert summary["a"]["hands_won"] == 2
+    assert stats["a"]["vpip"] == 2
