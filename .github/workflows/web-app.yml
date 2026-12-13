@@ -1,0 +1,35 @@
+name: Web App CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t vision-web-app ./web-app
+
+      - name: Run unit tests and check coverage
+        run: |
+          docker run --rm vision-web-app python -m pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=80
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tag and publish Docker image
+        if: github.event_name == 'push'
+        run: |
+          docker tag vision-web-app ${{ secrets.DOCKERHUB_USERNAME }}/vision-web-app:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/vision-web-app:latest

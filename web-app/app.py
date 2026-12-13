@@ -147,10 +147,15 @@ def add():
 
     return redirect(url_for("home"))
 
-@app.route("/delete<image_id>", methods=["POST"])
+@app.route("/delete/<image_id>", methods=["POST"])
 @flask_login.login_required
 def delete(image_id):
-    img = db.images.find_one({"_id": ObjectId(image_id), "user_id": flask_login.current_user.id})
+    try:
+        oid = ObjectId(image_id)
+    except(InvalidId, TypeError):
+        return redirect(url_for("home"))
+
+    img = db.images.find_one({"_id": oid, "user_id": flask_login.current_user.id})
     if img:
         if img.get("file_id"):
             fs.delete(img["file_id"])
