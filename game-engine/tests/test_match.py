@@ -3,6 +3,7 @@ from engine.match import play_match
 from engine.presets import PRESETS
 from engine.validate import SLIDER_KEYS
 
+
 def bots(count=2):
     return [{"id": preset["name"], "sliders": preset["sliders"]} for preset in PRESETS[:count]]
 
@@ -45,7 +46,6 @@ def test_hands_won_matches_winners():
         assert row["hands_won"] == won
 
 
-
 def spy_on_decide(monkeypatch):
     used = []
     real_decide = match.decide
@@ -70,7 +70,6 @@ def test_tilt_and_reads_shift_sliders(monkeypatch):
     moody = {key: 0.5 for key in SLIDER_KEYS} | {"tilt": 1.0, "adapt": 1.0}
     play_match([{"id": "a", "sliders": moody}, {"id": "b", "sliders": moody}], 40, seed=8, trials=5)
     assert any(sliders != moody for sliders in used)
-
 
 
 def test_results_include_play_style():

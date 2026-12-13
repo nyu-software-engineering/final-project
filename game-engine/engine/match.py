@@ -34,7 +34,6 @@ def play_match(bots, hands, seed, starting_stack=1000, big_blind=20, history_sam
         if hand_no <= history_sample:
             histories.append(history)
 
-        
     summary = rates(stats, hands)
     results = [{"bot_id": player, "net_chips": net[player], **summary[player]} for player in players]
     return {"seed": seed, "hands_played": hands, "results": results, "histories": histories}

@@ -18,6 +18,7 @@ def rank_value(card):
 def suit_of(card):
     return card[1]
 
+
 class Deck:
     def __init__(self, rng, exclude=()):
         excluded = set(exclude)

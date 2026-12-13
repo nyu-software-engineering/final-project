@@ -41,7 +41,5 @@ def adapted_sliders(sliders, stats, me):
     weight = sliders["adapt"]
     adjusted = dict(sliders)
     adjusted["bluff"] = _clamp(sliders["bluff"] + weight * (read["fold_rate"] - NORMAL_FOLD_RATE))
-    adjusted["tightness"] = _clamp(
-        sliders["tightness"] - weight * (read["aggression"] - NORMAL_AGGRESSION)
-    )
+    adjusted["tightness"] = _clamp(sliders["tightness"] - weight * (read["aggression"] - NORMAL_AGGRESSION))
     return adjusted

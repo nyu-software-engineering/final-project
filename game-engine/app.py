@@ -5,6 +5,7 @@ from engine.match import play_match
 from engine.presets import PRESETS
 from engine.validate import ValidationError, validate_play_request
 
+
 def create_app():
     app = Flask(__name__)
 

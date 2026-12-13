@@ -15,6 +15,7 @@ HAND_NAMES = (
     "straight flush",
 )
 
+
 def _straight_high(values):
     unique = sorted(set(values), reverse=True)
     if len(unique) != 5:
@@ -52,6 +53,7 @@ def score_five(cards):
         return (1, *ordered)
     return (0, *values)
 
+
 def best_hand(cards):
     if not 5 <= len(cards) <= 7:
         raise ValueError("need 5 to 7 cards")
@@ -60,6 +62,7 @@ def best_hand(cards):
 
 def hand_name(score):
     return HAND_NAMES[score[0]]
+
 
 def find_winners(hole_cards, board):
     scores = {bot_id: best_hand(hole + board) for bot_id, hole in hole_cards.items()}
