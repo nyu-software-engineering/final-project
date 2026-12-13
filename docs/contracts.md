@@ -34,6 +34,11 @@ Example: [examples/bot.json](examples/bot.json)
 ### GET /health
 `200 {"status": "ok"}`
 
+### GET /presets
+`200 {"presets": [{name, description, sliders}, ...]}`
+
+Ready-made bots the web app can offer as starting points or opponents. Sliders use the same 8 keys as a bot.
+
 ### POST /play
 Plays `hands` hands of no-limit hold'em with one table of bots. Stacks reset to `starting_stack` every hand, so there are no side pots. Small blind is `big_blind / 2`. The button moves one seat each hand. The same request with the same seed always gives the same response.
 
