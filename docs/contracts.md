@@ -62,6 +62,8 @@ Response `200`:
 
 Invalid request: `400 {"error": "<message>"}`
 
+Every error uses the same shape: unknown route `404`, wrong method `405`, unexpected failure `500 {"error": "internal error"}`.
+
 Examples: [examples/play-request.json](examples/play-request.json), [examples/play-response.json](examples/play-response.json)
 
 ## Hand history

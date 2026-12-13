@@ -56,3 +56,25 @@ def test_play_rejects_bad_request(client):
 def test_play_rejects_non_json(client):
     resp = client.post("/play", data="nope", content_type="text/plain")
     assert resp.status_code == 400
+
+
+
+def test_unknown_route_returns_json(client):
+    resp = client.get("/nope")
+    assert resp.status_code == 404
+    assert resp.get_json() == {"error": "not found"}
+
+
+def test_wrong_method_returns_json(client):
+    resp = client.get("/play")
+    assert resp.status_code == 405
+    assert resp.get_json() == {"error": "method not allowed"}
+
+
+
+def test_unexpected_error_returns_json():
+    app = create_app()
+    app.add_url_rule("/boom", "boom", lambda: 1 / 0)
+    resp = app.test_client().get("/boom")
+    assert resp.status_code == 500
+    assert resp.get_json() == {"error": "internal error"}
