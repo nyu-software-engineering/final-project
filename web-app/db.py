@@ -30,3 +30,16 @@ def create_household(db, name):
 
 def get_household(db, slug):
     return db.households.find_one({"slug": slug})
+
+def add_roommate(db, household_id, name, free_days):
+    roommate = {
+        "household_id": household_id,
+        "name": name,
+        "free_days": free_days,
+    }
+    db.roommates.insert_one(roommate)
+    return roommate
+
+def list_roommates(db, household_id):
+    # returns this household's roommates in the order they were added
+    return list(db.roommates.find({"household_id": household_id}))

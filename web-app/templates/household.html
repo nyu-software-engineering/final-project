@@ -11,4 +11,28 @@
     document.getElementById("copy-button").innerText = "Copied!";
   }
 </script>
+<h3>Roommates</h3>
+{% if roommates %}
+<ul>
+  {% for roommate in roommates %}
+  <li>{{ roommate.name }}: {{ roommate.free_days | join(", ") }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No roommates yet.</p>
+{% endif %}
+
+<h3>Add yourself</h3>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<form action="/h/{{ household.slug }}/roommates" method="post">
+  <label>Name:</label>
+  <input type="text" name="name" required>
+  <p>Days you're free:</p>
+  {% for day in days %}
+  <label><input type="checkbox" name="free_days" value="{{ day }}"> {{ day | capitalize }}</label>
+  {% endfor %}
+  <p><button type="submit">Add</button></p>
+</form>
 {% endblock %}

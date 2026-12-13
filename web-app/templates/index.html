@@ -11,7 +11,10 @@
 </form>
 
 <h2>Have a code?</h2>
-<form>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+<form action="/join" method="get">
   <label>Household code:</label>
   <input type="text" name="code">
   <button type="submit">Join</button>
