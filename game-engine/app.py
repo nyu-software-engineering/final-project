@@ -1,10 +1,15 @@
 from flask import Flask, jsonify, request
+from werkzeug.exceptions import HTTPException
 
 from engine.validate import ValidationError, validate_play_request
 
-
 def create_app():
     app = Flask(__name__)
+
+
+    @app.errorhandler(HTTPException)
+    def http_error(err):
+        return jsonify(error=err.name.lower()), err.code
 
     @app.get("/health")
     def health():

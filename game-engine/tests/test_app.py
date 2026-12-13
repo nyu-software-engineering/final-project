@@ -47,3 +47,16 @@ def test_play_rejects_bad_request(client):
 def test_play_rejects_non_json(client):
     resp = client.post("/play", data="nope", content_type="text/plain")
     assert resp.status_code == 400
+
+
+
+def test_unknown_route_returns_json(client):
+    resp = client.get("/nope")
+    assert resp.status_code == 404
+    assert resp.get_json() == {"error": "not found"}
+
+
+def test_wrong_method_returns_json(client):
+    resp = client.get("/play")
+    assert resp.status_code == 405
+    assert resp.get_json() == {"error": "method not allowed"}
