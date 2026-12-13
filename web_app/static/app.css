@@ -34,6 +34,7 @@ form > label {
 }
 
 input[type="number"],
+select,
 button {
   width: 100%;
   min-height: 44px;
@@ -43,8 +44,14 @@ button {
   border-radius: 8px;
 }
 
-input[type="number"] {
+input[type="number"],
+select {
   margin-bottom: 16px;
+}
+
+#places-status {
+  margin: -8px 0 16px;
+  font-size: 0.875rem;
 }
 
 fieldset {

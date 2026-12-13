@@ -28,6 +28,14 @@ class GenerateItineraryTests(unittest.TestCase):
         result = self.app.test_cli_runner().invoke(args=["import-places"])
         self.assertEqual(result.exit_code, 0, result.output)
 
+    def test_homepage_links_the_optional_stop_picker_to_the_catalog(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('data-places-url="/api/places"', response.text)
+        self.assertIn('name="locked_place_id"', response.text)
+        self.assertIn('<option value="">No required stop</option>', response.text)
+
     def test_post_uses_the_catalog_and_preserves_the_planner_stop_order(self):
         self.seed()
         places = get_places(self.database)

@@ -1,5 +1,7 @@
 const form = document.querySelector("#trip-form");
 const button = form.querySelector("button");
+const lockedPlace = document.querySelector("#locked-place");
+const placesStatus = document.querySelector("#places-status");
 const status = document.querySelector("#status");
 const results = document.querySelector("#results");
 const summary = document.querySelector("#summary");
@@ -12,6 +14,23 @@ const currency = new Intl.NumberFormat("en-US", {
 
 function money(cents) {
   return currency.format(cents / 100);
+}
+
+async function loadPlaces() {
+  try {
+    const response = await fetch(form.dataset.placesUrl);
+    if (!response.ok) {
+      throw new Error("Could not load the place catalog.");
+    }
+
+    const { places } = await response.json();
+    lockedPlace.append(...places.map((place) => new Option(place.name, place.id)));
+    lockedPlace.disabled = false;
+    placesStatus.textContent = "";
+    placesStatus.hidden = true;
+  } catch {
+    placesStatus.textContent = "Could not load places. Refresh to try again.";
+  }
 }
 
 function renderItinerary(itinerary) {
@@ -48,6 +67,10 @@ form.addEventListener("submit", async (event) => {
     budget_cents: Math.round(Number(fields.get("budget")) * 100),
     preferred_categories: fields.getAll("interests"),
   };
+  const lockedPlaceId = fields.get("locked_place_id");
+  if (lockedPlaceId) {
+    payload.locked_place_id = lockedPlaceId;
+  }
 
   button.disabled = true;
   button.textContent = "Planning…";
@@ -79,3 +102,5 @@ form.addEventListener("submit", async (event) => {
     button.textContent = "Generate walk";
   }
 });
+
+loadPlaces();
