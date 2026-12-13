@@ -3,7 +3,7 @@
 {% block content %}
 <h2>{{ household.name }}</h2>
 <p>household code: <span id="code">{{ household.slug }}</span></p>
-<button onclick="navigator.clipboard.writeText(document.getElementById('code').innerText)">Copy code</button>
+<button id="copy-button" onclick="copyCode()">Copy code</button>
 <script>
   function copyCode() {
     var code = document.getElementById("code").innerText;
