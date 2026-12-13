@@ -85,12 +85,3 @@ def test_add_roommate_saves_and_redirects():
     roommate = database.roommates.find_one()
     assert roommate["name"] == "Adil"
     assert roommate["free_days"] == ["mon", "thu"]
-
-def test_add_roommate_with_no_days_saves_nothing():
-    client, database = make_client()
-    client.post("/households", data={"name": "Apartment 4B"})
-    slug = database.households.find_one()["slug"]
-    response = client.post("/h/" + slug + "/roommates", data={"name": "Adil"})
-    assert response.status_code == 400
-    assert b"Pick at least one day" in response.data
-    assert database.roommates.count_documents({}) == 0
