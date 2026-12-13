@@ -1,6 +1,8 @@
 import os
 from flask import Flask, abort, redirect, render_template, request
-from db import create_household, get_db, get_household
+from db import add_roommate, create_household, get_db, get_household, list_roommates
+
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 def create_app(db=None):
     app = Flask(__name__)
@@ -29,8 +31,30 @@ def create_app(db=None):
         # no household with that code
         if household is None:
             abort(404)
-        return render_template("household.html", household=household)
+        roommates = list_roommates(app.config["DB"], household["_id"])
+        return render_template("household.html", household=household, roommates=roommates, days=DAYS)
 
+    @app.route("/h/<slug>/roommates", methods=["POST"])
+    def new_roommate(slug):
+        household = get_household(app.config["DB"], slug)
+        if household is None:
+            abort(404)
+
+        name = request.form.get("name", "").strip()
+        # no name, just go back to the household page
+        if name == "":
+            return redirect("/h/" + slug)
+        picked = request.form.getlist("free_days")
+        free_days = [day for day in DAYS if day in picked]
+        # not allowed to pick no days (don't be a slacker. note this would be fun to demo)
+        if free_days == []:
+            roommates = list_roommates(app.config["DB"], household["_id"])
+            return render_template("household.html", household=household, roommates=roommates, days=DAYS,
+                                   error="Pick at least one day you're free."), 400
+
+        add_roommate(app.config["DB"], household["_id"], name, free_days)
+        return redirect("/h/" + slug)
+    
     @app.route("/join")
     def join():
         # codes are lowercase, and pasting can add extra spaces
