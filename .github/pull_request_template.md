@@ -1,6 +1,6 @@
 ## Goal
 
-What you asked for, and `Closes #<issue number>`. What each part of the change does, what it leaves out, and what a reviewer should check.
+What you asked for, and one `Closes #<issue number>` line for each issue. What each part of the change does, what it leaves out, and what a reviewer should check.
 
 ## Agents used
 

@@ -95,3 +95,6 @@ Decided by Rishi. A session works on one issue and its transcripts go with that 
 
 ## 2026-12-12: Process changes ride in #8
 Decided by Rishi. The pull request process changes above go in the #8 branch, outside its issue. The problem: teammates are starting their issues now, and should follow the new process from the start. Other option: a separate issue and pull request, which would land after others began. Why: speed, and the supervisor wrote the original process. The Goal of #8 says so.
+
+## 2026-12-13: Several issues in one pull request when the supervisor asks
+Decided by Rishi. This replaces "One session, one issue, one pull request" from 2026-12-12 for the number of issues, and keeps its rule for review transcripts. A pull request closes one issue, or several when the supervisor asks, with one `Closes #<number>` line for each. The supervisor names the main issue first and the branch takes its number, and one session works on the whole pull request. The problem: some issues are so small or so linked, like the skeleton stage, that one pull request each means extra branches, reviews and transcript rounds. Other options: keep one issue per pull request, or allow it only for issues that depend on each other. Why: the supervisor knows when issues belong together, and the reviewer still checks that every change belongs to an issue the pull request closes.

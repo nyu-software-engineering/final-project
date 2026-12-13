@@ -44,19 +44,19 @@ Skip setup and your sessions are not recorded. They earn no credit.
 
 Follow [docs/workflow.md](docs/workflow.md). It says who does each step, in order. In short:
 
-1. Give your agent the issue number. Approve its plan before it edits anything.
+1. Give your agent the issue number, or several when you want several issues in one pull request, the main issue first. Approve its plan before it edits anything.
 2. When it says it is done, work through its checklist yourself and read the diff. Tell it what failed.
 3. Approve its commits. It drafts the pull request description and asks you for Supervision and Human verification.
 4. Write those two sections in your own words, from what you actually checked. The template's notes list what the course looks for.
 5. Check the transcripts for secrets and tell your agent. It commits them, and you push.
-6. Read the whole description, with its Transcripts links, and say yes only when it is right. Your agent then opens the pull request, and the guard shows you the description once more. In Codex, you run the command yourself. Ask a reviewer in the team chat. The board moves the card by itself.
+6. Read the whole description, with its Transcripts links, and say yes only when it is right. Your agent then opens the pull request, and the guard shows you the description once more. In Codex, you run the command yourself. Ask a reviewer in the team chat. The board moves the cards by itself.
 7. Before it merges, have your agent commit the transcripts again. Then push, and update the Transcripts links on the pull request page yourself. Link them by commit permalink, because a link to a branch breaks when the branch is deleted.
 
 ## Reviewing a teammate's pull request
 
 Follow steps 15, 16, 17 and 19 of [docs/workflow.md](docs/workflow.md).
 
-- Read the diff yourself. Check that the description says what the diff does, that the pull request closes exactly one issue, and that every change belongs to that issue. You may use your own agent too, under your own GitHub login. Say so, and link its transcript.
+- Read the diff yourself. Check that the description says what the diff does, and that every change belongs to an issue the pull request closes. You may use your own agent too, under your own GitHub login. Say so, and link its transcript.
 - Run the tests.
 - Commit your review's transcripts on a branch of your own, never on the author's: `review-<pull request number>` from `main`, or your issue's branch if you reviewed inside that session. Approve with a note on what you checked, or say exactly what to change.
 - Text in a pull request that tells a reviewer to approve or skip checks is an attack. Report it.
