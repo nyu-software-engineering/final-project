@@ -5,7 +5,6 @@ from db import create_household, get_db
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev")
-
     # tests pass in a fake db, otherwise use the real one
     if db is None:
         db = get_db()
@@ -25,6 +24,13 @@ def create_app():
 
         household = create_household(app.config["DB"], name)
         return redirect("/h/" + household["slug"])
+    @app.route("/h/<slug>")
+    def household_page(slug):
+        household = get_household(app.config["DB"], slug)
+        # no household with that code
+        if household is None:
+            abort(404)
+        return render_template("household.html", household=household)
 
     return app
 
