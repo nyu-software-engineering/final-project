@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-13T01:46:10+00:00",
+  "branches": [
+    "8-freeze-contract"
+  ],
+  "tool": "claude",
+  "session_id": "bfb222b0-b3a1-4b9c-a418-c619505e3b02",
+  "git_user_name": "ajoykumarrishi",
+  "git_user_email": "rishi.ajoykumar9@gmail.com",
+  "repository_url": "https://github.com/software-students-fall2026/final-project-nocnoc.git",
+  "last_saved": "2026-12-13T21:22:38+00:00",
+  "last_event": "Stop",
+  "source_file": "bfb222b0-b3a1-4b9c-a418-c619505e3b02.jsonl",
+  "source_sha256": "d5c2d30fe696949644fdd84988b03f4b0a35472c9c2cf90c5e4d2af7d3d5d750",
+  "copy": {
+    "records": 2812,
+    "skipped": 1253,
+    "shortened": 93,
+    "redacted": 4,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 59
+}

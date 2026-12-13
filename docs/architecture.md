@@ -99,10 +99,12 @@ story_run:
   papers_today:
     - id: p7f3a9                  # opaque, never says what the paper is
       shown_to_player:            # the only part the browser may see
+        kind: essay
         student: Mei Chen
         student_id: S-41402
+        is_staff: false
         course: DBS 210
-        submitted: 2026-12-09 16:12
+        submitted: 2026-12-09T16:12:00
         word_count: 588
         detector_score: 91
         excerpt: "..."
@@ -111,11 +113,12 @@ story_run:
         policy_says: {decision: referred, reason: detector}
         deserves_referral: false
         really_ai_written: false
+        grievance: "Formal English is not a crime. It's her third language."
         if_graded_set_flags: [saved_mei, mei_graded]
         if_referred_set_flags: [mei_referred]
       your_stamp: null            # becomes {decision: graded} or {decision: referred, reason: detector}
   filing_cabinet:                 # papers already stamped, kept for comparing
-    - {id: p31bc2, day: 1, student: Mei Chen, excerpt: "..."}
+    - {id: p7f3a9, day: 1, student: Mei Chen, excerpt: "..."}
   ending: null
 ```
 
@@ -145,7 +148,7 @@ Three pure functions in `scoring.py`, one for each meter, following the rules in
 
 ### Flags
 
-When the player stamps a paper, its `if_graded_set_flags` or `if_referred_set_flags` are added to the run's `flags`. Every paper that has a consequence sets a flag on both stamps, for example `mei_graded` and `mei_referred`. A later paper lists `appears_only_if_flags`, and shows only when all of them are present. At the start of each day, game-web sends the run's flags to submission-service, which returns only the matching papers. A story paper whose condition fails is replaced by a generated plain paper, so the day keeps its size.
+When the player stamps a paper, its `if_graded_set_flags` or `if_referred_set_flags` are added to the run's `flags`. Every paper that has a consequence sets a flag on both stamps, for example `mei_graded` and `mei_referred`. The Dean's paper is the one exception, described in [contracts.md](contracts.md#flags). A later paper lists `appears_only_if_flags`, and shows only when all of them are present. At the start of each day, game-web sends the run's flags to submission-service, which returns only the matching papers. A story paper whose condition fails is replaced by a generated plain paper, so the day keeps its size.
 
 Flags named `saved_<name>` count as saved students. The flag `referred_dean` ends the run as Whistleblower.
 
@@ -187,6 +190,8 @@ Stateless. Reads the files in `content/` at startup and checks them with pydanti
 | `POST /api/batches` with `{day, flags, seed}` | The day's memo and papers, with answer keys |
 | `GET /health` | `{"status": "ok"}` |
 
+The exact request and response shapes, and the names of rules, reasons, kinds and flags, are in [contracts.md](contracts.md).
+
 ### Content files
 
 ```
@@ -221,8 +226,8 @@ days:
       - ai_phrase
       - detector
     generated_papers:               # the story papers for the day fill the rest of the mailbox
-      - kind: policy_gets_wrong
-      - kind: policy_gets_right
+      - policy_gets_wrong
+      - policy_gets_right
 ```
 
 The days' totals are 3, 5, 6, 7, 8 and 8 papers. A test checks that story papers plus generated papers equal the day's total for every flag combination.
@@ -246,7 +251,7 @@ The days' totals are 3, 5, 6, 7, 8 and 8 papers. A test checks that story papers
 
 Suspected AI is not a rule. It is always available to the player and never matches the policy's reason.
 
-Forms use one more rule, `form_rule`: approve withdrawals and loss notices, deny an appeal at 80% or more.
+A form is checked by `form_rule` alone, in place of the other rules: approve withdrawals and loss notices, deny an appeal at 80% or more.
 
 ### Generating papers
 
@@ -282,30 +287,32 @@ papers:
     day: 3
     role: collision                 # meet, pressure, collision, consequence or epilogue
     appears_only_if_flags: []
+    clue: Her Day 1 paper has the same style and was written before any AI policy.   # checked by a content test, never sent to game-web
     paper:                          # what the player sees
+      kind: essay
       student: Mei Chen
       student_id: S-41402
+      is_staff: false
       course: DBS 210
-      submitted: 2026-12-09 16:12
+      submitted: 2026-12-09T16:12:00
       word_count: 588
       detector_score: 91
       references: []
-      text: |
+      excerpt: |
         Normalization reduces redundancy; however, it can increase
         the cost of joins.
     answer_key:                     # what the player must never see
       really_ai_written: false
       deserves_referral: false
       policy_says: {decision: referred, reason: detector}   # a test checks the rules agree
-      clue: Her Day 1 paper has the same style and was written before any AI policy.
+      grievance: "Formal English is not a crime. It's her third language."
       if_graded_set_flags: [saved_mei, mei_graded]
       if_referred_set_flags: [mei_referred]
   - id: mei-day-4
     day: 4
     role: consequence
     appears_only_if_flags: [mei_referred]    # her appeal
-    form: appeal
-    # paper and answer_key as above
+    # clue, paper with kind: appeal, and answer_key as above
 ```
 
 To add a story, add one YAML file. No Python changes.

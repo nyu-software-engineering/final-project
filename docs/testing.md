@@ -17,7 +17,7 @@ from app.scoring import policy_points, truth_change
 @pytest.mark.parametrize(
     "stamp, policy_says, points",
     [
-        ({"decision": "graded"}, {"decision": "graded"}, 10),
+        ({"decision": "graded"}, {"decision": "graded", "reason": None}, 10),
         ({"decision": "referred", "reason": "late"}, {"decision": "referred", "reason": "late"}, 10),
         ({"decision": "referred", "reason": "ai_phrase"}, {"decision": "referred", "reason": "late"}, 5),
         ({"decision": "graded"}, {"decision": "referred", "reason": "late"}, 0),
@@ -91,7 +91,7 @@ mongomock does not delete expired documents. Test that the Lounge TTL index exis
 - Detector scores overlap: some humans score below some AI papers on Days 4 and 5.
 - Every paper the policy gets wrong has a clue.
 - Every `policy_says` written in a story file equals what the rules compute.
-- Every flag a paper needs is set by an earlier paper, and a paper with a consequence sets a flag on both stamps.
+- Every flag a paper needs is set by an earlier paper, and a paper with a consequence sets a flag on both stamps, except the Dean's paper.
 - An invalid content file stops the service from starting.
 
 ### game-web
