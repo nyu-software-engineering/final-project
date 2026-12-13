@@ -1,0 +1,144 @@
+:root {
+    --cream: #f8f6e9;
+    --light-sage: #dce8cf;
+    --sage: #91b77a;
+    --forest: #365b39;
+    --yellow: #f4d77b;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    background-color: var(--cream);
+    color: var(--forest);
+}
+
+.site-header {
+    background-color: var(--light-sage);
+    border-bottom: 2px solid var(--sage);
+}
+
+.navbar {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    text-decoration: none;
+    color: var(--forest);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    color: var(--forest);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.nav-links a:hover {
+    text-decoration: underline;
+}
+
+button,
+.nav-links .nav-button,
+.btn {
+    background-color: var(--forest);
+    color: var(--white);
+    padding: 12px 24px;
+    border: none;
+    border-radius: 14px;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover,
+.nav-links .nav-button:hover,
+.btn:hover {
+    background-color: #29472c;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--forest);
+    outline-offset: 4px;
+}
+
+.main-content {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+.card {
+    background-color: var(--white);
+    border: 2px solid var(--light-sage);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(54, 91, 57, 0.08);
+}
+
+#game-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px auto;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+#game-container canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 16px;
+}
+
+.site-footer {
+    background-color: var(--light-sage);
+    text-align: center;
+    padding: 16px;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .nav-links {
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .main-content {
+        padding: 24px 16px;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+}
