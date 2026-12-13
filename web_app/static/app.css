@@ -72,6 +72,15 @@ button:disabled {
   cursor: wait;
 }
 
+#share-link {
+  color: #245b43;
+  overflow-wrap: anywhere;
+}
+
+#share-status:empty {
+  display: none;
+}
+
 #stops {
   padding-left: 24px;
 }
