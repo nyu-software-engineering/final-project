@@ -1,0 +1,412 @@
+# MongoDB Data Contract
+
+## 1. Overview
+
+Monkey Mayhem uses MongoDB to store player accounts, game preferences
+and gameplay history.
+
+The database consists of two collections:
+
+- `users` stores account information and player preferences.
+- `runs` stores individual game sessions and their results.
+
+Player progress and leaderboard statistics are calculated from completed
+game sessions.
+
+## 2. Data Ownership
+
+| Responsibility | Owner |
+|---|---|
+| Database connection and indexes | Biniam |
+| Account and settings persistence | Biniam |
+| Game history and progress aggregation | Biniam |
+| Authentication and password hashing | Abel |
+| Score calculation and result validation | Abel |
+| API endpoints and HTTP responses | Abel |
+
+The web application accesses MongoDB through the data layer located
+in `web-app/data/`.
+
+## 3. Naming and Storage Conventions
+
+- All field names and function names use snake_case.
+- MongoDB ObjectId is used for user and run identifiers.
+- All timestamps are stored in UTC.
+- Account identifiers are normalized consistently before lookup.
+- Passwords are stored as hashes only.
+- Database credentials are supplied through environment variables.
+
+## 4. Users Collection
+
+The `users` collection stores one document per registered player.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| _id | ObjectId | Yes | Unique player identifier |
+| username | String | Yes | Display username |
+| username_normalized | String | Yes | Unique normalized username |
+| email | String | Yes | Registered email address |
+| email_normalized | String | Yes | Unique normalized email |
+| password_hash | String | Yes | Password hash supplied by authentication service |
+| settings | Object | Yes | Embedded player preferences |
+| created_at | DateTime | Yes | Account creation timestamp |
+
+### 4.1 Player Settings
+
+Player preferences are embedded in the user document.
+
+| Field | Type | Description |
+|---|---|---|
+| microphone_sensitivity | Number | Microphone sensitivity |
+| preferred_input_method | String | Voice or keyboard input |
+
+The sensitivity range and default values will be agreed with the
+gameplay developer.
+
+### 4.2 Account Constraints
+
+- Normalized usernames must be unique.
+- Normalized email addresses must be unique.
+- Registration and login must use the same normalization rules.
+- Password hashes must never appear in public user records.
+- Players may only update their own settings.
+
+## 5. Runs Collection
+
+The `runs` collection stores one document per game session.
+
+A player can have multiple game sessions. Each session belongs to
+one player.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| _id | ObjectId | Yes | Unique server-issued run identifier |
+| user_id | ObjectId | Yes | Reference to the owning user |
+| seed | TBD | Yes | Seed used to generate the level |
+| rules_version | String | Yes | Gameplay rules version |
+| level_id | String | Yes | Reference to the generated level |
+| status | String | Yes | Active or completed |
+| started_at | DateTime | Yes | Game start timestamp |
+| completed_at | DateTime | On completion | Game completion timestamp |
+| result | Object | On completion | Validated game results |
+
+The seed type will follow the game engine's agreed interface.
+
+### 5.1 Game Results
+
+The result object contains the following fields.
+
+| Field | Type | Description |
+|---|---|---|
+| score | Integer | Validated final score |
+| bananas_collected | Integer | Number of valid bananas collected |
+| xp_awarded | Integer | Experience points awarded |
+
+The backend calculates and validates these values before passing
+them to the persistence layer.
+
+### 5.2 Game Lifecycle
+
+A new game session is created with status `active`.
+
+When a game finishes, the persistence layer performs an atomic
+conditional update matching the following fields:
+
+- Run identifier
+- Authenticated player identifier
+- Status equal to `active`
+
+The update stores the result, sets the completion timestamp and
+changes the status to `completed` in a single operation.
+
+### 5.3 Duplicate Submission Handling
+
+| Scenario | Expected behavior |
+|---|---|
+| First valid submission | Save the result |
+| Identical repeated submission | Return the existing result |
+| Conflicting repeated submission | Reject the submission |
+| Incorrect player ownership | Reject the submission |
+| Concurrent submissions | Persist only one successful completion |
+
+A completed run cannot be overwritten by another submission.
+
+## 6. Player Progress
+
+Player progress is calculated from completed runs belonging to
+the requested player.
+
+| Statistic | Calculation |
+|---|---|
+| games_played | Count of completed runs |
+| total_bananas | Sum of result.bananas_collected |
+| total_xp | Sum of result.xp_awarded |
+| personal_best | Maximum result.score |
+
+An existing player with no completed games receives zero for
+all totals and `None` for personal_best.
+
+A nonexistent player raises UserNotFoundError.
+
+## 7. Leaderboard
+
+The proposed leaderboard ranks players by their highest completed
+game score. Each player appears once.
+
+The ranking order and tie-breaking rules will be finalized with
+the backend developer.
+
+Only public player information may be displayed.
+
+## 8. Database Indexes
+
+| Collection | Field | Index type |
+|---|---|---|
+| users | _id | Default unique |
+| users | username_normalized | Unique |
+| users | email_normalized | Unique |
+| runs | _id | Default unique |
+| runs | user_id, status, completed_at | Compound |
+
+Additional ranking indexes will be determined according to the
+final leaderboard query.
+
+## 9. Database Module Structure
+
+Database operations will be organized under `web-app/data/`.
+
+| Module | Responsibility |
+|---|---|
+| database.py | MongoDB connection management |
+| indexes.py | Database index initialization |
+| users.py | Account storage and retrieval |
+| settings.py | Player preference management |
+| runs.py | Game session persistence |
+| progress.py | Player statistics and aggregation |
+| leaderboard.py | Player rankings |
+| errors.py | Database-specific exceptions |
+
+The application will use synchronous PyMongo operations. Repository
+functions receive a database handle so that connections can be
+reused and tests can operate against an isolated database.
+
+## 10. Database Interfaces
+
+### 10.1 Connection Management
+
+| Function | Returns | Purpose |
+|---|---|---|
+| create_client() | MongoClient | Initialize an environment-configured client |
+| get_database(client) | Database | Retrieve the configured database |
+| close_client(client) | None | Release client resources during shutdown |
+| ensure_indexes(db) | None | Create required indexes if missing |
+
+The application should reuse the MongoClient throughout its
+lifecycle. Index initialization must be safe to run multiple times.
+
+### 10.2 User Accounts
+
+```python
+create_user(db, username, email, password_hash)
+get_user_by_id(db, user_id)
+get_auth_user_by_username(db, username)
+get_auth_user_by_email(db, email)
+```
+
+| Function | Return value |
+|---|---|
+| create_user | Created public user record |
+| get_user_by_id | Public user record or None |
+| get_auth_user_by_username | Authentication record or None |
+| get_auth_user_by_email | Authentication record or None |
+
+Account creation applies default player settings and generates
+the creation timestamp.
+
+Username and email normalization must use shared normalization
+logic during registration and lookup.
+
+Public user records contain the user ID, username, settings
+and creation timestamp.
+
+Authentication records include the password hash and are restricted
+to internal authentication operations.
+
+### 10.3 Player Settings
+
+```python
+get_settings(db, user_id)
+update_settings(db, user_id, settings_patch)
+```
+
+- get_settings returns the player's settings or None if the
+  account does not exist.
+- update_settings returns the updated settings.
+- Only supported settings may be modified.
+- Partial updates preserve existing unspecified preferences.
+- Invalid settings must be rejected.
+
+The backend supplies the authenticated player's identifier.
+
+### 10.4 Game Sessions
+
+```python
+create_run(db, user_id, seed, rules_version, level_id)
+get_run(db, run_id, user_id)
+complete_run(db, run_id, user_id, score, bananas_collected, xp_awarded)
+```
+
+| Function | Return value |
+|---|---|
+| create_run | Newly created active run |
+| get_run | Matching owned run or None |
+| complete_run | Completed run with stored results |
+
+The persistence layer generates a unique run identifier when
+creating a game session.
+
+The backend supplies validated results and the authenticated
+player's identifier.
+
+Completion must follow the atomic update and retry rules
+defined in Section 5.
+
+### 10.5 Player Progress
+
+```python
+get_player_progress(db, user_id)
+```
+
+Returns aggregated statistics for the requested player.
+
+Example response:
+
+```json
+{
+  "games_played": 5,
+  "total_bananas": 120,
+  "total_xp": 500,
+  "personal_best": 850
+}
+```
+
+Only completed runs contribute to these statistics.
+
+### 10.6 Leaderboard
+
+```python
+get_leaderboard(db, limit)
+```
+
+Returns a list of ranked player records.
+
+Proposed example response:
+
+```json
+[
+  {
+    "username": "player_one",
+    "personal_best": 950
+  },
+  {
+    "username": "player_two",
+    "personal_best": 850
+  }
+]
+```
+
+Leaderboard results must exclude private account information.
+The result limit must be validated and bounded.
+
+## 11. Error Handling
+
+Database operations will expose consistent exceptions that the
+backend can translate into appropriate HTTP responses.
+
+| Exception | Condition |
+|---|---|
+| DuplicateUserError | Username or email already exists |
+| UserNotFoundError | A required player account does not exist |
+| RunNotFoundError | Run does not exist or belongs to another player |
+| RunConflictError | Completed run receives conflicting results |
+| InvalidDataError | Unsupported values or invalid data types |
+| DataStoreError | Unexpected database operation failure |
+
+Ordinary unsuccessful lookup operations return None where
+specified in Section 10.
+
+Database connection failures must remain distinguishable from
+missing records.
+
+Internal database errors and credentials must never be exposed
+in public API responses.
+
+## 12. Database Configuration and Deployment
+
+MongoDB will run as a dedicated Docker container alongside the
+web application and game engine.
+
+The proposed production environment uses a DigitalOcean Droplet
+running Docker Compose.
+
+### 12.1 Environment Configuration
+
+| Variable | Purpose |
+|---|---|
+| MONGO_HOST | MongoDB service hostname |
+| MONGO_PORT | MongoDB connection port |
+| MONGO_DB_NAME | Application database name |
+| MONGO_USERNAME | Application database username |
+| MONGO_PASSWORD | Application database password |
+
+The repository will include an .env.example file containing
+dummy configuration values.
+
+Actual credentials must be supplied through local environment
+configuration or secure deployment configuration.
+
+### 12.2 Networking and Persistence
+
+- MongoDB communicates with the web application over an internal
+  Docker network.
+- The MongoDB service hostname is proposed as `mongodb`.
+- MongoDB authentication must be enabled.
+- The application uses a dedicated database account with limited
+  permissions.
+- The production database port must not be publicly exposed.
+- A named Docker volume preserves database records across
+  container restarts and recreation.
+
+## 13. Testing Requirements
+
+Database tests must use an isolated test database.
+
+Testing will cover:
+
+- Database connection and failure handling.
+- Repeated index initialization.
+- Duplicate username and email prevention.
+- Account retrieval and password hash exclusion.
+- Player settings validation.
+- Game session ownership.
+- Atomic game completion and duplicate submissions.
+- Progress calculations and leaderboard ordering.
+- Data isolation between player accounts.
+- Persistence across container restarts.
+
+Production data must never be used for destructive testing.
+
+## 14. Pending Integration Decisions
+
+The following details require coordination with the relevant
+team members before their implementation.
+
+| Decision | Coordination |
+|---|---|
+| Microphone sensitivity range and default | Rayyan |
+| Preferred input method default | Rayyan |
+| Game seed and level identifier types | Bereket |
+| Score and XP validation rules | Abel |
+| Leaderboard ranking and tie-breaking | Abel |
+| Authentication lookup requirements | Abel |
+| Docker Compose service names | Abel and Bereket |
