@@ -10,11 +10,18 @@ import re
 import shlex
 import subprocess
 import sys
+from pathlib import Path
 
 DENY = "deny"
 ASK = "ask"
 
 HUMANS_ONLY = "Only a human does this. Stop and ask your supervisor."
+TEAM_REPOSITORY = "software-students-fall2026/final-project-nocnoc"
+OPEN_PULL_REQUEST = (
+    "Opening a pull request. Say yes only if you wrote Supervision and Human"
+    " verification and approved this description."
+)
+CREATE_SUBCOMMANDS = ("create", "new")
 
 # A secret file name such as .env or id_rsa. The .env.example file is fine.
 SECRET_FILE = re.compile(
@@ -45,10 +52,11 @@ COMMIT_MESSAGE = re.compile(r"""-m\s*(?:"[^"]*"|'[^']*')""")
 ENV_FILE_FLAG = re.compile(r"--env-file[ =]\S+")
 
 GH_PULL_REQUEST_ACTION = re.compile(
-    r"\bgh\b[^|;&]*?\bpr\s+(merge|review|create|edit|close|ready|reopen)\b"
+    r"\bgh\b[^|;&]*?\bpr\s+(merge|review|edit|close|ready|reopen)\b"
 )
+# A short flag can carry its value, as in -XPOST or -ftitle=x.
 GH_API_THAT_CHANGES = re.compile(
-    r"\bgh\s+api\b.*\s(-X|--method|-f|-F|--field|--raw-field|--input)\b"
+    r"\bgh\s+api\b.*\s(-[XfF]|--method\b|--field\b|--raw-field\b|--input\b)"
 )
 GH_SETTINGS = re.compile(
     r"\bgh\s+(secret|variable|ruleset)\b|\bgh\s+repo\s+(edit|delete)\b"
@@ -271,12 +279,108 @@ def check_command(command, branch):
         check_protected_files_in_command,
     )
 
-    for check in checks:
-        verdict = check(command)
-        if verdict:
-            return verdict
+    # The pull request check runs first, so its question shows the description.
+    verdicts = [check_pull_requests(command, branch)]
+    verdicts += [check(command) for check in checks]
+    verdicts.append(check_git(command, branch))
 
-    return check_git(command, branch)
+    return combine(verdicts)
+
+
+def combine(verdicts):
+    """Deny if any check denies. Otherwise ask with every check's reason."""
+    verdict = pick_strongest(verdicts)
+    if not verdict or verdict[0] == DENY:
+        return verdict
+
+    reasons = [verdict[1] for verdict in verdicts if verdict]
+
+    return ask("\n\n".join(reasons))
+
+
+def check_pull_requests(command, branch):
+    verdicts = []
+
+    for flags in find_pull_request_calls(command):
+        verdicts.append(check_pull_request(flags, branch))
+
+    return pick_strongest(verdicts)
+
+
+def find_pull_request_calls(command):
+    """Return the flags of every real gh pr create call, such as ["-B", "main"]."""
+    words = split_words(command)
+    calls = []
+
+    for position, word in enumerate(words):
+        if word != "gh":
+            continue
+
+        flags = read_pull_request_flags(until_shell_break(words[position + 1 :]))
+        if flags is not None:
+            calls.append(flags)
+
+    return calls
+
+
+def read_pull_request_flags(arguments):
+    """Return the words around "pr create" in one gh call, or None for another call."""
+    if "pr" not in arguments:
+        return None
+
+    position = arguments.index("pr") + 1
+    if position == len(arguments) or arguments[position] not in CREATE_SUBCOMMANDS:
+        return None
+
+    return arguments[: position - 1] + arguments[position + 1 :]
+
+
+def check_pull_request(flags, branch):
+    if values_of(flags, ("--repo", "-R")) != [TEAM_REPOSITORY]:
+        return deny(f"Open a pull request only with one --repo {TEAM_REPOSITORY}.")
+
+    if values_of(flags, ("--base", "-B")) != ["main"]:
+        return deny("Open a pull request only with one --base main.")
+
+    if values_of(flags, ("--head", "-H")) not in ([], [branch]):
+        return deny("Open a pull request only for the branch you are on.")
+
+    return ask(f"{OPEN_PULL_REQUEST}\n\n{read_description(flags)}")
+
+
+def values_of(flags, names):
+    """Return every value given to a flag, in any spelling, such as -Rx or --repo=x."""
+    values = []
+    short_names = [name for name in names if len(name) == 2]
+
+    for position, flag in enumerate(flags):
+        name, equals, attached = flag.partition("=")
+        if equals and name in names:
+            values.append(attached)
+        elif flag in names:
+            values.append(next_word(flags, position))
+        elif flag[:2] in short_names and len(flag) > 2:
+            values.append(flag[2:])
+
+    return values
+
+
+def next_word(words, position):
+    if position + 1 < len(words):
+        return words[position + 1]
+
+    return ""
+
+
+def read_description(flags):
+    """Return the --body-file text, so the supervisor reads what gets opened."""
+    for path in values_of(flags, ("--body-file", "-F")):
+        try:
+            return Path(path).read_text(encoding="utf-8")
+        except OSError:
+            pass
+
+    return "The description could not be shown. Read it before you say yes."
 
 
 def check_path(path, tool):

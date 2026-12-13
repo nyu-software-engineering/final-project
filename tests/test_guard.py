@@ -173,13 +173,142 @@ def test_codex_cannot_ask_so_other_risks_are_blocked():
     "command",
     [
         "git push -u origin feature",
-        "gh pr create --title x",
         "gh pr edit 42 --body x",
         "gh pr close 42",
     ],
 )
-def test_agent_never_pushes_or_opens_a_pull_request(command):
+def test_agent_never_pushes_or_changes_a_pull_request(command):
     assert decision_of(run_bash(command)) == "deny"
+
+
+TEAM = "--repo software-students-fall2026/final-project-nocnoc"
+INSTRUCTOR = "nyu-software-engineering/final-project"
+
+
+@pytest.fixture(name="description")
+def make_description(tmp_path):
+    path = tmp_path / "pr.md"
+    path.write_text("## Human verification\n\nI ran it.\n")
+
+    return path
+
+
+def pull_request(template, description):
+    return template.format(team=TEAM, instructor=INSTRUCTOR, file=description)
+
+
+@pytest.mark.parametrize(
+    "template",
+    [
+        "gh pr create {team} --base main --title x --body-file {file}",
+        "gh pr create -R software-students-fall2026/final-project-nocnoc"
+        " -B main -F {file}",
+        "gh pr create --repo=software-students-fall2026/final-project-nocnoc"
+        " --base=main --body-file={file}",
+        "gh pr new {team} -B main -F {file}",
+        "gh pr create {team} -B main -H setup -F {file}",
+        "gh pr create {team} -B main --fill",
+    ],
+    ids=[
+        "long_flags",
+        "short_flags",
+        "equals_signs",
+        "new",
+        "head_is_this_branch",
+        "fill",
+    ],
+)
+def test_opening_a_pull_request_asks_the_supervisor(description, template):
+    assert decision_of(run_bash(pull_request(template, description))) == "ask"
+
+
+def test_the_question_shows_the_description(description):
+    verdict = run_bash(f"gh pr create {TEAM} --base main --body-file {description}")
+
+    assert "## Human verification\n\nI ran it." in verdict[1]
+
+
+def test_the_question_says_when_it_cannot_show_the_description():
+    verdict = run_bash(f"gh pr create {TEAM} --base main --body-file missing.md")
+
+    assert "could not be shown" in verdict[1]
+
+
+@pytest.mark.parametrize(
+    "template, reason",
+    [
+        ("gh pr create --base main -F {file}", "one --repo"),
+        ("gh pr create --repo {instructor} --base main -F {file}", "one --repo"),
+        ("gh pr create {team} --repo {instructor} --base main -F {file}", "one --repo"),
+        ("gh pr create {team} -R{instructor} --base main -F {file}", "one --repo"),
+        ("gh -R {instructor} pr create {team} --base main -F {file}", "one --repo"),
+        ("echo {team} --base main -F {file}; gh pr create --fill", "one --repo"),
+        ("gh pr create --fill; echo {team} --base main -F {file}", "one --repo"),
+        ('gh pr "create" --fill', "one --repo"),
+        ("gh pr create {team} -F {file}", "one --base"),
+        ("gh pr create {team} --base main --base evil -F {file}", "one --base"),
+        ("gh pr create {team} --base main -H other -F {file}", "branch you are on"),
+        ("git clean -n; gh pr create --fill", "one --repo"),
+    ],
+    ids=[
+        "no_repo",
+        "instructor_repo",
+        "second_repo",
+        "attached_repo",
+        "global_repo",
+        "flags_of_an_earlier_command",
+        "flags_of_a_later_command",
+        "quoted_create",
+        "no_base",
+        "second_base",
+        "other_head",
+        "after_an_ask",
+    ],
+)
+def test_pull_request_not_aimed_at_our_main_is_blocked(description, template, reason):
+    verdict = run_bash(pull_request(template, description))
+
+    assert decision_of(verdict) == "deny"
+    assert reason in verdict[1]
+
+
+def test_another_question_does_not_hide_the_pull_request(description):
+    verdict = run_bash(f"git clean -n; gh pr create {TEAM} -B main -F {description}")
+
+    assert decision_of(verdict) == "ask"
+    assert verdict[1].startswith("Opening a pull request")
+    assert "This throws work away." in verdict[1]
+
+
+def test_pull_request_does_not_hide_a_push(description):
+    verdict = run_bash(f"gh pr create {TEAM} -B main -F {description} && git push")
+
+    assert decision_of(verdict) == "deny"
+
+
+@pytest.mark.parametrize(
+    "command",
+    ['git commit -m "let agents run gh pr create"', "grep -n 'gh pr create' AGENTS.md"],
+)
+def test_mentioning_a_pull_request_command_is_not_a_call(command):
+    assert run_bash(command, branch="8-freeze-contract") is None
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "gh api repos/o/r/pulls -fhead=a -fbase=main -ftitle=t",
+        "gh api repos/o/r/pulls/1 -XPATCH -fbody=x",
+    ],
+)
+def test_gh_api_with_attached_flags_is_blocked(command):
+    assert decision_of(run_bash(command)) == "deny"
+
+
+def test_codex_cannot_ask_so_a_pull_request_is_blocked(description):
+    command = f"gh pr create {TEAM} --base main --body-file {description}"
+
+    assert run_guard_as("codex", command).returncode == 2
 
 
 @pytest.mark.parametrize(
