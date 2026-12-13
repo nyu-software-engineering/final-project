@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>{{ household.name }}</h2>
+<p>household code: <span id="code">{{ household.slug }}</span></p>
+<button id="copy-button" onclick="copyCode()">Copy code</button>
+<script>
+  function copyCode() {
+    var code = document.getElementById("code").innerText;
+    navigator.clipboard.writeText(code);
+    document.getElementById("copy-button").innerText = "Copied!";
+  }
+</script>
+{% endblock %}
