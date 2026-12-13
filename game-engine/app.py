@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request
 
+from engine.presets import PRESETS
 from engine.validate import ValidationError, validate_play_request
 
 
@@ -9,6 +10,10 @@ def create_app():
     @app.get("/health")
     def health():
         return jsonify(status="ok")
+
+    @app.get("/presets")
+    def presets():
+        return jsonify(presets=list(PRESETS))
 
     @app.post("/play")
     def play():

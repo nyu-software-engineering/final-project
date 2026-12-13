@@ -1,6 +1,7 @@
 import pytest
 
 from app import create_app
+from engine.presets import PRESETS
 from engine.validate import SLIDER_KEYS
 
 SLIDERS = {key: 0.5 for key in SLIDER_KEYS}
@@ -26,6 +27,14 @@ def test_health(client):
     assert resp.status_code == 200
     assert resp.get_json() == {"status": "ok"}
 
+
+
+def test_presets_lists_every_preset(client):
+    resp = client.get("/presets")
+    assert resp.status_code == 200
+    presets = resp.get_json()["presets"]
+    assert [p["name"] for p in presets] == [p["name"] for p in PRESETS]
+    assert all(set(p["sliders"]) == set(SLIDER_KEYS) for p in presets)
 
 def test_play_returns_result_per_bot(client):
     resp = client.post("/play", json=play_body())
