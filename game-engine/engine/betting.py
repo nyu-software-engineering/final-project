@@ -2,7 +2,6 @@ class BettingRound:
     def __init__(self, order, stacks, big_blind, bets=None):
         self.order = list(order)
         self.stacks = stacks
-        self.big_blind = big_blind
         self.bets = {player: 0 for player in self.order}
         self.bets.update(bets or {})
         self.current_bet = max(self.bets.values())

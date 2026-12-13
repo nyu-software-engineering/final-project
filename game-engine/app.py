@@ -14,7 +14,7 @@ def create_app():
         return jsonify(error=err.name.lower()), err.code
 
     @app.errorhandler(Exception)
-    def server_error(err):
+    def server_error(_err):
         app.logger.exception("unhandled error")
         return jsonify(error="internal error"), 500
 

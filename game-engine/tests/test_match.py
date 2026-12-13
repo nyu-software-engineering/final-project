@@ -36,8 +36,7 @@ def test_history_sample_keeps_first_hands():
 
 
 def test_no_histories_by_default():
-    assert play_match(bots(), 5, seed=3, trials=5)["histories"] == []
-
+    assert not play_match(bots(), 5, seed=3, trials=5)["histories"]
 
 def test_hands_won_matches_winners():
     result = play_match(bots(), 10, seed=6, trials=5, history_sample=10)
