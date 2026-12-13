@@ -2,9 +2,9 @@
     "seed": 42,
     "hands_played": 200,
     "results": [
-      {"bot_id": "b1", "net_chips": 1240, "hands_won": 81},
-      {"bot_id": "b2", "net_chips": -910, "hands_won": 47},
-      {"bot_id": "b3", "net_chips": -330, "hands_won": 72}
+      {"bot_id": "b1", "net_chips": 1240, "hands_won": 81, "showdowns_won": 30, "biggest_pot": 1650, "vpip": 0.42, "pfr": 0.21},
+      {"bot_id": "b2", "net_chips": -910, "hands_won": 47, "showdowns_won": 18, "biggest_pot": 980, "vpip": 0.31, "pfr": 0.08},
+      {"bot_id": "b3", "net_chips": -330, "hands_won": 72, "showdowns_won": 25, "biggest_pot": 1200, "vpip": 0.55, "pfr": 0.12}
     ],
     "histories": [ "...paste hand-history.json here..." ]
   }
