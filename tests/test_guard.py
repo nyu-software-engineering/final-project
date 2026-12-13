@@ -55,6 +55,11 @@ def decision_of(verdict):
         'git commit -m "$(cat <<EOF\none\nEOF\n)"',
         "git -c core.hooksPath=/dev/null commit -m x",
         "git config core.hooksPath /dev/null",
+        "git config --unset core.hooksPath",
+        "git config --add core.hooksPath /dev/null",
+        "git config set core.hooksPath /dev/null",
+        "echo /dev/null | xargs git config core.hooksPath",
+        "git config core.hooksPath; bash -c 'git config core.hooksPath /dev/null'",
         "git worktree add ../other",
         "gh pr merge 3",
         "gh -R a/b pr merge 3",
@@ -63,7 +68,17 @@ def decision_of(verdict):
         "gh api graphql -f query=mutation",
         "gh secret set X",
         "echo x > ai/transcripts/me/a.jsonl",
+        "echo x >> ai/transcripts/me/a.jsonl",
+        "echo x>ai/transcripts/me/a.jsonl",
+        "cat a &> ai/transcripts/me/a.jsonl",
+        "grep x a 2> ai/transcripts/me/a.jsonl",
+        "exec 3> ai/transcripts/me/a.jsonl",
+        "echo x 1<> ai/transcripts/me/a.jsonl",
+        "cd ai/transcripts/me && echo x > a.jsonl",
+        "echo x > '.automations/save-transcript.py'",
+        'echo "x > ai/transcripts/me/a.jsonl',
         "git rm -r ai/transcripts",
+        "rm ai/transcripts/me/a.jsonl",
     ],
 )
 def test_bad_command_is_blocked(command):
@@ -83,6 +98,14 @@ def test_bad_command_is_blocked(command):
         "docker compose --env-file .env up -d",
         "gh api repos/o/r/pulls/3/reviews",
         "gh pr view 3",
+        "git config core.hooksPath",
+        "git config --get core.hooksPath",
+        "git config get core.hooksPath",
+        "awk 'NR>1' ai/transcripts/me/a.jsonl",
+        "grep -c REDACTED ai/transcripts/me/a.jsonl > /tmp/scan.txt",
+        "grep x ai/transcripts/me/a.jsonl 2>&1",
+        "cd game-web && pytest -q 2>&1; git diff -- . ':!ai/transcripts'",
+        "cd game-web && grep -r x ../ai/transcripts > /tmp/scan.txt",
     ],
 )
 def test_good_command_is_allowed(command):
@@ -95,6 +118,8 @@ def test_good_command_is_allowed(command):
         "git reset --hard",
         "git clean -fd",
         "sed -i '' s/a/b/ .claude/settings.json",
+        "echo x > AGENTS.md",
+        "echo x >> .github/workflows/game-web.yml",
     ],
 )
 def test_risky_command_asks_a_human(command):
