@@ -1,0 +1,44 @@
+from engine.match import play_match
+from engine.presets import PRESETS
+
+
+def bots(count=2):
+    return [{"id": preset["name"], "sliders": preset["sliders"]} for preset in PRESETS[:count]]
+
+
+def test_chips_balance_out():
+    result = play_match(bots(3), 20, seed=1, trials=5)
+    assert result["hands_played"] == 20
+    assert [r["bot_id"] for r in result["results"]] == ["Rock", "Maniac", "Calling Station"]
+    assert sum(r["net_chips"] for r in result["results"]) == 0
+
+
+def test_same_seed_same_match():
+    assert play_match(bots(), 15, seed=4, trials=5) == play_match(bots(), 15, seed=4, trials=5)
+
+
+def test_different_seeds_deal_different_hands():
+    first = play_match(bots(), 15, seed=4, trials=5, history_sample=15)
+    second = play_match(bots(), 15, seed=5, trials=5, history_sample=15)
+    assert first["histories"] != second["histories"]
+
+
+def test_button_moves_every_hand():
+    result = play_match(bots(3), 6, seed=2, trials=5, history_sample=6)
+    assert [h["button"] for h in result["histories"]] == ["Rock", "Maniac", "Calling Station"] * 2
+
+
+def test_history_sample_keeps_first_hands():
+    result = play_match(bots(), 10, seed=3, trials=5, history_sample=4)
+    assert [h["hand_no"] for h in result["histories"]] == [1, 2, 3, 4]
+
+
+def test_no_histories_by_default():
+    assert play_match(bots(), 5, seed=3, trials=5)["histories"] == []
+
+
+def test_hands_won_matches_winners():
+    result = play_match(bots(), 10, seed=6, trials=5, history_sample=10)
+    for row in result["results"]:
+        won = sum(any(w["bot_id"] == row["bot_id"] for w in h["winners"]) for h in result["histories"])
+        assert row["hands_won"] == won

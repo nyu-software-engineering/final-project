@@ -1,0 +1,32 @@
+import random
+
+from engine.decision import decide
+from engine.stats import add_hand, new_stats
+from engine.table import play_hand
+
+
+def play_match(bots, hands, seed, starting_stack=1000, big_blind=20, history_sample=0, trials=50):
+    rng = random.Random(seed)
+    players = [bot["id"] for bot in bots]
+    sliders = {bot["id"]: bot["sliders"] for bot in bots}
+    net = dict.fromkeys(players, 0)
+    stats = new_stats(players)
+    histories = []
+
+    def choose(view):
+        return decide(view, sliders[view["bot_id"]], rng, trials)
+
+    for hand_no in range(1, hands + 1):
+        button = (hand_no - 1) % len(players)
+        history, hand_net = play_hand(players, choose, rng, button, starting_stack, big_blind, hand_no)
+        for player, chips in hand_net.items():
+            net[player] += chips
+        add_hand(stats, history)
+        if hand_no <= history_sample:
+            histories.append(history)
+
+    results = [
+        {"bot_id": player, "net_chips": net[player], "hands_won": stats[player]["hands_won"]}
+        for player in players
+    ]
+    return {"seed": seed, "hands_played": hands, "results": results, "histories": histories}
