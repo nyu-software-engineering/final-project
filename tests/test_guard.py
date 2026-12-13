@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -190,7 +191,8 @@ def make_description(tmp_path):
     path = tmp_path / "pr.md"
     path.write_text("## Human verification\n\nI ran it.\n")
 
-    return path
+    # Quoted, so the backslashes of a Windows path survive, as they do in bash.
+    return shlex.quote(str(path))
 
 
 def pull_request(template, description):
@@ -278,6 +280,12 @@ def test_another_question_does_not_hide_the_pull_request(description):
     assert decision_of(verdict) == "ask"
     assert verdict[1].startswith("Opening a pull request")
     assert "This throws work away." in verdict[1]
+
+
+def test_a_git_question_does_not_hide_a_push():
+    verdict = run_bash("git clean -n && git push origin setup")
+
+    assert decision_of(verdict) == "deny"
 
 
 def test_pull_request_does_not_hide_a_push(description):

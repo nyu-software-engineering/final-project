@@ -223,12 +223,12 @@ def check_git_call(arguments, command, branch):
 
 
 def check_git(command, branch):
-    for arguments in find_git_calls(command):
-        verdict = check_git_call(arguments, command, branch)
-        if verdict:
-            return verdict
+    verdicts = [
+        check_git_call(arguments, command, branch)
+        for arguments in find_git_calls(command)
+    ]
 
-    return None
+    return combine(verdicts)
 
 
 def check_secrets(text):
