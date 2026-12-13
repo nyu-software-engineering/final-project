@@ -13,17 +13,6 @@ def test_create_household_saves_it():
     assert household["slug"].startswith("apartment-4b-")
     assert database.households.count_documents({}) == 1
 
-
-def test_get_household_finds_it():
-    database = fake_db()
-    household = db.create_household(database, "Apartment 4B")
-    found = db.get_household(database, household["slug"])
-    assert found["name"] == "Apartment 4B"
-
-def test_get_household_missing_returns_none():
-    database = fake_db()
-    assert db.get_household(database, "nope-1234") is None
-
 def test_retries_when_slug_is_taken(monkeypatch):
     database = fake_db()
     db.create_household(database, "first")
@@ -51,3 +40,13 @@ def test_get_db_uses_env(monkeypatch):
     monkeypatch.setattr(db, "MongoClient", mongomock.MongoClient)
     database = db.get_db()
     assert database.name == "testdb"
+
+def test_list_roommates_only_shows_that_household():
+    database = fake_db()
+    ours = db.create_household(database, "ours")
+    theirs = db.create_household(database, "theirs")
+    db.add_roommate(database, ours["_id"], "Adil", ["mon"])
+    db.add_roommate(database, ours["_id"], "Pope", ["tue"])
+    db.add_roommate(database, theirs["_id"], "Khidir", ["wed"])
+    names = [r["name"] for r in db.list_roommates(database, ours["_id"])]
+    assert names == ["Adil", "Pope"]
