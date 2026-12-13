@@ -62,3 +62,21 @@ Decided by Christina. Any teammate but the author can approve a change to `.gith
 
 ## 2026-12-12: Claude's permission settings also deny git push and git rebase
 Decided by Christina. The course says to block rebase and force-push in the tool's permission settings, and our guard alone gives a chained force-push only "ask". Other option: rely on the guard only. Chosen to follow the course rule and add a second layer; agents never push anyway, so blocking all of git push costs nothing.
+
+## 2026-12-12: The contract keeps only fields a service reads
+Decided by Rishi, for #8. `docs/contracts.md` drops `clue` from the answer key, because only a submission-service content test reads it, and adds no `story` field, because the report card's per-story lines can be epilogue lines picked by flags. It adds `grievance`, because the report card shows one for each wrongly referred paper and nothing else held that text. Every key is always present, with `null` or `[]` when it does not apply. The problem: fields with no reader make both services carry and test data nobody uses. Other option: copy every field from the story file into the response. Why: less to build, store and keep in step.
+
+## 2026-12-12: One name for the paper text, and a kind for every paper
+Decided by Rishi, for #8. The paper text is `excerpt` in the story file, the response and the run, because the game only ever shows an excerpt; the full essay exists only as `word_count`. Every paper has a `kind` (`essay`, `withdrawal`, `appeal` or `scholarship_loss`) instead of an optional `form`. The problem: `architecture.md` called the same text `text` in one place and `excerpt` in another, and `form` was missing on most papers. Other option: keep both names and map between them. Why: one name per concept, and no branch on a missing key.
+
+## 2026-12-12: In-game times have no time zone
+Decided by Rishi, for #8. `submitted` is ISO 8601 with seconds and no offset, such as `2026-12-08T00:11:00`. The problem: the story depends on times like Dana's 4 AM paper, which would change if converted to each player's zone. Other option: UTC converted in the browser, which we keep for real moments such as `shift_ends_at`. Why: the time is part of the story, not a moment in the world.
+
+## 2026-12-12: A staff paper is marked with is_staff
+Decided by Rishi, for #8. `is_staff: true` and `student_id: null`. The problem: the docs said staff papers carry a Staff tag but gave it no field. Other options: a magic `student_id` value such as `STAFF`, or no ID at all. Why: a plain yes-or-no field, named by our `is_` rule, and `student_id` stays a game field the roster rule checks.
+
+## 2026-12-12: Referral reason names
+Decided by Rishi, for #8. `not_my_course`, `late`, `not_on_roster`, `over_limit`, `ai_phrase`, `detector`, `fake_citation` and `suspected_ai`, following the three names the docs already used. A denied appeal gives `detector`. The problem: the docs named only some reasons. Other option: reuse the rule names as reasons. Why: a reason says what is wrong with the paper, a rule name says what is checked. Whether a denied form should carry a reason at all is left to the team, with scoring (#16).
+
+## 2026-12-12: The Dean's paper sets only referred_dean
+Decided by Rishi, for #8. The Dean's paper is the one consequence paper that sets a flag on one stamp only, and its flag keeps the name `referred_dean`. The problem: every other consequence flag is `<name>_graded` or `<name>_referred`, set on both stamps. Other option: rename it `dean_referred` and add `dean_graded`. Why: grading the Dean's paper changes nothing later, so `dean_graded` would have no reader, and the rename would touch the endings docs for no gain.
