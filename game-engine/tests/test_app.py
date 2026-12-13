@@ -47,6 +47,19 @@ def test_play_returns_result_per_bot(client):
     assert data["histories"] == []
 
 
+
+def test_play_is_repeatable(client):
+    first = client.post("/play", json=play_body(history_sample=2)).get_json()
+    second = client.post("/play", json=play_body(history_sample=2)).get_json()
+    assert first == second
+    assert [h["hand_no"] for h in first["histories"]] == [1, 2]
+
+
+def test_play_uses_request_settings(client):
+    data = client.post("/play", json=play_body(starting_stack=200, big_blind=10, history_sample=1)).get_json()
+    assert data["histories"][0]["actions"][1]["amount"] == 10
+    assert all(abs(r["net_chips"]) <= 10 * 200 for r in data["results"])
+
 def test_play_rejects_bad_request(client):
     resp = client.post("/play", json=play_body(hands=0))
     assert resp.status_code == 400
