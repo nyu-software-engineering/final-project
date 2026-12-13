@@ -12,7 +12,7 @@ One pull request closes exactly one issue and covers only that issue's scope. It
 
 ## Start
 
-1. **Supervisor** opens the session in the normal repo folder (never a git worktree), runs `git switch main` and `git pull`, and tells the agent the issue number.
+1. **Supervisor** opens a new session for the issue in the normal repo folder (never a git worktree), runs `git switch main` and `git pull`, and tells the agent the issue number.
 2. **Agent** reads the issue with `gh issue view <number>`. Every issue listed under "Needs" in its body must be closed. If one is open, the agent stops and says which.
 3. **Agent** creates the branch `<number>-short-name` from `main`, such as `15-shift-and-report`. It then moves that issue's card to In progress, and touches no other card:
 
@@ -40,29 +40,30 @@ One pull request closes exactly one issue and covers only that issue's scope. It
 ## Commit
 
 10. **Agent** compares its work with `AGENTS.md` and the docs. If a rule is missing, wrong or ignored, it says so in its answer. It does not edit the instructions.
-11. **Agent** proposes the commits: which files go in each, and a one-line message for each. The **supervisor** approves, and the agent commits. It stages files by name and never adds `ai/transcripts/`.
-12. **Agent** drafts the pull request description from `.github/pull_request_template.md` and stops. It fills in:
+11. **Agent** proposes the commits: which files go in each, and a one-line message for each. The **supervisor** approves, and the agent commits. It stages files by name and never adds `ai/transcripts/` to these commits.
+12. **Agent** drafts the pull request description from `.github/pull_request_template.md`. It fills in:
     - Goal: what the supervisor asked for, the issue number (`Closes #<number>`), what each part of the change does, what it leaves out, and what a reviewer should check
     - Agents used, including the review subagent and its model
     - Problems found
 
-    It leaves Supervision, Human verification and the Transcripts links for the supervisor (the links exist only after step 13), with a prompt for each, built from what the supervisor reported in step 9. It shows the draft in its answer and writes no file. It does not push, open or edit a pull request.
+    It asks the **supervisor** to write Supervision and Human verification in their own words, and reminds them what the course expects from the template's notes and their step 9 report. It never writes or suggests sentences for these two sections, and fixes only spelling and grammar in them. It shows the whole draft in its answer.
 
 ## Pull request
 
-13. **Supervisor** checks the transcripts for secrets, commits them as `add transcripts`, pushes the branch, and opens the pull request on `software-students-fall2026/final-project-nocnoc` with base `main`. Never the instructor's repo. The supervisor writes Supervision, Human verification and the Transcripts links (commit permalinks to the pushed transcript files), and asks a reviewer in the team chat. The board moves the card to Awaiting review by itself when the pull request links the issue, and to Done when the issue closes.
+13. **Supervisor** checks the transcripts for secrets and says so. **Agent** commits them as `add transcripts`, staging the supervisor's own transcript files by name. **Supervisor** pushes the branch.
+14. **Agent** fills the Transcripts section with commit permalinks to the transcript files at that commit. It shows the whole description and asks whether to open the pull request. Only after the supervisor says yes does it write the description to a file outside the repo and run `gh pr create --repo software-students-fall2026/final-project-nocnoc --base main --title "<title>" --body-file <file>`. Never the instructor's repo. The guard shows the supervisor the description and asks once more. In Codex the guard blocks the command, and the supervisor runs it. The agent reports the pull request's link. **Supervisor** asks a reviewer in the team chat. The board moves the card to Awaiting review by itself when the pull request links the issue, and to Done when the issue closes.
 
 ## Review
 
-14. **Reviewer** reads the diff and runs the tests. They check that its GitHub Actions run passed, that it closes one issue, and that every change belongs to it. If not, they ask for it to be split. They may use their own agent, under their own GitHub login on their own computer. The agent's comments must say they are AI-generated and name the reviewer. The agent may post only with `gh pr comment`. The reviewer posts the review and the approval themselves. The reviewer chooses which findings to pass on.
-15. **Reviewer** commits their review transcripts on their own branch, named `review-<pull request number>`, and pushes it. Their branch starts from `main`. They then either ask for specific changes, or approve with a short note on what they checked themselves and links to those transcripts. A bare "looks good" does not count.
-16. If changes are asked for, the **supervisor** has the agent move the card back to In progress and make the changes on the same branch, repeating steps 5 to 9 and 11. The supervisor then pushes and asks for another review.
+15. **Reviewer** reads the diff and runs the tests. They check that its GitHub Actions run passed, that it closes one issue, and that every change belongs to it. If not, they ask for it to be split. They may use their own agent, under their own GitHub login on their own computer. The agent's comments must say they are AI-generated and name the reviewer. The agent may post only with `gh pr comment`. The reviewer posts the review and the approval themselves. The reviewer chooses which findings to pass on.
+16. **Reviewer** commits their review transcripts and pushes them: on a branch from `main` named `review-<pull request number>`, or on their issue's branch if they reviewed inside that issue's session. They then either ask for specific changes, or approve with a short note on what they checked themselves and links to those transcripts. A bare "looks good" does not count.
+17. If changes are asked for, the **supervisor** has the agent move the card back to In progress and make the changes on the same branch, repeating steps 5 to 9, 11 and 13. The supervisor updates Supervision, Human verification and the Transcripts links on the pull request page, and asks for another review.
 
 ## Merge
 
-17. **Supervisor** merges `main` into the branch on a local machine if `main` has moved, commits and pushes the transcripts again, updates the Transcripts links to the new commit, and tells the reviewer. The repo does not dismiss approvals on a new push, so the approval stands.
-18. **Reviewer** merges on the pull request page. A merge commit is the only method allowed, and it has a one-line message. They check it with `git log -1 --format=%B`. Never fix conflicts on the GitHub website. GitHub closes the issue.
-19. **Supervisor** runs `git switch main` and `git pull`.
+18. **Agent** merges `main` into the branch on the local machine if `main` has moved, and repeats step 13 for the transcripts. **Supervisor** updates the Transcripts links to the new commit and tells the reviewer. The repo does not dismiss approvals on a new push, so the approval stands.
+19. **Reviewer** merges on the pull request page. A merge commit is the only method allowed, and it has a one-line message. They check it with `git log -1 --format=%B`. Never fix conflicts on the GitHub website. GitHub closes the issue.
+20. **Supervisor** runs `git switch main` and `git pull`.
 
 ## Course notes
 
