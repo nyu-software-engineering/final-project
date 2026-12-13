@@ -56,7 +56,9 @@ def create_app(config=None, database=None):
     if database is None:
         client = MongoClient(app.config["MONGO_URI"], timeoutMS=3000)
         database = client[app.config["MONGO_DB"]]
-
+    @app.get("/")
+    def index():
+        return render_template("index.html")
     @app.get("/health")
     def health():
         return {"status": "ok"}
