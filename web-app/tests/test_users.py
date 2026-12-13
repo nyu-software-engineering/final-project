@@ -16,12 +16,6 @@ from data.users import (
 )
 
 
-@pytest.fixture(autouse=True)
-def mock_default_settings(monkeypatch):
-    """Isolate account tests from pending gameplay defaults."""
-    monkeypatch.setattr("data.users.get_default_settings", lambda: {})
-
-
 @pytest.mark.parametrize(
     "value, expected",
     [
@@ -56,7 +50,10 @@ def test_create_user():
     assert stored_user["username_normalized"] == "biniam"
     assert stored_user["email_normalized"] == "biniam@example.com"
     assert stored_user["password_hash"] == "dummy_hash"
-    assert stored_user["settings"] == {}
+    assert stored_user["settings"] == {
+        "microphone_sensitivity": 50,
+        "preferred_input_method": "voice",
+    }
     assert result["_id"] == user_id
     assert result["username"] == "Biniam"
     assert "password_hash" not in result
