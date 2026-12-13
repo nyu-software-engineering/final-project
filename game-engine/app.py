@@ -2,18 +2,16 @@ from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 
 #from engine.presets import PRESETS
-
 from engine.validate import ValidationError, validate_play_request
+
 
 def create_app():
     app = Flask(__name__)
-
 
     @app.errorhandler(HTTPException)
     def http_error(err):
         return jsonify(error=err.name.lower()), err.code
 
-    
     @app.errorhandler(Exception)
     def server_error(err):
         app.logger.exception("unhandled error")
