@@ -57,3 +57,36 @@ def test_split_pot_counts_for_both():
     stats = add_hand(new_stats(["a", "b"]), SPLIT)
     assert stats["a"]["hands_won"] == stats["b"]["hands_won"] == 1
     assert stats["a"]["biggest_pot"] == 40
+
+
+
+def test_blinds_are_not_voluntary():
+    stats = add_hand(new_stats(["a", "b"]), FOLDED_PREFLOP)
+    assert stats["a"]["vpip"] == stats["b"]["vpip"] == 0
+
+
+def test_vpip_and_preflop_raise():
+    stats = new_stats(["a", "b"])
+    add_hand(stats, SHOWDOWN)
+    add_hand(stats, SPLIT)
+    assert stats["a"]["vpip"] == 2
+    assert stats["a"]["pfr"] == 1
+    assert stats["b"]["vpip"] == 1
+    assert stats["b"]["pfr"] == 0
+
+
+def test_postflop_bets_are_not_preflop_raises():
+    history = {
+        "actions": [
+            act("a", "small_blind", amount=10),
+            act("b", "big_blind", amount=20),
+            act("a", "call", amount=10),
+            act("b", "check"),
+            act("b", "bet", "flop", 20),
+            act("a", "fold", "flop"),
+        ],
+        "winners": [{"bot_id": "b", "amount": 60, "hand": None}],
+    }
+    stats = add_hand(new_stats(["a", "b"]), history)
+    assert stats["b"]["vpip"] == 0
+    assert stats["b"]["pfr"] == 0
