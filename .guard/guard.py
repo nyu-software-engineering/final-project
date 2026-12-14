@@ -63,14 +63,21 @@ GH_SETTINGS = re.compile(
 )
 
 CHANGES_A_FILE = re.compile(
-    r"((?<!\d)>(?!&)|\bsed\s+-i|\btee\b|\brm\b|\bmv\b|\bcp\b|\bchmod\b"
+    r"(\bsed\s+-i|\btee\b|\brm\b|\bmv\b|\bcp\b|\bchmod\b"
     r"|\btruncate\b|\bperl\s+-pi\b|\bgit\s+rm\b)"
 )
+REDIRECT = re.compile(r"&?>+[|&]?|<>")
+CHANGES_DIRECTORY = re.compile(r"\b(cd|pushd)\b")
 PATCH_FILE_LINE = re.compile(r"^\*\*\* (?:Update|Add|Delete) File: (.+)$", re.MULTILINE)
 MAIN_BRANCH = re.compile(r"(^|:)(refs/heads/)?(main|master)$")
 SHELL_BREAK = re.compile(r"[&|;()]+")
 SHORT_FLAGS_WITH_N = re.compile(r"-[a-zA-Z]*n[a-zA-Z]*")
 HOOKS_PATH_SETTING = re.compile(r"core\.hooksPath", re.IGNORECASE)
+HOOKS_PATH_READS = (
+    "git config core.hookspath",
+    "git config --get core.hookspath",
+    "git config get core.hookspath",
+)
 
 NEVER_CHANGE = (".automations/", "ai/transcripts")
 ASK_BEFORE_CHANGING = (
@@ -104,11 +111,15 @@ def ask(reason):
     return ASK, reason
 
 
+def shell_words(command):
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    return list(lexer)
+
+
 def split_words(command):
     try:
-        lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
-        lexer.whitespace_split = True
-        return list(lexer)
+        return shell_words(command)
     except ValueError:
         return command.split()
 
@@ -185,7 +196,8 @@ def check_forbidden(subcommand, flags, command):
             "Never use a git worktree. The commit hook cannot read messages there."
         )
 
-    if HOOKS_PATH_SETTING.search(command):
+    reads_hooks_path = " ".join(command.split()).lower() in HOOKS_PATH_READS
+    if HOOKS_PATH_SETTING.search(command) and not reads_hooks_path:
         return deny("Never change the git hooks path.")
 
     return None
@@ -258,15 +270,36 @@ def check_github(command):
     return None
 
 
+def files_written(command):
+    """Return what a command writes to: all of it, or only its redirect targets."""
+    if CHANGES_A_FILE.search(command):
+        return command
+
+    try:
+        words = shell_words(command)
+    except ValueError:
+        return command if ">" in command else ""
+
+    targets = [
+        target
+        for word, target in zip(words, words[1:])
+        if REDIRECT.fullmatch(word) and not (target.isdigit() or target == "-")
+    ]
+    relative = any(not target.startswith(("/", "~")) for target in targets)
+    if relative and CHANGES_DIRECTORY.search(command):
+        return command
+
+    return " ".join(targets)
+
+
 def check_protected_files_in_command(command):
-    if not CHANGES_A_FILE.search(command):
-        return None
+    written = files_written(command)
 
     for folder in NEVER_CHANGE:
-        if folder in command:
+        if folder in written:
             return deny(f"Never change {folder}")
 
-    if any(name in command for name in ASK_BEFORE_CHANGING):
+    if any(name in written for name in ASK_BEFORE_CHANGING):
         return ask("Only change this file when the issue says to.")
 
     return None

@@ -379,7 +379,9 @@ submission-service/
   content/                 see section 4
   tests/
   Dockerfile
-  requirements.txt
+  .dockerignore            what stays out of the image
+  requirements.txt         what the service needs to run
+  requirements-dev.txt     adds the test and lint tools
   pytest.ini
 Caddyfile
 docker-compose.yml

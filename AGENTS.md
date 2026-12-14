@@ -34,7 +34,8 @@ Every change to behavior comes with tests. Never skip a test, mark `# pragma: no
 
 ## Git
 
-- Work on a feature branch named `<issue number>-short-name`, never on `main`. The one exception is a reviewer's transcript branch, `review-<pull request number>`. One issue, one branch, one pull request, unless your supervisor asks for several issues in one pull request. Then the branch takes the number of the issue they name first. A pull request closes only the issues your supervisor named, and anything outside them becomes a new issue. One session works on one pull request. Transcript files never count against a pull request's scope.
+- Work on a feature branch named `<issue number>-short-name`, never on `main`. The one exception is a reviewer's transcript branch, `review-<pull request number>`, whose own pull request carries only transcripts and closes no issue. One issue, one branch, one pull request, unless your supervisor asks for several issues in one pull request. Then the branch takes the number of the issue they name first. A pull request closes only the issues your supervisor named, and anything outside them becomes a new issue. One session works on one pull request. Transcript files never count against a pull request's scope.
+- Transcripts from any of your supervisor's sessions are never deleted, stashed, moved or skipped. They are committed. Every session ends with the hand-in, where your supervisor closes you and commits the last transcript changes. See Transcripts and Hand-in in [docs/workflow.md](docs/workflow.md).
 - A commit message is one line. No body, no trailer, no `Co-Authored-By`, no emoji. Never `--no-verify`.
 - Never rebase, force-push, amend a pushed commit, or commit from a git worktree. Keep your branch current by merging `main` into it.
 - Stage files by name. Never `git add -A` or `git add .`.
