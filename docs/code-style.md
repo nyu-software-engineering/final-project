@@ -4,11 +4,11 @@ Write code so a tired teammate can read it top to bottom without stopping. This 
 
 ## Shape
 
-- One job per function and per file. A function is at most 15 lines. If it is longer, name the parts and split it.
+- One job per function and per file. A function is at most 15 lines of code, not counting blank lines. If it is longer, name the parts and split it.
 - Nest at most two levels. Use an early `return` to get the odd case out of the way.
 - One statement per line. No `a and b or c`, no walrus, no `lambda` except as a sort key.
 - A comprehension has one `for`, at most one `if`, and fits on one line. Otherwise write a loop.
-- Turn a complex expression into a named helper. Inline a helper that has one caller.
+- Turn a complex expression into a named helper. Split out a part when it has its own job and a name that says more than its body, even if one function calls it. Inline a helper whose name only repeats its body.
 - Return a value instead of changing one passed in. Never use a mutable default argument. Default to `None`.
 - Make the smallest change that works.
 - Keep input and output (database, HTTP, files) in thin functions. Test the logic with plain data.
