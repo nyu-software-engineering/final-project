@@ -50,7 +50,7 @@ Blank lines show the steps of a function, the way paragraphs show the steps of a
 
 Pitfalls for each package are in [library-rules.md](library-rules.md). These are habits.
 
-- **Flask.** Create the app only in `create_app()`. Create extensions with no app at the top of a file, such as `oauth = OAuth()`, and call `init_app(app)` inside the factory. Use `current_app`, never import the app. One blueprint for each area. Put `login_required` and the ownership check on the route itself, where they can be seen, never in hidden config. Choose settings before the app is built, and pass a test config as a dict.
+- **Flask.** Create the app only in `create_app()`. Create any extension with no app at the top of a file, and call `init_app(app)` inside the factory. Use `current_app`, never import the app. One blueprint for each area. Put `login_required` and the ownership check on the route itself, where they can be seen, never in hidden config. Choose settings before the app is built, and pass a test config as a dict.
 - **Edges.** Check outside data where it enters: the form, the upload, the YAML file. Inside, trust it.
 - **Jinja.** One `base.html` with blocks. Repeated markup is a macro. A piece htmx swaps is its own small file. Work things out in Python. A template shows values and does not calculate.
 - **htmx.** Put the `hx-*` attributes on the element they change, so looking at it shows what it does. Endpoints return HTML, never JSON. State lives on the server or in the page. Only visual state, like an open menu, lives in JavaScript.
