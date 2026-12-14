@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard | Monkey Mayhem{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <div class="leaderboard-heading">
+        <span class="section-tag">JUNGLE CHAMPIONS</span>
+        <h1>🏆 Leaderboard</h1>
+        <p>See who rules the jungle!</p>
+    </div>
+
+    <section class="results-card">
+        <h2>Top Players</h2>
+
+        {% if leaderboard %}
+        <div class="table-scroll">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player</th>
+                        <th>High Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in leaderboard %}
+                    <tr class="rank-{{ loop.index }}">
+                        <td>
+                            {% if loop.index == 1 %}🥇
+                            {% elif loop.index == 2 %}🥈
+                            {% elif loop.index == 3 %}🥉
+                            {% else %}#{{ loop.index }}
+                            {% endif %}
+                        </td>
+                        <td>{{ player.username }}</td>
+                        <td>{{ player.score }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span>🏆</span>
+            <h3>No rankings yet</h3>
+            <p>Player rankings will appear when scores are available.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <div class="leaderboard-action">
+        <a href="/" class="dashboard-button">Play Game →</a>
+    </div>
+</section>
+{% endblock %}
