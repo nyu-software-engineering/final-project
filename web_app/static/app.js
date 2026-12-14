@@ -40,6 +40,23 @@ function resetShare() {
   shareStatus.textContent = "";
 }
 
+async function loadPlaces() {
+  try {
+    const response = await fetch(form.dataset.placesUrl);
+    if (!response.ok) {
+      throw new Error("Could not load the place catalog.");
+    }
+
+    const { places } = await response.json();
+    lockedPlace.append(...places.map((place) => new Option(place.name, place.id)));
+    lockedPlace.disabled = false;
+    placesStatus.textContent = "";
+    placesStatus.hidden = true;
+  } catch {
+    placesStatus.textContent = "Could not load places. Refresh to try again.";
+  }
+}
+
 function renderItinerary(itinerary) {
   summary.textContent =
     `${itinerary.total_minutes} minutes · ` +
@@ -65,47 +82,6 @@ function renderItinerary(itinerary) {
   results.hidden = false;
 }
 
-
-  saveWalk.disabled = true;
-  shareStatus.textContent = "Saving your walk…";
-  try {
-    const response = await fetch(saveWalk.dataset.saveUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ save_token: token }),
-    });
-    const data = await response.json();
-    if (token !== saveToken) {
-      return;
-    }
-    if (!response.ok) {
-      shareStatus.textContent = data.error || "Could not save your walk. Try again.";
-      return;
-    }
-
-    if (typeof data.share_path !== "string" || !data.share_path) {
-      throw new Error("Missing share link.");
-    }
-    const url = new URL(data.share_path, window.location.href);
-    if (url.origin !== window.location.origin) {
-      throw new Error("Invalid share link.");
-    }
-    shareLink.href = url.href;
-    shareLink.textContent = url.href;
-    shareActions.hidden = false;
-    saveWalk.hidden = true;
-    shareStatus.textContent = "Your walk is saved.";
-    } catch {
-        if (token === saveToken) {
-        shareStatus.textContent = "Could not save your walk. Try again.";
-        }
-    } finally {
-        if (token === saveToken) {
-        saveWalk.disabled = false;
-        }
-    }
-
-
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (busy) return;
@@ -126,7 +102,6 @@ form.addEventListener("submit", async (event) => {
   button.textContent = "Planning…";
   status.textContent = "Finding a walk for you…";
   results.hidden = true;
-  resetSharing();
 
   try {
     const response = await fetch(form.dataset.generateUrl, {
@@ -142,28 +117,7 @@ form.addEventListener("submit", async (event) => {
         data.error || "Could not generate a walk. Please try again.";
       return;
     }
-    async function loadPlaces() {
-    try {
-        const response = await fetch(form.dataset.placesUrl);
 
-        if (!response.ok) {
-        throw new Error("Could not load the place catalog.");
-        }
-
-        const { places } = await response.json();
-
-        lockedPlace.append(
-        ...places.map((place) => new Option(place.name, place.id))
-        );
-
-        lockedPlace.disabled = false;
-        placesStatus.textContent = "";
-        placesStatus.hidden = true;
-    } catch {
-        placesStatus.textContent =
-        "Could not load places. Refresh to try again.";
-    }
-    }
     renderItinerary(data.itinerary);
     saveToken = data.save_token;
     status.textContent = "Your walk is ready.";
@@ -198,13 +152,16 @@ saveButton.addEventListener("click", async () => {
       return;
     }
 
-    const url = new URL(
-      data.share_path,
-      window.location.origin
-    ).href;
+    if (typeof data.share_path !== "string" || !data.share_path) {
+      throw new Error("Missing share link.");
+    }
+    const url = new URL(data.share_path, window.location.origin);
+    if (url.origin !== window.location.origin) {
+      throw new Error("Invalid share link.");
+    }
 
-    shareUrl.value = url;
-    openShare.href = url;
+    shareUrl.value = url.href;
+    openShare.href = url.href;
     shareDetails.hidden = false;
     shareStatus.textContent =
       "Walk saved. Share this link to reopen the same route.";
