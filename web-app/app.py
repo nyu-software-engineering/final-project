@@ -6,6 +6,8 @@ from pathlib import Path
 from dotenv import dotenv_values
 from flask import Flask, redirect, url_for
 
+import mongo
+
 
 def create_app(test_config=None):
     """Build an independent application without opening a database connection."""
@@ -27,6 +29,8 @@ def create_app(test_config=None):
         if not (app.secret_key or "").strip():
             raise ValueError("SECRET_KEY is required in production")
         app.config["SESSION_COOKIE_SECURE"] = True
+
+    mongo.init_app(app)
 
     @app.get("/")
     def index():
