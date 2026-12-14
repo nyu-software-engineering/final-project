@@ -27,8 +27,8 @@ def get_db():
         # Tokens: automatically remove expired login tokens
         database.tokens.create_index("expires_at", expireAfterSeconds=0)
 
-        # Movies: prevent duplicate IMDb entries
-        database.movies.create_index("imdb_id", unique=True, sparse=True)
+        # Movies: prevent duplicate TMDb entries
+        database.movies.create_index("tmdb_id", unique=True, sparse=True)
 
         # Sessions: ensure unique multiplayer join codes
         database.sessions.create_index("join_code", unique=True, sparse=True)

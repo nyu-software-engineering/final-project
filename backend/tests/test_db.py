@@ -52,7 +52,7 @@ def test_indexes_created(database_app):
 
             assert "username_key_1" in db.accounts.index_information()
             assert "expires_at_1" in db.tokens.index_information()
-            assert "imdb_id_1" in db.movies.index_information()
+            assert "tmdb_id_1" in db.movies.index_information()
             assert "join_code_1" in db.sessions.index_information()
             assert "participants.account_id_1" in db.sessions.index_information()
             assert "account_id_1_movie_id_1" in db.history.index_information()
@@ -71,15 +71,15 @@ def test_duplicate_username(database_app):
 
 
 def test_duplicate_movie(database_app):
-    """Test that duplicate IMDb IDs are rejected."""
+    """Test that duplicate TMDb IDs are rejected."""
     with database_app.app_context():
         with patch("app.db.MongoClient", mongomock.MongoClient):
             db = get_db()
 
-            db.movies.insert_one({"imdb_id": "tt1375666"})
+            db.movies.insert_one({"tmdb_id": "tt1375666"})
 
             with pytest.raises(DuplicateKeyError):
-                db.movies.insert_one({"imdb_id": "tt1375666"})
+                db.movies.insert_one({"tmdb_id": "tt1375666"})
 
 
 def test_duplicate_join_code(database_app):
