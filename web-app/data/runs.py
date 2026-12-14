@@ -11,8 +11,9 @@ from .errors import (
     DataStoreError,
     RunConflictError,
     RunNotFoundError,
-    UserNotFoundError,
 )
+from .users import require_user_exists
+
 from .validation import (
     validate_game_result,
     validate_history_limit,
@@ -31,19 +32,12 @@ def create_run(
     level_id: str,
 ) -> dict:
     """Create an active game session for an existing player."""
-    validate_user_id(user_id)
     validate_seed(seed)
     validate_required_text(rules_version, "Rules version")
     validate_required_text(level_id, "Level ID")
+    require_user_exists(db, user_id)
 
     try:
-        user = db.users.find_one(
-            {"_id": user_id},
-            {"_id": 1},
-        )
-
-        if user is None:
-            raise UserNotFoundError("Player account does not exist.")
 
         run = {
             "_id": ObjectId(),
