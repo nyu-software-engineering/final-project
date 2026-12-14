@@ -48,7 +48,7 @@ class GenerateItineraryTests(unittest.TestCase):
                     for place in ordered_places
                 ],
                 "total_minutes": 52,
-                "total_cost_cents": 950,
+                "total_cost_cents": sum(p["cost_cents"] for p in places[:3]),
             }
             response = self.client.post(self.url, json=self.options)
 
@@ -56,7 +56,9 @@ class GenerateItineraryTests(unittest.TestCase):
         itinerary = response.json["itinerary"]
         self.assertEqual([stop["place"] for stop in itinerary["stops"]], ordered_places)
         self.assertEqual(itinerary["total_minutes"], 52)
-        self.assertEqual(itinerary["total_cost_cents"], 950)
+        self.assertEqual(
+            itinerary["total_cost_cents"], sum(p["cost_cents"] for p in ordered_places)
+        )
         post.assert_called_once_with(
             "http://planner:5001/plan",
             json={
@@ -107,7 +109,7 @@ class GenerateItineraryTests(unittest.TestCase):
                     {"place": {"id": p["id"]}, "walk_minutes": 2} for p in places[:3]
                 ],
                 "total_minutes": 49,
-                "total_cost_cents": 950,
+                "total_cost_cents": sum(p["cost_cents"] for p in places[:3]),
             }
             post.return_value.status_code = 200
             post.return_value.json.return_value = planner_response

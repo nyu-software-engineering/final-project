@@ -7,7 +7,7 @@ from unittest.mock import patch
 from mongomock import MongoClient
 from pymongo.errors import ConnectionFailure
 
-from web_app.app import create_app
+from web_app.app import SAMPLE_PLACES, create_app
 from web_app.storage import get_places, replace_places
 
 
@@ -20,12 +20,15 @@ class PlaceCatalogTests(unittest.TestCase):
 
     def test_imports_the_bundled_sample_and_can_rerun_the_import(self):
         self.assertEqual(get_places(self.database), [])
+        expected = json.loads(SAMPLE_PLACES.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(expected), 15)
+        self.assertLessEqual(len(expected), 20)
         for _ in range(2):
             result = self.cli.invoke(args=["import-places"])
             self.assertEqual(result.exit_code, 0, result.output)
-            self.assertIn("5 places", result.output)
+            self.assertIn(f"Imported {len(expected)} places.", result.output)
         places = get_places(self.database)
-        self.assertEqual(len(places), 5)
+        self.assertEqual(places, expected)
         self.assertIn("bookstore", [place["id"] for place in places])
         self.assertEqual(self.app.test_client().get("/health").json, {"status": "ok"})
 
@@ -47,7 +50,7 @@ class PlaceCatalogTests(unittest.TestCase):
             {},
             [],
             places * 5,
-            [first, *places],
+            [first, first, *places[2:]],
             [None, *places[1:]],
             [{**first, "name": " "}, *places[1:]],
             [{**first, "coordinates": [91, 0]}, *places[1:]],
