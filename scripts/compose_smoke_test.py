@@ -1,7 +1,9 @@
+import argparse
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -27,6 +29,10 @@ def check_route(itinerary, budget_cents):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Run the Docker Compose smoke test.")
+    parser.add_argument("--browser", action="store_true", help="Also run the Playwright browser smoke test.")
+    args = parser.parse_args()
+
     root = Path(__file__).resolve().parents[1]
     project = f"soymilk-smoke-{uuid4().hex[:12]}"
     command = [
@@ -81,6 +87,13 @@ def main():
         with urlopen(f"{base_url}{share_path}", timeout=15) as page:
             check(b"Three Lives &amp; Company" in page.read(), "The share page did not render the bookstore.")
         print("Compose smoke test passed: route generated, replanned, saved, and reopened after recreation.")
+
+        if args.browser:
+            subprocess.run(
+                [sys.executable, "-m", "scripts.browser_smoke", "--base-url", base_url],
+                cwd=root,
+                check=True,
+            )
     except Exception:
         compose("logs", "--no-color", "--tail", "100", check=False)
         raise
