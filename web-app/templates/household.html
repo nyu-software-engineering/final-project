@@ -22,6 +22,17 @@
 <p>No roommates yet.</p>
 {% endif %}
 
+<h3>Chores</h3>
+{% if chores %}
+<ul>
+  {% for chore in chores %}
+  <li>{{ chore.name }}: {{ chore.times_per_week }} times/week ({{ chore.start_date }} to {{ chore.end_date }})</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No chores yet.</p>
+{% endif %}
+
 <h3>Add yourself</h3>
 {% if error %}
 <p class="error">{{ error }}</p>
@@ -34,5 +45,24 @@
   <label><input type="checkbox" name="free_days" value="{{ day }}"> {{ day | capitalize }}</label>
   {% endfor %}
   <p><button type="submit">Add</button></p>
+</form>
+
+<h3>Add a chore</h3>
+<form action="/h/{{ household.slug }}/chores" method="post">
+  <label>Name:</label>
+  <input type="text" name="name" required>
+  <p>
+    <label>Times per week:</label>
+    <input type="number" name="times_per_week" min="1" max="7" required>
+  </p>
+  <p>
+    <label>Start date:</label>
+    <input type="date" name="start_date" required>
+  </p>
+  <p>
+    <label>End date:</label>
+    <input type="date" name="end_date" required>
+  </p>
+  <p><button type="submit">Add chore</button></p>
 </form>
 {% endblock %}

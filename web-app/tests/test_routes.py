@@ -85,3 +85,82 @@ def test_add_roommate_saves_and_redirects():
     roommate = database.roommates.find_one()
     assert roommate["name"] == "Adil"
     assert roommate["free_days"] == ["mon", "thu"]
+
+def test_add_chore_saves_and_redirects():
+    client, database = make_client()
+    client.post("/households", data={"name": "Apartment 4B"})
+    slug = database.households.find_one()["slug"]
+
+    response = client.post("/h/" + slug + "/chores", data={
+        "name": "Take out trash",
+        "times_per_week": "2",
+        "start_date": "2026-12-14",
+        "end_date": "2027-05-15",
+    })
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/h/" + slug
+    chore = database.chores.find_one()
+    assert chore["name"] == "Take out trash"
+    assert chore["times_per_week"] == 2
+    assert chore["start_date"] == "2026-12-14"
+    assert chore["end_date"] == "2027-05-15"
+
+def test_add_chore_household_not_found():
+    client, database = make_client()
+
+    response = client.post("/h/nope-1234/chores", data={
+        "name": "Trash",
+        "times_per_week": "1",
+        "start_date": "2026-12-14",
+        "end_date": "2027-05-15",
+    })
+
+    assert response.status_code == 404
+
+def test_add_chore_rejects_blank_fields():
+    client, database = make_client()
+    client.post("/households", data={"name": "Apartment 4B"})
+    slug = database.households.find_one()["slug"]
+
+    response = client.post("/h/" + slug + "/chores", data={
+        "name": " ",
+        "times_per_week": "2",
+        "start_date": "",
+        "end_date": "2027-05-15",
+    })
+
+    assert response.status_code == 400
+    assert b"valid dates" in response.data
+    assert database.chores.count_documents({}) == 0
+
+def test_add_chore_rejects_invalid_frequency():
+    client, database = make_client()
+    client.post("/households", data={"name": "Apartment 4B"})
+    slug = database.households.find_one()["slug"]
+
+    for frequency in ["0", "8", "not-a-number"]:
+        response = client.post("/h/" + slug + "/chores", data={
+            "name": "Trash",
+            "times_per_week": frequency,
+            "start_date": "2026-12-14",
+            "end_date": "2027-05-15",
+        })
+        assert response.status_code == 400
+
+    assert database.chores.count_documents({}) == 0
+
+def test_add_chore_rejects_end_date_before_start_date():
+    client, database = make_client()
+    client.post("/households", data={"name": "Apartment 4B"})
+    slug = database.households.find_one()["slug"]
+
+    response = client.post("/h/" + slug + "/chores", data={
+        "name": "Trash",
+        "times_per_week": "2",
+        "start_date": "2027-05-15",
+        "end_date": "2026-12-14",
+    })
+
+    assert response.status_code == 400
+    assert database.chores.count_documents({}) == 0
