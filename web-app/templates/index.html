@@ -16,10 +16,10 @@
       <div><dt>Score</dt><dd>{{ score }}</dd></div>
     </dl>
     <form method="post" action="{{ url_for('end_day') }}">
-      {% if day < config.SEASON_DAYS %}
-        <button type="submit">End Day</button>
+      {% if status != "active" %}
+        <button type="button" disabled>Season over</button>
       {% else %}
-        <button disabled>Final Day</button>
+        <button type="submit">{{ "Finish Season" if day >= config.SEASON_DAYS else "End Day" }}</button>
       {% endif %}
     </form>
     <form method="post" action="{{ url_for('new_game') }}">
@@ -38,7 +38,7 @@
         {% set r = loop.index0 %}
         {% for plot in row %}
           {% set action = 'swat' if plot.bug else 'plant' if plot.crop is none else 'harvest' if plot.crop >= config.RIPE_GROWTH else none %}
-          <button class="plot" {% if not action or action == 'plant' %}disabled{% endif %}
+          <button class="plot" {% if not action or action == 'plant' or status != 'active' %}disabled{% endif %}
                   {% if action %}
                   data-action="{{ action }}" data-cost="{{ costs[action] }}"
                   formaction="{{ url_for(action, row=r, col=loop.index0) }}"
@@ -55,7 +55,10 @@
         {% endfor %}
       {% endfor %}
     </form>
-    <button id="plant" type="button" aria-pressed="false">Plant</button>
+    <button id="plant" type="button" aria-pressed="false" {% if status != "active" %}disabled{% endif %}>Plant</button>
+    {% if status != "active" %}
+      <p>Season over! Final score: {{ score }}</p>
+    {% endif %}
     <p id="hint" role="status" data-plant="{{ costs.plant }}">{{ get_flashed_messages() | first | default("") }}</p>
   </main>
   <img id="preview" hidden src="{{ seed }}" alt="">

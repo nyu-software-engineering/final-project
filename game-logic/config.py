@@ -13,7 +13,7 @@ START_SCORE = 0
 SEASON_DAYS = 30
 
 # Crops
-RIPE_GROWTH = 5  # Growth level at which a crop can be harvested
+RIPE_GROWTH = 3  # Growth level at which a crop can be harvested
 
 # Action costs and rewards
 PLANT_ENERGY = 1
@@ -28,8 +28,6 @@ SWAT_SCORE = 5
 EAT_PENALTY = 5  # Score lost when a bug eats a ripe crop
 SPREAD_CHANCE = 0.5  # Daily chance a bug spreads to one random orthogonal neighbor
 BUGS_START_AFTER_DAY = 2  # New bugs appear after this day
-BUG_SPAWN_ATTEMPTS = 2
-BUG_SPAWN_CHANCE = 0.5  # Independent chance per attempt
 
 # Upgrades
 ENERGY_UPGRADE_AMOUNT = 5
