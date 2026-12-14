@@ -4,7 +4,6 @@ from pathlib import Path
 
 # import mongomock
 from pymongo import MongoClient
-import pytest
 from bson import ObjectId
 from flask import Flask
 from jinja2 import DictLoader
