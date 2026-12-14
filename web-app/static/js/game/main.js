@@ -23,14 +23,17 @@ function createPlatform(scene, x, y, width) {
     );
 
     scene.physics.add.existing(platform, true);
+    decoratePlatform(scene, platform, x, y, width);
     scene.physics.add.collider(scene.player, platform);
 }
 
 function preload() {
     preloadMonkeyAnimations(this);
+    preloadEnvironment(this);
 }
 
 function create() {
+    createEnvironment(this);
     this.physics.world.setBounds(
         0, 0, 2600, 540, true, true, true, false
     );
@@ -78,6 +81,7 @@ function update() {
 
     this.wasLoud = loud;
     updateMonkeyAnimation(this);
+    updateEnvironment(this);
 }
 
 const game = new Phaser.Game(config);
