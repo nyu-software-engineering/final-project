@@ -51,11 +51,33 @@
 
     <p id="status" role="status"></p>
 
-    <section id="results" aria-labelledby="results-title" hidden>
-      <h2 id="results-title">Your walk</h2>
-      <p id="summary"></p>
-      <ol id="stops"></ol>
-      <p>Walking times and costs are estimates.</p>
+    <section id="results"
+         aria-labelledby="results-title"
+         data-save-url="{{ url_for('save_generated_itinerary') }}"
+         hidden>
+    <h2 id="results-title">Your walk</h2>
+    <p id="summary"></p>
+    <ol id="stops"></ol>
+    <p>Walking times and costs are estimates.</p>
+
+    <button id="save-button" type="button" disabled>
+        Save walk
+    </button>
+
+    <p id="share-status" role="status"></p>
+
+    <div id="share-details" hidden>
+        <label for="share-url">Share this walk</label>
+        <input id="share-url" type="text" readonly>
+
+        <button id="copy-button" type="button" disabled>
+        Copy link
+        </button>
+
+        <a id="open-share" target="_blank" rel="noopener">
+        Open saved walk
+        </a>
+    </div>
     </section>
   </main>
 </body>

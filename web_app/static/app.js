@@ -5,6 +5,16 @@ const results = document.querySelector("#results");
 const summary = document.querySelector("#summary");
 const stops = document.querySelector("#stops");
 
+const saveButton = document.querySelector("#save-button");
+const shareStatus = document.querySelector("#share-status");
+const shareDetails = document.querySelector("#share-details");
+const shareUrl = document.querySelector("#share-url");
+const copyButton = document.querySelector("#copy-button");
+const openShare = document.querySelector("#open-share");
+
+let saveToken = null;
+let busy = false;
+
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -12,6 +22,21 @@ const currency = new Intl.NumberFormat("en-US", {
 
 function money(cents) {
   return currency.format(cents / 100);
+}
+
+function setBusy(value) {
+  busy = value;
+  button.disabled = value;
+  saveButton.disabled = value || !saveToken;
+  copyButton.disabled = value || !shareUrl.value;
+}
+
+function resetShare() {
+  saveToken = null;
+  shareUrl.value = "";
+  openShare.removeAttribute("href");
+  shareDetails.hidden = true;
+  shareStatus.textContent = "";
 }
 
 function renderItinerary(itinerary) {
@@ -41,6 +66,7 @@ function renderItinerary(itinerary) {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (busy) return;
 
   const fields = new FormData(form);
   const payload = {
@@ -49,7 +75,8 @@ form.addEventListener("submit", async (event) => {
     preferred_categories: fields.getAll("interests"),
   };
 
-  button.disabled = true;
+  resetShare();
+  setBusy(true);
   button.textContent = "Planning…";
   status.textContent = "Finding a walk for you…";
   results.hidden = true;
@@ -70,12 +97,78 @@ form.addEventListener("submit", async (event) => {
     }
 
     renderItinerary(data.itinerary);
+    saveToken = data.save_token;
     status.textContent = "Your walk is ready.";
   } catch {
     status.textContent =
       "Could not load your walk. Please check your connection and try again.";
   } finally {
-    button.disabled = false;
     button.textContent = "Generate walk";
+    setBusy(false);
+  }
+});
+
+saveButton.addEventListener("click", async () => {
+  if (busy || !saveToken) return;
+
+  setBusy(true);
+  saveButton.textContent = "Saving…";
+  shareStatus.textContent = "Saving your walk…";
+
+  try {
+    const response = await fetch(results.dataset.saveUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ save_token: saveToken }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      shareStatus.textContent =
+        data.error || "Could not save your walk. Please try again.";
+      return;
+    }
+
+    const url = new URL(
+      data.share_path,
+      window.location.origin
+    ).href;
+
+    shareUrl.value = url;
+    openShare.href = url;
+    shareDetails.hidden = false;
+    shareStatus.textContent =
+      "Walk saved. Share this link to reopen the same route.";
+  } catch {
+    shareStatus.textContent =
+      "Could not save your walk. Please check your connection and try again.";
+  } finally {
+    saveButton.textContent = "Save walk";
+    setBusy(false);
+  }
+});
+
+copyButton.addEventListener("click", async () => {
+  const url = shareUrl.value;
+  if (busy || !url) return;
+
+  copyButton.disabled = true;
+
+  try {
+    await navigator.clipboard.writeText(url);
+
+    if (shareUrl.value === url) {
+      shareStatus.textContent = "Link copied.";
+    }
+  } catch {
+    if (shareUrl.value === url) {
+      shareUrl.focus();
+      shareUrl.select();
+      shareStatus.textContent =
+        "Please copy the selected link manually.";
+    }
+  } finally {
+    copyButton.disabled = busy || !shareUrl.value;
   }
 });
