@@ -1,5 +1,6 @@
 """Integration tests for planning, updating and sharing city walks."""
 
+import json
 import unittest
 from unittest.mock import Mock, patch
 
@@ -295,11 +296,31 @@ class WalkIntegrationTests(unittest.TestCase):
         page = self.client.get(path)
 
         self.assertEqual(page.status_code, 200)
+        self.assertIn('id="walk-map"', page.text)
+        self.assertNotIn('class="must-visit"', page.text)
 
         for stop in generated["itinerary"]["stops"]:
             name = stop["place"]["name"]
 
             self.assertIn(str(escape(name)), page.text)
+
+    def test_shared_map_keeps_stop_order_and_required_place_without_the_catalog(self):
+        generated = self.generate(budget_cents=500, locked_place_id="bookstore").get_json()
+        itinerary = generated["itinerary"]
+        self.assertEqual(itinerary["locked_place_id"], "bookstore")
+        saved = self.save(generated["save_token"]).get_json()
+        self.database.place_catalogs.delete_many({})
+
+        page = self.client.get(saved["share_path"])
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("data-start='[40.7308, -73.9973]'", page.text)
+        self.assertIn("/static/walk-map.js", page.text)
+        markers = page.text.split("<li data-coordinates=")[1:]
+        self.assertEqual(len(markers), len(itinerary["stops"]))
+        for marker, stop in zip(markers, itinerary["stops"]):
+            place = stop["place"]
+            self.assertIn(json.dumps(place["coordinates"]), marker)
+            self.assertEqual('class="must-visit"' in marker, place["id"] == "bookstore")
 
     def test_saving_same_walk_twice(self):
         generated = self.generate().get_json()

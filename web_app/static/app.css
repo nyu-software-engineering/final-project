@@ -96,6 +96,55 @@ button:disabled {
   padding-bottom: 12px;
   border-bottom: 1px solid #ddd;
 }
+
+#walk-overview {
+  margin: 16px 0 24px;
+}
+
+#walk-map {
+  height: clamp(300px, 44vh, 400px);
+  border-radius: 12px;
+  border: 1px solid #cbd8ce;
+  background: #e8efe7;
+}
+
+#walk-map .leaflet-tile-pane {
+  filter: saturate(60%);
+}
+
+#walk-overview figcaption {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: #476151;
+}
+
+#walk-map .walk-pin {
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #245b43;
+  color: white;
+  font: bold 14px system-ui, sans-serif;
+  box-shadow: 0 1px 5px #16362766;
+}
+
+#walk-map .walk-pin.must-visit {
+  background: #aa430e;
+  outline: 2px solid #aa430e;
+}
+
+#stops .must-visit h3::after {
+  content: "Must-visit";
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ffead7;
+  color: #92370a;
+  font-size: 0.8rem;
+}
+
 #share-details label {
   display: block;
   margin-bottom: 6px;
