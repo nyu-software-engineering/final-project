@@ -64,7 +64,8 @@ def test_default_startup_without_env_file(monkeypatch):
     assert app.config["APP_ENV"] == "development"
     assert not app.testing
     assert not app.debug
-    assert app.secret_key is None
+    assert app.secret_key
+    assert app.secret_key != create_app().secret_key
 
 
 def test_dotenv_supplies_local_configuration(monkeypatch):

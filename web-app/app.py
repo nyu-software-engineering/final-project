@@ -1,10 +1,14 @@
 """Flask entry point for Monkey Mayhem."""
 
 import os
+import secrets
 from pathlib import Path
 
 from dotenv import dotenv_values
 from flask import Flask, redirect, url_for
+
+import mongo
+from auth import auth
 
 
 def create_app(test_config=None):
@@ -27,6 +31,12 @@ def create_app(test_config=None):
         if not (app.secret_key or "").strip():
             raise ValueError("SECRET_KEY is required in production")
         app.config["SESSION_COOKIE_SECURE"] = True
+    elif not (app.secret_key or "").strip():
+        # Local forms need a signed session even without a configured secret.
+        app.secret_key = secrets.token_hex(32)
+
+    mongo.init_app(app)
+    app.register_blueprint(auth)
 
     @app.get("/")
     def index():
