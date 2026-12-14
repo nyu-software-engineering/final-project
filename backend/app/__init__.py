@@ -20,6 +20,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
 
     from . import routes  # pylint: disable=import-outside-toplevel
+    from .accounts import accounts  # pylint: disable=import-outside-toplevel
 
     app.register_blueprint(routes.bp)
+    app.register_blueprint(accounts.bp)
     return app
