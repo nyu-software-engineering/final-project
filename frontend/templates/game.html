@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Digital Descent</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interface.css') }}">
 </head>
 <body>
 <main aria-label="Digital Descent">
@@ -76,6 +77,8 @@
     <button id="preview">Test descent</button>
   </div>
 </main>
+{% include "question.html" %}
 <script src="{{ url_for('static', filename='descent.js') }}"></script>
+<script src="{{ url_for('static', filename='question.js') }}"></script>
 </body>
 </html>

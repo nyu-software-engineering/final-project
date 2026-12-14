@@ -1,0 +1,65 @@
+/* Reserve space below the scene so the prompt never covers landmarks. */
+body {
+  display: grid;
+  grid-template-rows: minmax(420px, 1fr) auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body > main { height: auto; min-width: 0; }
+
+#question {
+  box-sizing: border-box;
+  width: min(720px, 94vw);
+  margin: 0 auto 16px;
+  padding: clamp(12px, 2vw, 20px);
+  background: #031811;
+  border: 1px solid #347959;
+  box-shadow: inset 3px 0 #60ffa2, 0 0 22px #44ff8914;
+  font-size: 16px;
+  color: #a2ffbf;
+}
+
+.question-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  color: #72ffac;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+}
+
+#prompt {
+  margin: 12px 0;
+  color: #edfff5;
+  font-size: clamp(18px, 2vw, 22px);
+  overflow-wrap: anywhere;
+}
+
+.answer-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+#answer, #question button {
+  min-width: 0;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #55ea92;
+  background: #020e0c;
+  color: #edfff5;
+}
+
+#answer::placeholder { color: #96bca6; }
+#question button { cursor: pointer; background: #082419; color: #a2ffbf; }
+#question button:hover { background: #11452e; }
+#question :focus-visible { outline: 2px solid #edfff5; outline-offset: 3px; }
+#answer-status { margin-top: 10px; font: 14px/1.4 "Courier New", monospace; }
+
+@media (max-width: 520px) {
+  .answer-row { grid-template-columns: minmax(0, 1fr); }
+}
