@@ -1,0 +1,51 @@
+name: Planner CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  planner:
+    name: Build and test Planner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Build Planner image
+        run: docker build --tag soymilk-planner:ci ./route_planner
+
+      - name: Install Planner test dependencies
+        run: python -m pip install -r route_planner/requirements.txt 'coverage>=7,<8'
+
+      - name: Run Planner unit tests and enforce coverage
+        run: |
+          python -m coverage run --source=route_planner --omit='*/tests/*' \
+            -m unittest discover -s route_planner/tests
+          python -m coverage report --show-missing --precision=2 --fail-under=80
+
+      - name: Log in to Docker Hub
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publish Planner image to Docker Hub
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE || vars.DOCKERHUB_USERNAME }}
+        run: |
+          image="docker.io/${DOCKERHUB_NAMESPACE}/soymilk-planner:${GITHUB_SHA}"
+          docker tag soymilk-planner:ci "$image"
+          docker push "$image"
