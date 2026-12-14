@@ -1,5 +1,6 @@
 """
-Fills a database with made up bots, matches and hands so the results pages can be tried out before the arena has played real tournaments
+Fills a database with made up bots, matches and hands so the results pages can be tried out before
+the arena has played real tournaments
 """
 
 import os
