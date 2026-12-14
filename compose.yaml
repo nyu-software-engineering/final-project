@@ -12,6 +12,26 @@ services:
     volumes:
       - mongodb_data:/data/db
       - ./mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --host
+        - mongodb
+        - --eval
+        - |
+          const database = db.getSiblingDB(process.env.MONGO_DB_NAME);
+          database.auth(
+            process.env.MONGO_USERNAME,
+            process.env.MONGO_PASSWORD
+          );
+          database.users.findOne({}, { _id: 1 });
+          quit(database.runCommand({ ping: 1 }).ok === 1 ? 0 : 1);
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     networks:
       - backend
 
@@ -21,6 +41,20 @@ services:
       dockerfile: Dockerfile
     image: ${GAME_ENGINE_IMAGE:-monkey-mayhem-game-engine:local}
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import urllib.request
+          urllib.request.urlopen(
+              "http://127.0.0.1:5001/health", timeout=3
+          ).close()
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     networks:
       - backend
 
@@ -41,8 +75,24 @@ services:
       MONGO_USERNAME: ${MONGO_USERNAME:?Required}
       MONGO_PASSWORD: ${MONGO_PASSWORD:?Required}
     depends_on:
-      - mongodb
-      - game-engine
+      mongodb:
+        condition: service_healthy
+      game-engine:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import urllib.request
+          urllib.request.urlopen(
+              "http://127.0.0.1:5000/ready", timeout=3
+          ).close()
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     networks:
       - backend
 
