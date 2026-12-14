@@ -116,7 +116,7 @@ story_run:
         grievance: "Formal English is not a crime. It's her third language."
         if_graded_set_flags: [saved_mei, mei_graded]
         if_referred_set_flags: [mei_referred]
-      your_stamp: null            # becomes {decision: graded} or {decision: referred, reason: detector}
+      your_stamp: null            # becomes {decision: graded} or {decision: referred}
   filing_cabinet:                 # papers already stamped, kept for comparing
     - {id: p7f3a9, day: 1, student: Mei Chen, excerpt: "..."}
   ending: null
@@ -249,7 +249,7 @@ The days' totals are 3, 5, 6, 7, 8 and 8 papers. A test checks that story papers
 | `detector` | 3 | Detector at 80% or more |
 | `real_citations` | 4 | Fake citation |
 
-Suspected AI is not a rule. It is always available to the player and never matches the policy's reason.
+The player's stamp carries no reason. Suspecting AI is not a rule: the player refers a paper the policy grades, which goes against the policy.
 
 A form is checked by `form_rule` alone, in place of the other rules: approve withdrawals and loss notices, deny an appeal at 80% or more.
 
