@@ -1,0 +1,15 @@
+nav {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+}
+  
+nav a {
+    margin-right: 20px;
+    text-decoration: none;
+}
+  
+nav .nav-profile {
+    margin-left: auto;
+    margin-right: 0;
+}  
