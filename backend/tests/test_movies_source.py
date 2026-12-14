@@ -6,7 +6,7 @@ import pytest
 import requests
 
 from app.movies import source
-from app.movies.source import TMDBClient, TMDBError, to_movie
+from app.movies.source import TMDBClient, TMDBError, TMDBNotFound, to_movie
 
 
 class FakeResponse:  # pylint: disable=too-few-public-methods
@@ -40,6 +40,14 @@ class FakeSession:  # pylint: disable=too-few-public-methods
             return FakeResponse(
                 {"genres": [{"id": 27, "name": "Horror"}]}, self.status_code
             )
+        if "/movie/" in url and "/discover/" not in url:
+            movie_id = int(url.rsplit("/", 1)[1])
+            if movie_id == 404:
+                return FakeResponse({"status_message": "not found"}, 404)
+            details = make_result(movie_id)
+            details["genres"] = [{"id": 27, "name": "Horror"}]
+            del details["genre_ids"]
+            return FakeResponse(details, self.status_code)
         page = params["page"]
         return FakeResponse(
             {
@@ -232,3 +240,20 @@ def test_app_helpers_use_configured_key(app, monkeypatch):
     assert len(pool) == 2
     assert all(movie["tmdb_id"] != 100 for movie in pool)
     assert all(call["params"]["api_key"] == "configured-key" for call in session.calls)
+
+
+def test_movie_details_are_converted():
+    """Movie details list genre objects, which become genre ids."""
+    session = FakeSession()
+    movie = make_client(session).movie(27205)
+
+    assert session.calls[0]["url"].endswith("/movie/27205")
+    assert movie["tmdb_id"] == 27205
+    assert movie["genre_ids"] == [27]
+
+
+def test_movie_not_found_raises():
+    """A 404 from TMDB raises TMDBNotFound, a kind of TMDBError."""
+    with pytest.raises(TMDBNotFound):
+        make_client(FakeSession()).movie(404)
+    assert issubclass(TMDBNotFound, TMDBError)
