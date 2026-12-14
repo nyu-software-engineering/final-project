@@ -60,3 +60,17 @@ def validate_game_result(result: dict) -> None:
 
     for field in RESULT_FIELDS:
         validate_result_value(result[field], field)
+
+
+MAX_HISTORY_LIMIT = 100
+
+
+def validate_history_limit(limit: int) -> None:
+    """Ensure the requested game history size is within supported limits."""
+    if isinstance(limit, bool) or not isinstance(limit, int):
+        raise InvalidDataError("History limit must be an integer.")
+
+    if not 1 <= limit <= MAX_HISTORY_LIMIT:
+        raise InvalidDataError(
+            f"History limit must be between 1 and {MAX_HISTORY_LIMIT}."
+        )

@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 
 from bson import ObjectId
-from pymongo import ReturnDocument
+from pymongo import DESCENDING, ReturnDocument
 from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
@@ -15,6 +15,7 @@ from .errors import (
 )
 from .validation import (
     validate_game_result,
+    validate_history_limit,
     validate_required_text,
     validate_run_id,
     validate_seed,
@@ -136,3 +137,38 @@ def complete_run(
         return completed
 
     return _resolve_completion_retry(db, run_id, user_id, validated_result)
+
+
+def get_game_history(
+    db: Database,
+    user_id: ObjectId,
+    limit: int = 20,
+) -> list[dict]:
+    """Retrieve a player's most recent completed game sessions."""
+    validate_user_id(user_id)
+    validate_history_limit(limit)
+
+    try:
+        history = (
+            db.runs.find(
+                {
+                    "user_id": user_id,
+                    "status": "completed",
+                },
+                {
+                    "_id": 1,
+                    "level_id": 1,
+                    "rules_version": 1,
+                    "started_at": 1,
+                    "completed_at": 1,
+                    "result": 1,
+                },
+            )
+            .sort("completed_at", DESCENDING)
+            .limit(limit)
+        )
+
+        return list(history)
+
+    except PyMongoError as error:
+        raise DataStoreError("Failed to retrieve game history.") from error
