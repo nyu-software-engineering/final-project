@@ -3,7 +3,11 @@ import re
 
 
 def frames_from(response):
-    found = re.search(r'id="replay-data" type="application/json">(.*?)</script>', response.get_data(as_text=True), re.S)
+    found = re.search(
+        r'id="replay-data" type="application/json">(.*?)</script>',
+        response.get_data(as_text=True),
+        re.S,
+    )
     return json.loads(found.group(1))
 
 

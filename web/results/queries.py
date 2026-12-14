@@ -47,7 +47,9 @@ def bot_name(bots, bot_id):
 
 
 def _record():
-    return dict.fromkeys(["wins", "losses", "draws", "matches", "net_chips", "hands_won"], 0)
+    return dict.fromkeys(
+        ["wins", "losses", "draws", "matches", "net_chips", "hands_won"], 0
+    )
 
 
 def leaderboard(db):
@@ -70,7 +72,9 @@ def leaderboard(db):
             "name": bot_name(bots, bot_id),
             "owner": bots.get(bot_id, {}).get("owner", ""),
             "elo": round(ratings.get(bot_id, {}).get("elo", 1200)),
-            "win_rate": record["wins"] / record["matches"] if record["matches"] else 0.0,
+            "win_rate": (
+                record["wins"] / record["matches"] if record["matches"] else 0.0
+            ),
             **record,
         }
         for bot_id, record in records.items()
@@ -90,8 +94,14 @@ def head_to_head(db):
                 if mine is theirs:
                     continue
                 key = (str(mine["bot_id"]), str(theirs["bot_id"]))
-                cell = cells.setdefault(key, {"wins": 0, "losses": 0, "draws": 0, "net_chips": 0})
-                cell[OUTCOME_KEYS[outcome(mine.get("net_chips", 0) - theirs.get("net_chips", 0))]] += 1
+                cell = cells.setdefault(
+                    key, {"wins": 0, "losses": 0, "draws": 0, "net_chips": 0}
+                )
+                cell[
+                    OUTCOME_KEYS[
+                        outcome(mine.get("net_chips", 0) - theirs.get("net_chips", 0))
+                    ]
+                ] += 1
                 cell["net_chips"] += mine.get("net_chips", 0)
     for cell in cells.values():
         cell["edge"] = outcome(cell["wins"] - cell["losses"])
@@ -120,7 +130,9 @@ def summarize_match(match, bots):
         "hands_played": match.get("hands_played", 0),
         "seed": match.get("seed"),
         "players": players,
-        "winner": players[0]["name"] if players and players[0]["net_chips"] > 0 else None,
+        "winner": (
+            players[0]["name"] if players and players[0]["net_chips"] > 0 else None
+        ),
     }
 
 
@@ -134,7 +146,12 @@ def list_matches(db, bot=None, vs=None, tournament=None, page=1, per_page=PER_PA
     pages = max(1, ceil(total / per_page))
     page = min(max(page, 1), pages)
     bots = load_bots(db)
-    cursor = db.matches.find(query).sort("created_at", -1).skip((page - 1) * per_page).limit(per_page)
+    cursor = (
+        db.matches.find(query)
+        .sort("created_at", -1)
+        .skip((page - 1) * per_page)
+        .limit(per_page)
+    )
     return {
         "rows": [summarize_match(m, bots) for m in cursor],
         "page": page,
@@ -155,14 +172,20 @@ def get_match(db, match_id):
         return None
     bots = load_bots(db)
     summary = summarize_match(match, bots)
-    hands = db.hands.find({"match_id": {"$in": id_variants(match_id)}}).sort("hand_no", 1)
+    hands = db.hands.find({"match_id": {"$in": id_variants(match_id)}}).sort(
+        "hand_no", 1
+    )
     summary["hands"] = [
         {
             "hand_no": h["hand_no"],
             "button": bot_name(bots, h.get("button", "")),
             "board": [card_view(c) for c in h.get("board", [])],
             "winners": [
-                {"name": bot_name(bots, w["bot_id"]), "amount": w.get("amount", 0), "hand": w.get("hand")}
+                {
+                    "name": bot_name(bots, w["bot_id"]),
+                    "amount": w.get("amount", 0),
+                    "hand": w.get("hand"),
+                }
                 for w in h.get("winners", [])
             ],
         }
@@ -174,4 +197,6 @@ def get_match(db, match_id):
 def get_hand(db, match_id, hand_no):
     if not ObjectId.is_valid(match_id):
         return None
-    return db.hands.find_one({"match_id": {"$in": id_variants(match_id)}, "hand_no": hand_no})
+    return db.hands.find_one(
+        {"match_id": {"$in": id_variants(match_id)}, "hand_no": hand_no}
+    )

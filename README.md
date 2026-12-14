@@ -1,13 +1,20 @@
 # Final Project
 
-An exercise to put to practice software development teamwork, subsystem communication, containers, deployment, and CI/CD pipelines. See [instructions](./instructions.md) for details.
+[![game-engine](https://github.com/software-students-fall2026/final-project-vdyl/actions/workflows/game-engine.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-vdyl/actions/workflows/game-engine.yml) [![web](https://github.com/software-students-fall2026/final-project-vdyl/actions/workflows/web.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-vdyl/actions/workflows/web.yml)
 
+A poker bot arena simulator. Each bot plays against other bots, and the results are displayed in a web UI.
 
+## Team
 
+- [Veer Pratap Singh](https://github.com/sing1179)
+- [Yusef Moustafa](https://github.com/YusefMoustafa)
+- [Denise Koswara](https://github.com/denisekos)
+- [Levi Gilbert-Adler](https://github.com/9021007)
+- [Monica Lee](https://github.com/monica9482)
 
-## Game engine
+## Subsystem 1: Game engine
 
-Plays no-limit Texas hold'em between bots and returns the results. A bot is just eight sliders (see [contracts](docs/contracts.md#bot)); the engine turns them into decisions, plays the hands and reports chips won and how each bot played.
+Plays no-limit Texas hold'em between bots and returns the results. A bot is just eight sliders (see [contracts](docs/contracts.md#bot)); the engine turns them into decisions, plays the hands, and reports chips won and how each bot played.
 
 ### API
 
@@ -62,5 +69,16 @@ python -m pytest --cov=app --cov=engine --cov-report=term-missing
 black --check .
 pylint app.py engine tests
 ```
+
+## Subsystem 2: Web UI:
+
+The web UI displays the leaderboard, as well as a head-to-head and match view. It is a Python Flask app that communicates with the database (MongoDB) and the game enigne.
+
+
+## Subsystem 3: Database:
+
+The database used in this project is MongoDB. It stores the leaderboard and other data.
+
+## 
 
 CI runs all three on every push and pull request to `main`, then builds the image and pushes it to Docker Hub on merge.

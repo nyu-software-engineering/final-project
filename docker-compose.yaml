@@ -1,0 +1,53 @@
+services:
+  web:
+    build: web
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongo
+      - MONGO_DBNAME=poker_arena
+    depends_on:
+      mongo:
+        condition: service_healthy
+    links:
+    - mongo:mongo
+    develop:
+      watch:
+        - action: sync+restart
+          path: web/results
+          target: /app/results
+          initial_sync: true
+        - action: sync+restart
+          path: web/app.py
+          target: /app/app.py
+          initial_sync: true
+        - action: rebuild
+          path: web/requirements.txt
+          target: /app/requirements.txt
+  engine:
+    build: game-engine
+    ports:
+      - "5001:5001"
+    develop:
+      watch:
+        - action: sync+restart
+          path: game-engine/engine
+          target: /app/engine
+          initial_sync: true
+        - action: sync+restart
+          path: game-engine/app.py
+          target: /app/app.py
+          intial_sync: true
+        - action: rebuild
+          path: game-engine/requirements.txt
+          target: /app/requirements.txt
+        
+  mongo:
+    image: mongo:9
+    # command: --quiet
+    command: ["mongod", "--quiet", "--logpath", "/dev/null"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

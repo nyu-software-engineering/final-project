@@ -1,11 +1,22 @@
 import pytest
 
-from results.replay import build_replay, card_view, describe_action, describe_winners, seat_order
+from results.replay import (
+    build_replay,
+    card_view,
+    describe_action,
+    describe_winners,
+    seat_order,
+)
 
 
 @pytest.mark.parametrize(
     "card, rank, suit, red",
-    [("Ah", "A", "\u2665", True), ("Ts", "10", "\u2660", False), ("Ax", "?", "", False), (None, "?", "", False)],
+    [
+        ("Ah", "A", "\u2665", True),
+        ("Ts", "10", "\u2660", False),
+        ("Ax", "?", "", False),
+        (None, "?", "", False),
+    ],
 )
 def test_card_view(card, rank, suit, red):
     view = card_view(card)
@@ -35,11 +46,17 @@ def test_describe_winners():
     assert describe_winners([{"bot_id": "b1", "amount": 30, "hand": None}], names) == (
         "Ace wins 30 after everyone else folded"
     )
-    assert describe_winners([{"bot_id": "b9", "amount": 300, "hand": "flush"}], names) == (
-        "bot-b9 wins 300 with a flush"
+    assert describe_winners(
+        [{"bot_id": "b9", "amount": 300, "hand": "flush"}], names
+    ) == ("bot-b9 wins 300 with a flush")
+    split = [
+        {"bot_id": "b1", "amount": 150, "hand": "two pair"},
+        {"bot_id": "b2", "amount": 150, "hand": "two pair"},
+    ]
+    assert (
+        describe_winners(split, names)
+        == "Split pot: Ace wins 150, Bluff wins 150 with two pair"
     )
-    split = [{"bot_id": "b1", "amount": 150, "hand": "two pair"}, {"bot_id": "b2", "amount": 150, "hand": "two pair"}]
-    assert describe_winners(split, names) == "Split pot: Ace wins 150, Bluff wins 150 with two pair"
 
 
 def test_seat_order_adds_bots_missing_from_hole_cards(example_hand):
@@ -56,7 +73,10 @@ def test_build_replay_walks_through_the_example_hand(example_hand):
 
     raised = frames[3]
     assert (raised["text"], raised["reason"], raised["actor"], raised["pot"]) == (
-        "Ace raises to 60", "strong hand on the button", "b1", 90
+        "Ace raises to 60",
+        "strong hand on the button",
+        "b1",
+        90,
     )
     assert frames[4]["seats"][1]["folded"] is True
 
@@ -83,7 +103,11 @@ def test_build_replay_deals_the_rest_of_the_board_after_an_all_in():
         "winners": [{"bot_id": "x", "amount": 2000, "hand": "pair"}],
     }
     frames = build_replay(hand)
-    assert [f["street"] for f in frames if f["kind"] == "street"] == ["flop", "turn", "river"]
+    assert [f["street"] for f in frames if f["kind"] == "street"] == [
+        "flop",
+        "turn",
+        "river",
+    ]
     assert frames[-1]["text"] == "bot-x wins 2000 with a pair"
     assert [s["stack"] for s in frames[-1]["seats"]] == [2000, 0]
 

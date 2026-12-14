@@ -29,7 +29,9 @@ def card_view(card):
 
 def seat_order(hand):
     seats = list(hand.get("hole_cards", {}))
-    others = [hand.get("button")] + [x.get("bot_id") for x in hand.get("actions", []) + hand.get("winners", [])]
+    others = [hand.get("button")] + [
+        x.get("bot_id") for x in hand.get("actions", []) + hand.get("winners", [])
+    ]
     for bot_id in others:
         if bot_id and bot_id not in seats:
             seats.append(bot_id)
@@ -39,13 +41,18 @@ def seat_order(hand):
 def describe_action(name, action, total):
     kind = action.get("action", "")
     template = ACTION_TEXT.get(kind, "{name} {kind} {amount}")
-    return template.format(name=name, kind=kind, amount=action.get("amount", 0), total=total)
+    return template.format(
+        name=name, kind=kind, amount=action.get("amount", 0), total=total
+    )
 
 
 def describe_winners(winners, names):
     if not winners:
         return "Hand over"
-    text = ", ".join(f"{names.get(w['bot_id']) or short_id(w['bot_id'])} wins {w.get('amount', 0)}" for w in winners)
+    text = ", ".join(
+        f"{names.get(w['bot_id']) or short_id(w['bot_id'])} wins {w.get('amount', 0)}"
+        for w in winners
+    )
     if len(winners) > 1:
         text = "Split pot: " + text
     category = winners[0].get("hand")
@@ -61,32 +68,40 @@ def build_replay(hand, names=None, starting_stack=DEFAULT_STACK):
     hole_cards = hand.get("hole_cards", {})
     stacks = dict.fromkeys(seats, starting_stack)
     bets = dict.fromkeys(seats, 0)
-    state = {"street": "preflop", "shown": 0, "pot": 0, "folded": set(), "winners": set()}
+    state = {
+        "street": "preflop",
+        "shown": 0,
+        "pot": 0,
+        "folded": set(),
+        "winners": set(),
+    }
     frames = []
 
     def snapshot(text, kind, actor=None, reason=""):
-        frames.append({
-            "street": state["street"],
-            "kind": kind,
-            "text": text,
-            "reason": reason or "",
-            "actor": actor,
-            "pot": state["pot"],
-            "board": [card_view(c) for c in board[: state["shown"]]],
-            "seats": [
-                {
-                    "bot_id": b,
-                    "name": names[b],
-                    "stack": stacks[b],
-                    "bet": bets[b],
-                    "folded": b in state["folded"],
-                    "button": b == hand.get("button"),
-                    "winner": b in state["winners"],
-                    "cards": [card_view(c) for c in hole_cards.get(b, [])],
-                }
-                for b in seats
-            ],
-        })
+        frames.append(
+            {
+                "street": state["street"],
+                "kind": kind,
+                "text": text,
+                "reason": reason or "",
+                "actor": actor,
+                "pot": state["pot"],
+                "board": [card_view(c) for c in board[: state["shown"]]],
+                "seats": [
+                    {
+                        "bot_id": b,
+                        "name": names[b],
+                        "stack": stacks[b],
+                        "bet": bets[b],
+                        "folded": b in state["folded"],
+                        "button": b == hand.get("button"),
+                        "winner": b in state["winners"],
+                        "cards": [card_view(c) for c in hole_cards.get(b, [])],
+                    }
+                    for b in seats
+                ],
+            }
+        )
 
     def advance(street):
         if street not in STREETS:
@@ -96,7 +111,10 @@ def build_replay(hand, names=None, starting_stack=DEFAULT_STACK):
             bets.update(dict.fromkeys(seats, 0))
             dealt = state["shown"]
             state["shown"] = min(BOARD_SIZE[state["street"]], len(board))
-            new_cards = " ".join(c["rank"] + c["suit"] for c in map(card_view, board[dealt : state["shown"]]))
+            new_cards = " ".join(
+                c["rank"] + c["suit"]
+                for c in map(card_view, board[dealt : state["shown"]])
+            )
             label = state["street"].capitalize()
             snapshot(f"{label}: {new_cards}" if new_cards else label, "street")
 
@@ -112,7 +130,12 @@ def build_replay(hand, names=None, starting_stack=DEFAULT_STACK):
         state["pot"] += amount
         if action.get("action") == "fold":
             state["folded"].add(bot_id)
-        snapshot(describe_action(names[bot_id], action, bets[bot_id]), "action", bot_id, action.get("reason"))
+        snapshot(
+            describe_action(names[bot_id], action, bets[bot_id]),
+            "action",
+            bot_id,
+            action.get("reason"),
+        )
 
     # deal any streets nobody acted on, e.g. after an all-in
     advance([s for s in STREETS if BOARD_SIZE[s] <= len(board)][-1])

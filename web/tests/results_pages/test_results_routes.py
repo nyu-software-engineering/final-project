@@ -44,7 +44,10 @@ def test_match_page(client, league):
     assert "No hand histories were saved" in page(client, f"/matches/{league['m2']}")
 
 
-@pytest.mark.parametrize("url", ["/matches/not-an-id", f"/matches/{ObjectId()}", "/matches/not-an-id/hands/1"])
+@pytest.mark.parametrize(
+    "url",
+    ["/matches/not-an-id", f"/matches/{ObjectId()}", "/matches/not-an-id/hands/1"],
+)
 def test_missing_pages(client, league, url):
     assert client.get(url).status_code == 404
 
