@@ -63,14 +63,23 @@ def validate_game_result(result: dict) -> None:
 
 
 MAX_HISTORY_LIMIT = 100
+MAX_LEADERBOARD_LIMIT = 100
+
+
+def _validate_limit(limit: int, maximum: int, field: str) -> None:
+    """Validate a bounded integer query limit."""
+    if isinstance(limit, bool) or not isinstance(limit, int):
+        raise InvalidDataError(f"{field} must be an integer.")
+
+    if not 1 <= limit <= maximum:
+        raise InvalidDataError(f"{field} must be between 1 and {maximum}.")
 
 
 def validate_history_limit(limit: int) -> None:
-    """Ensure the requested game history size is within supported limits."""
-    if isinstance(limit, bool) or not isinstance(limit, int):
-        raise InvalidDataError("History limit must be an integer.")
+    """Validate the requested game history size."""
+    _validate_limit(limit, MAX_HISTORY_LIMIT, "History limit")
 
-    if not 1 <= limit <= MAX_HISTORY_LIMIT:
-        raise InvalidDataError(
-            f"History limit must be between 1 and {MAX_HISTORY_LIMIT}."
-        )
+
+def validate_leaderboard_limit(limit: int) -> None:
+    """Validate the requested leaderboard size."""
+    _validate_limit(limit, MAX_LEADERBOARD_LIMIT, "Leaderboard limit")
