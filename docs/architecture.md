@@ -321,7 +321,7 @@ To add a story, add one YAML file. No Python changes.
 
 - Server-rendered Jinja pages. htmx swaps fragments. game-web returns HTML. submission-service returns JSON.
 - htmx is configured with a `<meta name="htmx-config">` tag so it adds no inline styles and evaluates no code. Templates have no inline `style` or event attributes.
-- A small handler shows an error on screen when a response is 4xx or 5xx.
+- A small handler shows an error on screen when a response is 4xx or 5xx or the server cannot be reached, and clears it after the next successful request.
 - One small `game.js` for the error handler, the shift clock, the typewriter effect and the printing.
 - Vendored under `game-web/static/`, pinned, no CDN: htmx and the typewriter font for the papers. The computer uses the system's Tahoma-style font, which we may not ship.
 - A hand-written stylesheet with the color palette as CSS variables.
