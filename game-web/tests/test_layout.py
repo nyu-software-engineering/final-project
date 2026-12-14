@@ -18,13 +18,18 @@ CSS_URL = re.compile(r'url\("([^"]+)"\)')
 ROOT_BLOCK = re.compile(r":root\s*\{[^}]*\}")
 WRITTEN_COLOR = re.compile(
     r"""
-    \#[0-9a-f]{3,8}\b       # a hex color, such as #fff or #d4d0c8
-    | \b(?:rgb|hsl)a?\(     # or a color function, such as rgb( or hsla(
+    \#[0-9a-f]{3,8}(?![\w-])    # a hex color such as #fff, not an id like #fade-in
+    | \b(?:rgb|hsl)a?\(         # or a color function, such as rgb( or hsla(
     """,
     re.VERBOSE | re.IGNORECASE,
 )
-DEFINED_VARIABLE = re.compile(r"(--[a-z-]+):")
-USED_VARIABLE = re.compile(r"var\((--[a-z-]+)\)")
+DEFINED_VARIABLE = re.compile(r"(--[\w-]+)\s*:")
+USED_VARIABLE = re.compile(r"var\(\s*(--[\w-]+)")
+ERROR_LISTENERS = [
+    'addEventListener("htmx:responseError", showResponseError)',
+    'addEventListener("htmx:sendError", showSendError)',
+    'addEventListener("htmx:afterRequest", hideErrorAfterSuccess)',
+]
 LOOKED_UP_ID = re.compile(r'getElementById\("([^"]+)"\)')
 
 
@@ -60,16 +65,18 @@ def test_served_htmx_is_version_2_0(client):
         assert HTMX_VERSION.search(response.text)
 
 
-def test_served_game_js_listens_for_htmx_errors(client):
+@pytest.mark.parametrize("listener", ERROR_LISTENERS)
+def test_served_game_js_shows_and_clears_errors(client, listener):
     with client.get("/static/game.js") as response:
-        assert 'addEventListener("htmx:responseError", showError)' in response.text
+        assert listener in response.text
 
 
 def test_game_js_writes_into_the_error_box_on_the_page(page, client):
     with client.get("/static/game.js") as response:
-        box_id = LOOKED_UP_ID.search(response.text).group(1)
+        box_ids = set(LOOKED_UP_ID.findall(response.text))
 
-    assert f'id="{box_id}" class="message-box" role="alert" hidden' in page
+    assert box_ids == {"error-box"}
+    assert 'id="error-box" class="message-box" role="alert" hidden' in page
 
 
 def test_every_css_url_points_to_a_file():
