@@ -4,11 +4,13 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - MONGO_URI=final-project-vdyl-mongo-1
+      - MONGO_URI=mongo
       - MONGO_DBNAME=poker_arena
     depends_on:
       mongo:
         condition: service_healthy
+    links:
+    - mongo:mongo
     develop:
       watch:
         - action: sync+restart
