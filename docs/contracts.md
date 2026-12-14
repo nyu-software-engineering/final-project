@@ -57,7 +57,7 @@ Response `200`:
 |---|---|---|
 | seed | int | echoed back |
 | hands_played | int | |
-| results | list of `{bot_id, net_chips, hands_won}` | net_chips across all bots sums to 0 |
+| results | list of `{bot_id, net_chips, hands_won, showdowns_won, biggest_pot, vpip, pfr}` | net_chips across all bots sums to 0; vpip and pfr are fractions of hands played (0-1) |
 | histories | list of hand histories | first `history_sample` hands |
 
 Invalid request: `400 {"error": "<message>"}`
