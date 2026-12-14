@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Descent</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
+</head>
+<body>
+<main aria-label="Digital Descent">
+  <div class="board left" aria-hidden="true"></div>
+  <div class="board right" aria-hidden="true"></div>
+  <div class="dust" aria-hidden="true">
+    {% for i in range(55) %}
+    <i style="left:{{ (i*37)%98 }}%;top:{{ (i*i*7+13*i)%101 }}%;animation-delay:-{{ i%17 }}s"></i>
+    {% endfor %}
+  </div>
+  <div class="memory" aria-hidden="true">
+    <div class="stream">
+      {% for tile in range(2) %}
+      <div class="bank">
+        {% for i in range(10) %}
+        <div class="block" style="{{ 'left' if i%2 else 'right' }}:{{ (i*7)%19 - 4 }}%;top:{{ i*10+1 }}%">
+          {{ "0x%04X"|format(256+i*64) }}
+        </div>
+        {% endfor %}
+        {% for i in range(34) %}
+        <span style="left:{{ (i*37)%93 }}%;top:{{ (i*29)%99 }}%;animation-delay:-{{ i%9 }}s">{{ ['0110','1011','0101','0010','1001'][i%5] }}</span>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="network" aria-hidden="true">
+    {% for side in ['west', 'east'] %}
+    <svg class="{{ side }}" width="36%" height="100%">
+      <defs>
+        <pattern id="mesh-{{ side }}" width="100%" height="400" patternUnits="userSpaceOnUse">
+          <svg width="100%" height="400" viewBox="0 0 320 400" preserveAspectRatio="none">
+            <g stroke="#9348ef"><path id="route-{{ side }}" d="M40 0L210 94 78 222 260 302 40 400M0 58L210 94 260 302 0 350M40 0L78 222 0 168M78 222L40 400" fill="none" stroke-width="2"/></g>
+            <use href="#route-{{ side }}" class="packet" stroke-dasharray="12 160"/>
+            {% for x,y in [(40,0),(210,94),(78,222),(260,302),(40,400)] %}
+            <circle cx="{{ x }}" cy="{{ y }}" r="15" fill="#301160" stroke="#c885ff" stroke-width="2"/>
+            <circle cx="{{ x }}" cy="{{ y }}" r="6" fill="#efcdff"/>
+            {% endfor %}
+          </svg>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#mesh-{{ side }})"/>
+    </svg>
+    {% endfor %}
+  </div>
+  <div class="core" aria-hidden="true">
+    <div class="west"></div><div class="east"></div>
+  </div>
+  <div class="landmarks"></div>
+  <header>
+    <section>
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+        <path d="M10 0v36M18 0v36M26 0v36M0 10h36M0 18h36M0 26h36"/>
+        <path fill="#082419" d="M5 5h26v26H5z"/><path fill="currentColor" d="M14 14h8v8h-8z"/>
+      </svg>
+      <div><small id="level">Layer 01</small><span id="layer">Hardware</span></div>
+    </section>
+    <section class="depth"><div><small>Depth</small><strong>{{ depth }}</strong> m</div></section>
+  </header>
+  <div class="trail" aria-hidden="true"></div>
+  <svg class="cursor" viewBox="0 0 15 11" role="img" aria-label="Glowing terminal cursor" shape-rendering="crispEdges">
+    <path d="M0 0h2v1h1v1h1v1h1v1h1v1h1v1H6v1H5v1H4v1H3v1H2v1H0V8h1V7h1V6h1V5H2V4H1V3H0Z"/>
+    <path class="blink" d="M8 9h7v2H8z"/>
+  </svg>
+  <div id="award" role="status" aria-atomic="true"></div>
+  <div class="controls">
+    <span id="turns" aria-label="Questions completed"></span>
+    <label>Points <input id="points" type="number" min="0" required value="100"></label>
+    <button id="preview">Test descent</button>
+  </div>
+</main>
+<script src="{{ url_for('static', filename='descent.js') }}"></script>
+</body>
+</html>

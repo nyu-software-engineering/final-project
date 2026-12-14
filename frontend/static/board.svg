@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 800">
+ <defs>
+  <pattern id="vias" width="24" height="24" patternUnits="userSpaceOnUse">
+   <path fill="#206044" d="M0 0h3v3H0z"/>
+  </pattern>
+  <pattern id="pins" width="12" height="12" patternUnits="userSpaceOnUse">
+   <path fill="#478768" d="M0 0h7v12H0z"/><path fill="#91c98a" d="M0 0h3v8H0z"/>
+  </pattern>
+  <g id="chip">
+   <path fill="url(#pins)" d="M24 0h96v144H24z"/>
+   <path fill="url(#pins)" transform="rotate(90 72 72)" d="M24 0h96v144H24z"/>
+   <path fill="#030e14" stroke="#397857" stroke-width="4" d="M12 12h120v120H12z"/>
+   <path stroke="#163931" stroke-width="6" fill="#091c1d" d="M22 22h100v100H22z"/>
+   <path fill="#55ec91" d="M30 30h7v7h-7zM52 86h40v3H52z"/>
+   <path fill="#357455" d="M52 94h30v3H52zM50 54h44v24H50z"/>
+   <path fill="#091c1d" d="M54 58h36v16H54z"/>
+  </g>
+  <g id="port"><circle r="8" fill="#134b33"/><circle r="4" fill="#60ee96"/></g>
+  <g id="bus" fill="none" stroke="#16603e" stroke-width="4">
+   <path d="M0 0h106l66 66v120l54 54h48M0 14h100l58 58v120l62 62h94M0 28h94l50 50v120l70 70h40"/>
+   <path stroke="#36ae67" d="M0 42h88l42 42v120l78 78h82"/>
+   <use xlink:href="#port" x="274" y="240" stroke="none"/>
+   <use xlink:href="#port" x="314" y="254" stroke="none"/>
+   <use xlink:href="#port" x="254" y="268" stroke="none"/>
+   <use xlink:href="#port" x="290" y="282" stroke="none"/>
+  </g>
+ </defs>
+ <path id="pcb" fill="#07261f" d="M0 0h192v90l66 66v90l-44 44v84l-74 74v110l74 74v88l-22 22v58H0z"/>
+ <use xlink:href="#pcb" fill-opacity=".2" stroke="#145237" stroke-width="4"/>
+ <path fill="url(#vias)" d="M0 0h192v800H0z"/>
+ <use xlink:href="#bus" y="104"/>
+ <use xlink:href="#bus" transform="translate(-42 770) scale(1 -1)"/>
+ <g fill="none" stroke="#207548" stroke-width="5">
+  <path d="M20 0v166l70 70v160l-54 54v350M46 0v150l62 62v198l-54 54v336M136 0v68l86 86v90"/>
+  <path stroke="#43c87b" d="M160 0v58l120 120v40M0 430h106l70-70M0 582h110l78 78v90l-22 22v28"/>
+  <path d="M0 454h110l66-66M0 470h114l62-62M0 486h118l66-66h105l36-36"/>
+ </g>
+ <use xlink:href="#port" x="280" y="218"/><use xlink:href="#port" x="222" y="244"/>
+ <use xlink:href="#port" x="325" y="384"/>
+ <use xlink:href="#chip" x="38" y="48"/>
+ <use xlink:href="#chip" x="-24" y="326"/>
+ <use xlink:href="#chip" transform="translate(86 592) scale(.78)"/>
+ <path stroke="#74b880" stroke-width="18" stroke-dasharray="6 8" d="M16 280h92M0 550h92M64 732h64"/>
+</svg>
