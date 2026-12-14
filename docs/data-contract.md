@@ -87,7 +87,7 @@ one player.
 |---|---|---|---|
 | _id | ObjectId | Yes | Unique server-issued run identifier |
 | user_id | ObjectId | Yes | Reference to the owning user |
-| seed | TBD | Yes | Seed used to generate the level |
+| seed | Integer | Yes | Signed 64-bit seed used to generate the level |
 | rules_version | String | Yes | Gameplay rules version |
 | level_id | String | Yes | Reference to the generated level |
 | status | String | Yes | Active or completed |
@@ -95,7 +95,12 @@ one player.
 | completed_at | DateTime | On completion | Game completion timestamp |
 | result | Object | On completion | Validated game results |
 
-The seed type will follow the game engine's agreed interface.
+The current implementation accepts integer seeds from −2⁶³ through
+2⁶³ − 1. Boolean values are rejected. The seed type is provisional
+until Bereket confirms the game engine interface.
+
+Both `level_id` and `rules_version` must be non-empty strings after
+trimming surrounding whitespace. The database stores the trimmed values.
 
 ### 5.1 Game Results
 
@@ -107,8 +112,12 @@ The result object contains the following fields.
 | bananas_collected | Integer | Number of valid bananas collected |
 | xp_awarded | Integer | Experience points awarded |
 
-The backend calculates and validates these values before passing
-them to the persistence layer.
+The backend calculates and verifies the results before calling the
+persistence layer. The result dictionary must contain exactly the three
+fields listed above. Each value must be an integer from 0 through
+2⁶³ − 1. Missing or extra fields, booleans and out-of-range values raise
+`InvalidDataError`. The numerical constraints are provisional until
+Abel confirms the scoring rules.
 
 ### 5.2 Game Lifecycle
 
@@ -186,7 +195,8 @@ Database operations will be organized under `web-app/data/`.
 | indexes.py | Database index initialization |
 | users.py | Account storage and retrieval |
 | settings.py | Player preference management |
-| runs.py | Game session persistence |
+| runs.py | Game session persistence and completed game history |
+| validation.py | Shared validation for identifiers, session metadata, results and history limits |
 | progress.py | Player statistics and aggregation |
 | leaderboard.py | Player rankings |
 | errors.py | Database-specific exceptions |
@@ -270,23 +280,59 @@ This update preserves the player's existing input method.
 ```python
 create_run(db, user_id, seed, rules_version, level_id)
 get_run(db, run_id, user_id)
-complete_run(db, run_id, user_id, score, bananas_collected, xp_awarded)
+complete_run(db, run_id, user_id, result)
+get_game_history(db, user_id, limit=20)
 ```
 
-| Function | Return value |
-|---|---|
-| create_run | Newly created active run |
-| get_run | Matching owned run or None |
-| complete_run | Completed run with stored results |
+The backend supplies the authenticated player's `user_id`. Both
+`user_id` and `run_id` must be BSON `ObjectId` values. Invalid identifiers
+raise `InvalidDataError`.
 
-The persistence layer generates a unique run identifier when
-creating a game session.
+#### Creating and retrieving sessions
 
-The backend supplies validated results and the authenticated
-player's identifier.
+`create_run` verifies that the account exists and raises
+`UserNotFoundError` if it does not. It validates the metadata in
+Section 5 and returns the newly stored run with a unique `_id`,
+an `active` status and a UTC `started_at` timestamp. The document
+has no `result` or `completed_at` until completion.
 
-Completion must follow the atomic update and retry rules
-defined in Section 5.
+`get_run` returns the full session only when both identifiers match.
+It returns `None` for a missing session or one owned by another player.
+
+#### Completing a session
+
+The backend passes the three validated values together in one dictionary.
+
+```python
+result = {
+    "score": 150,
+    "bananas_collected": 10,
+    "xp_awarded": 100,
+}
+
+completed_run = complete_run(db, run_id, user_id, result)
+```
+
+`complete_run` checks the result against Section 5.1 and applies the
+atomic update in Section 5.2. The first successful call returns the
+completed run. An identical retry returns the stored run with the original
+completion timestamp. A different result for the same completed session
+raises `RunConflictError`. A missing or unowned run raises `RunNotFoundError`.
+
+#### Retrieving game history
+
+`get_game_history` returns a list of the player's completed sessions,
+ordered by `completed_at` from newest to oldest. Active sessions are
+excluded. If no completed sessions match the user ID, the function
+returns `[]` without checking whether the account exists.
+
+The default limit is 20. The function accepts integers from 1 through
+100 inclusive and raises `InvalidDataError` for invalid limits, including
+booleans.
+
+Each entry contains `_id`, `level_id`, `rules_version`, `started_at`,
+`completed_at` and `result`. The `user_completed_runs` compound index
+supports filtering by owner and status and sorting by completion time.
 
 ### 10.5 Player Progress
 
@@ -415,14 +461,14 @@ Production data must never be used for destructive testing.
 
 ## 14. Pending Integration Decisions
 
-The following details require coordination with the relevant
-team members before their implementation.
+The following decisions still need team confirmation. Sections 4 and 5
+document the values currently used where a decision is provisional.
 
 | Decision | Coordination |
 |---|---|
 | Final microphone sensitivity default following gameplay testing | Rayyan |
 | Game seed and level identifier types | Bereket |
-| Score and XP validation rules | Abel |
+| Score, banana count and XP validation rules | Abel |
 | Leaderboard ranking and tie-breaking | Abel |
 | Authentication lookup requirements | Abel |
 | Docker Compose service names | Abel and Bereket |
