@@ -9,3 +9,9 @@ app = Flask(__name__)
 def hardware():
     """Start a fresh game in the Hardware layer at zero meters."""
     return render_template("game.html", depth=0)
+
+
+@app.get("/login")
+def login():
+    """Display the system entrance preview without collecting credentials."""
+    return render_template("login.html")

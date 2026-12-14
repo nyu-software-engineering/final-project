@@ -191,3 +191,101 @@ controls do not verify browser rendering.
 The previous suite kept it as an optional check, but Chrome could not open
 a blank page and the check skipped. Keep the Flask and Node tests and use
 manual browser testing for visual behavior.
+
+## 2026-12-14 — Adoption of the merged Digital Descent frontend
+
+**Supervisor** `nonyembaezue`
+
+After reviewing and merging the game-visuals pull request, `nonyembaezue`
+adopted the Digital Descent frontend developed under `berrizy`'s supervision
+as the foundation for CS Krillion. The supervisor discarded the earlier
+uncommitted Flask foundation and fast-forwarded `frontend-setup` to the
+merged main branch. This decision supersedes the ocean-themed proposal.
+
+**Alternatives and rationale**
+
+Continuing the separate Flask application would duplicate functionality
+and increase integration and maintenance work. Redesigning the merged
+frontend around the ocean theme would replace the team's existing visual
+work. Extending Digital Descent preserves Flask rendering, four visual
+layers, animated descent, award feedback, progress tracking, accessibility
+features and automated tests. Future work can focus on trivia interaction,
+backend integration, game completion, testing and deployment.
+
+The backend remains responsible for scoring, answer validation and
+authoritative game state. The team still needs to confirm the preview
+scoring values before integration. Preserve the existing transcripts as
+the record of the earlier approach and the supervisor's change of direction.
+
+## 2026-12-14 — Development question panel
+
+Supervisor `nonyembaezue` approved the question display and free-text input
+together. A Jinja include and separate stylesheet place the sample below
+the scene so long prompts can wrap without covering the cursor or awards.
+Replacing the points controls now would remove the working descent preview.
+Keep those controls and their counter independent of the sample question.
+
+A small script handles native form submission for both Enter and button
+activation, cancels navigation and announces local feedback. It leaves the
+typed text in place for editing. The sample stays on question one while the
+team confirms how real prompts, answers and game state will be exchanged.
+
+## 2026-12-14 — Chrome review of the question interface
+
+Supervisor `nonyembaezue` manually reviewed the question interface in Chrome
+and confirmed that the layout, question display, answer input, focus
+indicators and local submission feedback worked correctly. The panel matched
+the existing Digital Descent visual design. Based on that review, the
+supervisor approved the current presentation without further visual changes.
+
+## 2026-12-14 — System Access visual preview
+
+Supervisor `nonyembaezue` approved a separate GET `/login` page with
+provisional CS Krillion and Digital Descent branding. A standalone template
+keeps the gameplay controls and scripts off the entrance screen and leaves
+`/` available for the existing preview. Reusing the Hardware stylesheet,
+board artwork and reduced-motion rule avoids maintaining duplicate visuals.
+Styles specific to the centered panel are scoped to the login page.
+
+While the team confirms authentication requirements, a native HTML
+disclosure explains the placeholder. Keyboard users can open it without
+JavaScript. The page has no credential fields, session handling or
+authentication requests.
+
+## 2026-12-14 — Chrome review of System Access
+
+Supervisor `nonyembaezue` opened the login page in Chrome and approved the
+visual design. The Hardware background, centered panel, terminal cursor,
+branding and typography rendered correctly. This review covered presentation.
+Authentication and trivia backend integration remain pending team specifications.
+
+## 2026-12-14 — Frontend supervision and verification
+
+`nonyembaezue` used Codex with the course recording hooks to keep the
+implementation and review history together. The supervisor split the original
+broad setup plan into separately approved tasks and reviewed both interfaces
+in Chrome. Flask and Node tests check rendering and simulated interactions.
+Browser review complements those tests by checking layout and appearance.
+The frontend suite passed all 9 Python and 17 JavaScript tests during PR
+preparation. The sample question and login placeholder remain independent
+of backend services so the team can review them before agreeing on contracts.
+
+## 2026-12-14 — Formal frontend verification before review
+
+Supervisor `nonyembaezue` installed pytest-cov, Black and Pylint in the
+existing isolated `.venv` from the VS Code terminal after package downloads
+failed in the agent environment. This kept development tools out of the
+frontend runtime requirements. The supervisor fetched origin and the local
+comparison showed no commits ahead or behind `origin/main`.
+
+All 9 Python tests passed. pytest-cov measured 100% statement coverage of
+`frontend/app.py` (8 of 8), exceeding the 80% minimum. All 17 Node tests
+passed. Node reported 100% line, branch and function coverage for both
+`descent.js` and `question.js`.
+
+Black's parallel diff check could not open a local socket. Running
+`black --check --workers 1 frontend` passed for all four Python files.
+Pylint initially reported E0401 for the three test modules (8.30/10).
+Running from the repository root with `PYTHONPATH="$PWD"` matched pytest's
+import path and yielded 10.00/10 without suppressing diagnostics or changing
+application code. Authentication and trivia backend integration remain pending.
