@@ -39,3 +39,14 @@
 
 .rs-card { display: inline-block; min-width: 20px; margin-right: 3px; padding: 3px 5px; border: 1px solid #bbb; border-radius: 4px; background: #fff; font-weight: bold; text-align: center; }
 .rs-red { color: #c62828; }
+
+.rs-replay { padding: 24px; background: #f7f8f5; border-radius: 8px; }
+.rs-board { display: flex; justify-content: center; gap: 4px; min-height: 32px; margin: 12px 0; }
+.rs-seats { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 20px 0; }
+.rs-seat { min-width: 150px; padding: 14px; background: #fff; border: 1px solid #ddd; border-radius: 8px; text-align: center; }
+.rs-seat.acting { border: 2px solid #8a9e7a; }
+.rs-seat.folded { opacity: 0.5; }
+.rs-seat.winner { border: 2px solid #2e7d32; background: #e6f4ea; }
+.rs-narration { text-align: center; font-size: 18px; margin: 8px 0 4px; }
+.rs-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; }
+.rs-page .rs-controls button { padding: 10px 22px; }

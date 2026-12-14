@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Hand {{ hand_no }}{% endblock %}
+{% block content %}
+{% include "results/_header.html" %}
+<section class="rs-page">
+  <a class="rs-back" href="{{ url_for('results.match_detail', match_id=match.match_id) }}">&larr; Back to match</a>
+  <div class="rs-hero">
+    <h1>Hand {{ hand_no }}</h1>
+    <p>{{ match.players|map(attribute="name")|join(" vs ") }}</p>
+  </div>
+
+  <div class="rs-replay">
+    <p class="rs-center"><b id="replay-street"></b> &middot; Pot: <span id="replay-pot"></span></p>
+    <div class="rs-board" id="replay-board"></div>
+    <div class="rs-seats" id="replay-seats"></div>
+    <p class="rs-narration"><b id="replay-text"></b></p>
+    <p class="rs-muted rs-center" id="replay-reason"></p>
+    <div class="rs-controls">
+      <button type="button" id="replay-first">First</button>
+      <button type="button" id="replay-prev">Back</button>
+      <button type="button" id="replay-next">Next</button>
+      <button type="button" id="replay-last">Last</button>
+      <span class="rs-muted" id="replay-counter"></span>
+    </div>
+  </div>
+
+  <p class="rs-pager">
+    {% if prev_no %}<a href="{{ url_for('results.replay', match_id=match.match_id, hand_no=prev_no) }}">&larr; Hand {{ prev_no }}</a>{% endif %}
+    {% if next_no %}<a href="{{ url_for('results.replay', match_id=match.match_id, hand_no=next_no) }}">Hand {{ next_no }} &rarr;</a>{% endif %}
+  </p>
+</section>
+<script id="replay-data" type="application/json">{{ frames|tojson }}</script>
+<script src="{{ url_for('results.static', filename='replay.js') }}"></script>
+{% endblock %}
