@@ -31,5 +31,5 @@ function createObstacles(scene) {
 }
 
 function hitObstacle(player, obstacle) {
-    resetPlayer(this);
+    endGame(this, "You hit an obstacle!");
 }
