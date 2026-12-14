@@ -3,6 +3,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from itsdangerous import URLSafeTimedSerializer
+from markupsafe import escape
 from mongomock import MongoClient
 
 from web_app.app import create_app
@@ -30,6 +31,8 @@ class ShareItineraryTests(unittest.TestCase):
     def generate(self):
         places = get_places(self.database)
         places[0]["name"] = "Arch & Fountain"
+        places[1]["cost_cents"] = 200
+        places[2]["visit_minutes"] = 15
         itinerary = {
             "stops": [
                 {"place": place, "walk_minutes": 2} for place in reversed(places[:3])
@@ -64,7 +67,11 @@ class ShareItineraryTests(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn("49 minutes", page.text)
         self.assertIn("$9.50", page.text)
-        names = ["Sample Café", "Sample Bookstore", "Arch &amp; Fountain"]
+        names = [
+            str(escape(stop["place"]["name"]))
+            for stop in generated["itinerary"]["stops"]
+        ]
+        self.assertIn("Arch &amp; Fountain", names)
         self.assertEqual(sorted(names, key=page.text.index), names)
         self.assertNotIn("Changed name in catalog", page.text)
 
