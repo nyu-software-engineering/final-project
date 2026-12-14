@@ -119,3 +119,4 @@ def test_token_expiration_index(database_app):
             indexes = db.tokens.index_information()
 
             assert indexes["expires_at_1"]["expireAfterSeconds"] == 0
+            
