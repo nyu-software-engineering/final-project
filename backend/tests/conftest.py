@@ -1,5 +1,6 @@
-"""Shared pytest fixtures (pytest-flask uses the ``app`` fixture)."""
+"""Shared Flask and MongoDB fixtures."""
 
+import mongomock
 import pytest
 
 from app import create_app
@@ -7,5 +8,7 @@ from app import create_app
 
 @pytest.fixture(name="app")
 def fixture_app():
-    """The Flask app configured for testing."""
-    return create_app({"TESTING": True})
+    """Give each test a fresh application and in-memory database."""
+    application = create_app({"TESTING": True, "MONGO_DBNAME": "test_popcorn"})
+    application.extensions["mongo_client"] = mongomock.MongoClient()
+    return application
