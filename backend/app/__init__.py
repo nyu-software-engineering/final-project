@@ -21,7 +21,9 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     from . import routes  # pylint: disable=import-outside-toplevel
     from .accounts import accounts  # pylint: disable=import-outside-toplevel
+    from .movies.routes import bp as movies_bp  # pylint: disable=C0415
 
     app.register_blueprint(routes.bp)
     app.register_blueprint(accounts.bp)
+    app.register_blueprint(movies_bp)
     return app
