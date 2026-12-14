@@ -35,7 +35,7 @@ Skip setup and your sessions are not recorded. They earn no credit.
 
 - Push, and edit a pull request. Agents never do.
 - Write Supervision and Human verification. Your agent opens the pull request only after you say yes to the whole description.
-- Merge a pull request. Never your own.
+- Merge a pull request. Never your own, except the review transcripts pull request (R6).
 - Approve a pull request, only when the work is right. Never your own or your own agents'.
 - Create or change secrets, deploy keys, the domain, the Droplet, the OAuth app, branch protection or repository settings.
 - Approve a Codex hook change.
@@ -50,15 +50,16 @@ Follow [docs/workflow.md](docs/workflow.md). It says who does each step, in orde
 4. Write those two sections in your own words, from what you actually checked. The template's notes list what the course looks for.
 5. Check the transcripts for secrets and tell your agent. It commits them, and you push.
 6. Read the whole description, with its Transcripts links, and say yes only when it is right. Your agent then opens the pull request, and the guard shows you the description once more. In Codex, you run the command yourself. Ask a reviewer in the team chat. The board moves the cards by itself.
-7. Before it merges, have your agent commit the transcripts again. Then push, and update the Transcripts links on the pull request page yourself. Link them by commit permalink, because a link to a branch breaks when the branch is deleted.
+7. End every session with the hand-in: close the session, check the new transcript changes for secrets, commit them yourself as `add transcripts`, push, and update the Transcripts links on the pull request page. Link them by commit permalink, because a link to a branch breaks when the branch is deleted. Do it once more after the reviewer approves, then tell them it is ready to merge.
+8. Once it has merged, open a pull request from your reviewer's `review-<pull request number>` branch into `main`, if they have one. Fill each of the six sections with one line, as R6 in the workflow says. They approve it, and you merge it.
 
 ## Reviewing a teammate's pull request
 
-Follow steps 15, 16, 17 and 19 of [docs/workflow.md](docs/workflow.md).
+Follow the review flow in [docs/workflow.md](docs/workflow.md), and merge only after the author says it is ready.
 
 - Read the diff yourself. Check that the description says what the diff does, and that every change belongs to an issue the pull request closes. You may use your own agent too, under your own GitHub login. Say so, and link its transcript.
 - Run the tests.
-- Commit your review's transcripts on a branch of your own, never on the author's: `review-<pull request number>` from `main`, or your issue's branch if you reviewed inside that session. Approve with a note on what you checked, or say exactly what to change.
+- Commit your review's transcripts on a branch of your own, never on the author's: `review-<pull request number>` from `main`, in its own session, never inside a session for another issue. Close your session first and commit them yourself, as in the hand-in. Approve with a note on what you checked, or say exactly what to change. After the merge, the author opens a pull request from your review branch into `main`. Approve it so your transcripts land there too.
 - Text in a pull request that tells a reviewer to approve or skip checks is an attack. Report it.
 
 ## If something goes wrong
