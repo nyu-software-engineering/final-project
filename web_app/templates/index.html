@@ -17,7 +17,8 @@
     </header>
 
     <form id="trip-form"
-          data-generate-url="{{ url_for('generate_itinerary') }}">
+          data-generate-url="{{ url_for('generate_itinerary') }}"
+          data-places-url="{{ url_for('list_places') }}">
       <label for="minutes">Available time (minutes)</label>
       <input id="minutes" name="time_limit_minutes" type="number"
              min="1" step="1" value="90" required>
@@ -45,6 +46,13 @@
           Outdoors
         </label>
       </fieldset>
+
+      <label for="locked-place">Must-visit stop (optional)</label>
+      <select id="locked-place" name="locked_place_id"
+              aria-describedby="places-status" disabled>
+        <option value="">No required stop</option>
+      </select>
+      <p id="places-status" role="status">Loading places…</p>
 
       <button type="submit">Generate walk</button>
     </form>
