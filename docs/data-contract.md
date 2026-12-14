@@ -19,7 +19,7 @@ game sessions.
 |---|---|
 | Database connection and indexes | Biniam |
 | Account and settings persistence | Biniam |
-| Game history and progress aggregation | Biniam |
+| Game history, progress and leaderboard aggregation | Biniam |
 | Authentication and password hashing | Abel |
 | Score calculation and result validation | Abel |
 | API endpoints and HTTP responses | Abel |
@@ -147,30 +147,39 @@ A completed run cannot be overwritten by another submission.
 
 ## 6. Player Progress
 
-Player progress is calculated from completed runs belonging to
-the requested player.
+MongoDB calculates progress on demand across all completed runs owned
+by the authenticated player. The history page limit does not restrict
+these totals. Active runs do not contribute.
 
 | Statistic | Calculation |
 |---|---|
-| games_played | Count of completed runs |
-| total_bananas | Sum of result.bananas_collected |
-| total_xp | Sum of result.xp_awarded |
-| personal_best | Maximum result.score |
+| `games_played` | Count of completed runs |
+| `total_bananas` | Sum of `result.bananas_collected` |
+| `total_xp` | Sum of `result.xp_awarded` |
+| `personal_best` | Maximum `result.score` |
 
-An existing player with no completed games receives zero for
-all totals and `None` for personal_best.
+A player with no completed games has zero games, bananas and XP, and
+`personal_best` is `None`. A completed game with a score of zero counts
+as a game and can produce a personal best of `0`.
 
-A nonexistent player raises UserNotFoundError.
+An identical completion retry returns the existing run. It adds no games,
+bananas or XP and leaves the leaderboard unchanged.
 
 ## 7. Leaderboard
 
-The proposed leaderboard ranks players by their highest completed
-game score. Each player appears once.
+Each player with at least one completed run and a matching user account
+appears once. MongoDB groups completed runs by `user_id` and selects
+each player's highest score. A score of zero qualifies.
 
-The ranking order and tie-breaking rules will be finalized with
-the backend developer.
+The current ranking uses these sort keys in order:
 
-Only public player information may be displayed.
+1. Highest personal best first.
+2. For equal scores, normalized username in ascending order.
+3. For any remaining ties, user ID in ascending order.
+
+The backend developer still needs to confirm the tie-breaking policy.
+The query applies the limit after ranking. It returns the display username
+and personal best only. The caller can use the list position for rank.
 
 ## 8. Database Indexes
 
@@ -224,6 +233,7 @@ lifecycle. Index initialization must be safe to run multiple times.
 ```python
 create_user(db, username, email, password_hash)
 get_user_by_id(db, user_id)
+require_user_exists(db, user_id)
 get_auth_user_by_username(db, username)
 get_auth_user_by_email(db, email)
 ```
@@ -232,6 +242,7 @@ get_auth_user_by_email(db, email)
 |---|---|
 | create_user | Created public user record |
 | get_user_by_id | Public user record or None |
+| require_user_exists | Returns `None` on success or raises `UserNotFoundError` for a missing account |
 | get_auth_user_by_username | Authentication record or None |
 | get_auth_user_by_email | Authentication record or None |
 
@@ -340,46 +351,56 @@ supports filtering by owner and status and sorting by completion time.
 get_player_progress(db, user_id)
 ```
 
-Returns aggregated statistics for the requested player.
+The backend passes the authenticated player's BSON `ObjectId`.
+The function uses `require_user_exists` before aggregating the runs.
+An invalid ID raises `InvalidDataError`. A valid ID with no matching
+account raises `UserNotFoundError`.
 
-Example response:
+Example for a player with three completed games:
 
 ```json
 {
-  "games_played": 5,
-  "total_bananas": 120,
+  "games_played": 3,
+  "total_bananas": 60,
   "total_xp": 500,
-  "personal_best": 850
+  "personal_best": 500
 }
 ```
 
-Only completed runs contribute to these statistics.
+Example for a player with no completed games:
+
+```json
+{
+  "games_played": 0,
+  "total_bananas": 0,
+  "total_xp": 0,
+  "personal_best": null
+}
+```
 
 ### 10.6 Leaderboard
 
 ```python
-get_leaderboard(db, limit)
+get_leaderboard(db, limit=20)
 ```
 
-Returns a list of ranked player records.
+Returns up to `limit` players in the order defined in Section 7.
+The default is 20. The limit must be an integer from 1 through 100
+inclusive. Booleans and other invalid values raise `InvalidDataError`.
+The function returns `[]` when no players qualify.
 
-Proposed example response:
+Example with two equal high scores:
 
 ```json
 [
-  {
-    "username": "player_one",
-    "personal_best": 950
-  },
-  {
-    "username": "player_two",
-    "personal_best": 850
-  }
+  {"username": "Abel", "personal_best": 500},
+  {"username": "Biniam", "personal_best": 500},
+  {"username": "Rayyan", "personal_best": 350}
 ]
 ```
 
-Leaderboard results must exclude private account information.
-The result limit must be validated and bounded.
+Both aggregation functions raise `DataStoreError` if MongoDB fails
+while running the query or reading the results.
 
 ## 11. Error Handling
 
@@ -453,7 +474,11 @@ Testing will cover:
 - Player settings validation.
 - Game session ownership.
 - Atomic game completion and duplicate submissions.
-- Progress calculations and leaderboard ordering.
+- Progress totals across completed games and exclusion of active runs.
+- Missing accounts, empty progress and completed games with zero scores.
+- Repeated submissions leaving progress and rankings unchanged.
+- One leaderboard entry per player, tie-breaking and limit validation.
+- Exclusion of private account fields from leaderboard results.
 - Data isolation between player accounts.
 - Persistence across container restarts.
 
