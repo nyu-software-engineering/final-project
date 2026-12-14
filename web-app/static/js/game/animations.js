@@ -51,7 +51,7 @@ function updateMonkeyAnimation(scene) {
 
     sprite.setPosition(
         scene.player.x,
-        scene.player.y - 1
+        scene.player.y + 3
     );
 
     let state = "idle";

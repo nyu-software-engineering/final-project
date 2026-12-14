@@ -1,7 +1,7 @@
 const config = {
     type: Phaser.AUTO,
-    width: 960,
-    height: 540,
+    width: 800,
+    height: 360,
     parent: "game-container",
     backgroundColor: "#b9dfed",
     physics: {
@@ -18,8 +18,10 @@ const config = {
 };
 
 function createPlatform(scene, x, y, width) {
+    const collisionWidth = width*0.94 - 32;
+
     const platform = scene.add.rectangle(
-        x, y, width, 60, 0x567d46
+        x, y, collisionWidth, 60, 0x567d46
     );
 
     scene.physics.add.existing(platform, true);
