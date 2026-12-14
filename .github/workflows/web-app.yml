@@ -1,0 +1,80 @@
+name: web-app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web-app/**"
+      - ".github/workflows/web-app.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "rotation-service/**"
+      - ".github/workflows/rotation-service.yml"
+  workflow_dispatch:
+
+env:
+  SERVICE: rotation-service
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rotation-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests with coverage
+        run: python -m pytest --cov=. --cov-report=term-missing --cov-fail-under=80
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      # push only on main, and only once the Docker Hub secrets exist
+      PUSH: ${{ github.event_name != 'pull_request' && secrets.DOCKERHUB_USERNAME != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to Docker Hub
+        if: env.PUSH == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build, and push on main
+        uses: docker/build-push-action@v6
+        with:
+          context: ./rotation-service
+          push: ${{ env.PUSH == 'true' }}
+          tags: |
+            ${{ env.DOCKERHUB_USERNAME || 'local' }}/${{ env.SERVICE }}:latest
+            ${{ env.DOCKERHUB_USERNAME || 'local' }}/${{ env.SERVICE }}:${{ github.sha }}
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      DO_HOST: ${{ secrets.DO_HOST }}
+    steps:
+      - name: Skip until the droplet secrets are set
+        if: env.DO_HOST == ''
+        run: echo "DO_HOST secret not set yet, skipping deploy."
+      - name: Pull and restart on the droplet
+        if: env.DO_HOST != ''
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DO_HOST }}
+          username: ${{ secrets.DO_USER }}
+          key: ${{ secrets.DO_SSH_KEY }}
+          script: |
+            cd ~/final-project-mega-knights
+            docker compose pull ${{ env.SERVICE }}
+            docker compose up -d --no-deps ${{ env.SERVICE }}
