@@ -83,7 +83,7 @@ def _spread_bugs(state, rng):
         if rng.random() < config.SPREAD_CHANCE:
             d_row, d_col = rng.choice(DIRECTIONS)
             new_row, new_col = row + d_row, col + d_col
-            if 0 <= new_row <= len(plots) and 0 <= new_col <= len(plots[0]):
+            if 0 <= new_row < len(plots) and 0 <= new_col < len(plots[new_row]):
                 plots[new_row][new_col]["bug"] = True
 
 
