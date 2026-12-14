@@ -6,7 +6,7 @@ The Dean's AI policy is always a step behind the AI it is meant to catch. It als
 
 The player is never told to catch AI. The Day 0 memo says: "Your job is to enforce the policy. Nothing more, nothing less." The stated goal is the policy. The felt goal is catching AI. The real subject is the growing gap between the two, measured in real students.
 
-The game has a retro 16-bit RPG look. A very modern problem inside an old-school frame is the point. All students, courses, books and essays are fictional.
+The game has a retro early-2000s office look: a desk with a computer running the Windows XP Classic theme. A very modern problem inside an old-school frame is the point. All students, courses, books and essays are fictional.
 
 Players sign in with GitHub. The game keeps their stats.
 
@@ -63,7 +63,7 @@ Every report card shows the real numbers: "The policy caught 1 of 4 AI papers to
 
 ### Reading papers
 
-The desk shows each paper's fields and an excerpt of its text, about 60 to 100 words. The word count field is the length of the whole essay, not of the excerpt. The filing cabinet on the desk holds every memo and every paper you have already stamped, so you can compare a student's earlier work.
+The printout shows each paper's fields and an excerpt of its text, about 60 to 100 words. The word count field is the length of the whole essay, not of the excerpt. The filing cabinet on the monitor holds every memo and every paper you have already stamped, so you can compare a student's earlier work.
 
 ### The seven fields of a paper
 
@@ -267,22 +267,61 @@ Limits: 1 MB per file, 200 texts, 5,000 characters per text.
 
 ## Look and feel
 
-A 16-bit JRPG interface. Dialogue boxes, menus with a cursor, hearts, coins, sprite portraits and a tile-style campus map.
+An office desk with a computer monitor on it. The monitor shows a plain blue desktop in the style of the Windows XP Classic theme: grey windows with navy title bars, message boxes, bevelled buttons, a taskbar and icon-style portraits. The policy lives on the computer, and the judgment happens on paper: the player picks a paper from the inbox on the monitor, the printer prints it, and the player stamps the printout by hand.
 
 | Screen | What is on it |
 | --- | --- |
 | Title | Logo and Sign in with GitHub |
 | Character creator | Your name, an avatar and a title chosen from fixed lists. Cosmetic only. |
-| Campus map | A picture with clickable places. It is the menu. Dean's office: the memo. Your office: the shift. Registrar: the report card. Faculty lounge: the shop and Lounges. Library: your profile and stats. |
-| Memo | A dialogue box with a typewriter effect |
-| Desk | The paper, the rulebook, the filing cabinet, the stamp menu with a cursor, the clock, hearts for Patience, coins for policy score, and `???` for the hidden truth ledger |
+| Campus map | The desktop on the monitor, with an icon for each place. It is the menu, and each place opens its screen in a window. Dean's office: the memo. Your office: the shift. Registrar: the report card. Faculty lounge: the shop and Lounges. Library: your profile and stats. |
+| Memo | An email from the Dean in a window, with a typewriter effect |
+| Desk | On the monitor: the inbox, the rulebook, the filing cabinet, and a taskbar with the clock, Patience, policy score, and `???` for the hidden truth ledger. On the desk: the printer, the printout of the chosen paper, and the GRADED and REFERRED stamps |
 | Report card | The counts, the truth per paper, and the epilogues |
 | Shop | The items and their costs |
 | Ending | The ending's name and the four epilogue lines |
 | Lounge | The lobby, the text, the guess buttons, the reveal, the scores |
 | Profile | Your stats and the Reset story button |
 
-- About 16 named colors: warm wood, cream paper, red and green stamps.
-- A pixel font for the interface and a readable pixel font for the papers.
-- Effects never touch the paper text the player has to judge. The typewriter effect can be skipped, and is off when the browser asks for reduced motion.
+- About 18 named colors: the XP Classic greys and navy, a plain blue desktop, a beige monitor, an office-gray background, cream paper, and red and green stamps.
+- The system's Tahoma-style font for the computer, and a typewriter font for the papers.
+- Effects never touch the paper text the player has to judge. The typewriter effect and the printing can be skipped, and are off when the browser asks for reduced motion.
 - Sprites are plain images.
+
+### How the look is built
+
+Every screen follows these, so the game looks the same whoever builds it. The stylesheet is `game-web/static/game.css`, and the frame is `game-web/templates/base.html`.
+
+**Colors.** Each color is a variable in `:root`, and the hex values live only there. Use the variable for its role. A new color gets a variable named for what it is, never a hex code in a rule. A test fails on any color written out after `:root`.
+
+| Variable | Used for |
+| --- | --- |
+| `--office-gray` | The page behind the monitor |
+| `--monitor` | The monitor's beige bezel |
+| `--desktop` | The blue screen inside the monitor |
+| `--title-dark`, `--title-light` | The active title bar, a gradient from left to right. `--title-dark` is also the color of links and selections. |
+| `--inactive-dark`, `--inactive-light` | The title bar of a window that is not in front |
+| `--face` | Window and button surfaces |
+| `--white`, `--bevel-shadow`, `--bevel-dark` | The edges of the 3D bevel. `--white` is also the title bar text. |
+| `--ink` | Text |
+| `--ink-faded` | Secondary text on a printout, such as a date |
+| `--paper`, `--paper-shade` | The printout and its shading |
+| `--tooltip` | Tooltips and hint boxes |
+| `--stamp-red` | REFERRED and DENY, and the error icon |
+| `--stamp-green` | GRADED and APPROVE |
+
+**Fonts.** `--font-computer` (Tahoma or the nearest system font) for everything on the monitor, at 11px, with 13px bold headings. `--font-paper` (Courier Prime) only for printouts and paper text. Form controls inherit the font.
+
+**Building blocks.** A page's `{% block content %}` already sits inside one window on the monitor, and `{% block window_title %}` names it.
+
+| Class or element | What it is |
+| --- | --- |
+| `.monitor` | The beige monitor, 4:3, around the blue desktop |
+| `.window` | A grey window, with `.title-bar` and then `.window-body` inside |
+| `.message-box` | A raised panel with a red × icon, used for errors. The error box `#error-box` is one, filled by `game.js`. |
+| `button` | Grey and raised, sunken while pressed, with a dotted outline on keyboard focus |
+
+**Rules.**
+- Bevels come from `box-shadow: var(--raised)` or `var(--sunken)`, never from borders or images. Everything on the screen has square corners. Only the monitor is rounded.
+- Draw with CSS only: colors, gradients and box shadows. No images or `data:` URIs for window chrome, because the CSP allows only our own files. Sprites and icons are image files in `static/`.
+- A variation is a data attribute, such as `.window[data-state="inactive"]`, as in [code-style.md](code-style.md).
+- The look is in the style of the XP Classic theme, never a copy of it. No Microsoft wallpaper, logos, icons, sounds or font files.
