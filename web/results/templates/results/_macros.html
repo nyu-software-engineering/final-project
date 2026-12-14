@@ -1,0 +1,7 @@
+{% macro card(c) %}<span class="rs-card{% if c.red %} rs-red{% endif %}" title="{{ c.code }}">{{ c.rank }}{{ c.suit }}</span>{% endmacro %}
+
+{% macro cards(items) %}{% for c in items %}{{ card(c) }}{% endfor %}{% endmacro %}
+
+{% macro chips(n) %}<span class="{{ 'rs-up' if n > 0 else 'rs-down' if n < 0 else '' }}">{{ '+' if n > 0 }}{{ "{:,}".format(n) }}</span>{% endmacro %}
+
+{% macro badge(result) %}<b class="rs-{{ result }}">{{ result[0]|upper }}</b>{% endmacro %}

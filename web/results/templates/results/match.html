@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "results/_macros.html" import chips, cards, badge %}
+{% block title %}Match{% endblock %}
+{% block content %}
+{% include "results/_header.html" %}
+<section class="rs-page">
+  <a class="rs-back" href="{{ url_for('results.matches') }}">&larr; All matches</a>
+  <div class="rs-hero">
+    <h1>{{ match.players|map(attribute="name")|join(" vs ") }}</h1>
+    <p>{{ match.when }} &middot; {{ match.hands_played }} hands &middot; seed {{ match.seed }}</p>
+    {% if match.hands %}
+    <a class="rs-button" href="{{ url_for('results.replay', match_id=match.match_id, hand_no=match.hands[0].hand_no) }}">Replay hand {{ match.hands[0].hand_no }}</a>
+    {% endif %}
+  </div>
+
+  <h2>Result</h2>
+  <table class="rs-table">
+    <tr><th>Bot</th><th>Result</th><th class="rs-num">Net chips</th><th class="rs-num">Hands won</th></tr>
+    {% for p in match.players %}
+    <tr>
+      <td>{{ p.name }}</td>
+      <td>{{ badge(p.result) }}</td>
+      <td class="rs-num">{{ chips(p.net_chips) }}</td>
+      <td class="rs-num">{{ p.hands_won }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% if match.tournament_id %}
+  <p><a href="{{ url_for('results.matches', tournament=match.tournament_id) }}">Other matches in this tournament</a></p>
+  {% endif %}
+
+  <h2>Hand histories</h2>
+  {% if match.hands %}
+  <table class="rs-table">
+    <tr><th class="rs-num">Hand</th><th>Button</th><th>Board</th><th>Winner</th><th class="rs-num">Pot</th><th></th></tr>
+    {% for h in match.hands %}
+    <tr>
+      <td class="rs-num">{{ h.hand_no }}</td>
+      <td>{{ h.button }}</td>
+      <td>{{ cards(h.board) if h.board else "no flop" }}</td>
+      <td>{% for w in h.winners %}{{ w.name }}{% if w.hand %} ({{ w.hand }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      <td class="rs-num">{{ h.winners|sum(attribute="amount") }}</td>
+      <td><a href="{{ url_for('results.replay', match_id=match.match_id, hand_no=h.hand_no) }}">Replay</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No hand histories were saved for this match.</p>
+  {% endif %}
+</section>
+{% endblock %}
