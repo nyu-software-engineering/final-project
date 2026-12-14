@@ -36,6 +36,9 @@ function preload() {
 }
 
 function create() {
+    this.gameEnded = false;
+    this.physics.resume();
+
     createEnvironment(this);
 
     this.physics.world.setBounds(
@@ -65,11 +68,11 @@ function create() {
     this.wasLoud = false;
 }
 
-function resetPlayer(scene) {
-    scene.player.body.reset(100, 456);
-}
-
 function update() {
+    if (this.gameEnded){
+        return;
+    }
+
     const body = this.player.body;
     const loud = volumeLevel >= 35;
 
@@ -89,7 +92,8 @@ function update() {
     }
 
     if (this.player.y > 580) {
-        resetPlayer(this);
+        endGame(this, "You fell into a gap!");
+        return;
     }
 
     this.wasLoud = loud;

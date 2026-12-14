@@ -17,6 +17,10 @@ function preloadMonkeyAnimations(scene) {
 
 function createMonkeyAnimations(scene) {
     MONKEY_ANIMATIONS.forEach(animation => {
+        if (scene.anims.exists("monkey-"+ animation.name)){
+            return;
+        }
+
         const frames = [];
 
         for (let i = 1; i <= animation.frames; i++) {

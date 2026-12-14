@@ -45,7 +45,54 @@
         #game-container {
             display: flex;
             justify-content: center;
-            margin-top: 10px;
+            position: relative;
+            width: fit-content;
+            margin: 10px auto 0;
+        }
+
+        #game-over-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.65);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            z-index: 100;
+        }
+
+        #game-over-overlay[hidden] {
+            display: none;
+        }
+
+        .game-over-panel {
+            background-color: #203d2c;
+            color: white;
+            padding: 24px 40px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .game-over-panel h2 {
+            font-size: 32px;
+            margin: 0 0 15px;
+        }
+
+        .game-over-panel h3 {
+            font-size: 28px;
+            color: #ffdf60;
+            margin: 20px 0;
+        }
+
+        .game-over-panel p {
+            font-size: 18px;
+        }
+
+        #restart-button {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 12px 30px;
         }
     </style>
     <link rel="stylesheet" href="css/hud.css">
@@ -89,7 +136,21 @@
     <p>Speak to walk and speak louder to jump!</p>
     <p>Keyboard: Right Arrow to move | Spacebar to jump</p>
 
-    <div id="game-container"></div>
+    <div id="game-container">
+        <div id="game-over-overlay" hidden>
+            <div class="game-over-panel">
+                <h2>GAME OVER</h2>
+
+                <p id="game-over-reason"></p>
+
+                <h3 id="final-score"></h3>
+
+                <p id="final-bananas"></p>
+
+                <button id="restart-button">Play Again</button>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
     <script src="js/game/microphone.js"></script>
@@ -98,6 +159,7 @@
     <script src="js/game/hud.js"></script>
     <script src="js/game/collectibles.js"></script>
     <script src="js/game/obstacles.js"></script>
+    <script src="js/game/lifecycle.js"></script>
     <script src="js/game/main.js"></script>
 </body>
 </html>
