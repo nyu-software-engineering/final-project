@@ -69,3 +69,15 @@ curl -i http://127.0.0.1:5000/api/itineraries \
 ~~~
 
 The first save returns `201` and a `share_path` such as `/itineraries/<uuid>`. Repeating that save with the same token returns `200` and the same path. Build the full share URL by resolving the path against the web app's origin. Open it in any browser to see the saved route, or request `GET /api/itineraries/<uuid>` for its JSON. The saved route includes the full itinerary snapshot so it can be reopened even if the place catalog changes.
+
+## Download a walk as JSON
+
+Choose **Download JSON** below the stop list to get `washington-square-walk.json`.
+You can download the current walk before saving it or download a saved walk
+from its share page. If replanning fails, the link still exports the last
+successful walk shown on screen.
+
+The file matches the saved route API. Its `itinerary` contains ordered stops
+with place details and walking times, total minutes, total cost in cents and
+the locked place ID when selected. Downloading does not save a new walk or
+include the save token.

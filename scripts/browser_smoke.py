@@ -1,6 +1,7 @@
 """Run the trip planning and sharing demo through a real browser."""
 
 import argparse
+import json
 
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 
@@ -33,6 +34,16 @@ def expect_visible_itinerary(page: Page, itinerary):
     )
 
 
+def check_download(page: Page, itinerary):
+    """Read the downloaded file and compare it with the route on screen."""
+    with page.expect_download() as event:
+        page.get_by_role("link", name="Download JSON", exact=True).click()
+    download = event.value
+    assert download.suggested_filename == "washington-square-walk.json"
+    data = json.loads(download.path().read_text(encoding="utf-8"))
+    assert data == {"itinerary": itinerary}, "Download differs from the displayed walk."
+
+
 def generate_walk(page: Page, budget_limit):
     with page.expect_response("**/api/itineraries/generate") as generation:
         page.get_by_role("button", name="Generate walk", exact=True).click()
@@ -46,6 +57,7 @@ def generate_walk(page: Page, budget_limit):
     )
     assert itinerary["total_minutes"] <= TIME_LIMIT, "The walk exceeded its time limit."
     expect_visible_itinerary(page, itinerary)
+    check_download(page, itinerary)
     return itinerary
 
 
@@ -109,6 +121,7 @@ def verify_trip_and_sharing(browser: Browser, base_url):
     )
     expect(saved_page.get_by_text("Your saved itinerary", exact=True)).to_be_visible()
     expect_visible_itinerary(saved_page, replanned)
+    check_download(saved_page, replanned)
     sharing_context.close()
 
     print(f"The first walk costs an estimated {money(original['total_cost_cents'])}.")

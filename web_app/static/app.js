@@ -6,6 +6,7 @@ const status = document.querySelector("#status");
 const results = document.querySelector("#results");
 const summary = document.querySelector("#summary");
 const stops = document.querySelector("#stops");
+const downloadWalk = document.querySelector("#download-walk");
 const saveButton = document.querySelector("#save-button");
 const shareStatus = document.querySelector("#share-status");
 const shareDetails = document.querySelector("#share-details");
@@ -84,6 +85,9 @@ function renderItinerary(itinerary) {
     stops.append(item);
   }
 
+  // Export only the displayed route, without the token used to save it.
+  const json = JSON.stringify({ itinerary }, null, 2);
+  downloadWalk.href = "data:application/json;charset=utf-8," + encodeURIComponent(json);
   results.hidden = false;
 }
 
