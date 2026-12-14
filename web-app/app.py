@@ -69,9 +69,12 @@ def apply_action(action, row, col):
 
 @app.post("/end-day")
 def end_day():
-    """Advance the farm by one day."""
+    """Advance the farm by one day. Ending the last day finishes the season"""
     state = dict(session) if "plots" in session else {**rules.new_game(), **session}
-    session.update(rules.end_day(state))
+    try:
+        session.update(rules.end_day(state))
+    except rules.GameError as error:
+        flash(str(error))
     return redirect(url_for("home"), code=303)
 
 
