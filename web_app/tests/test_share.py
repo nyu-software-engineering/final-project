@@ -20,6 +20,13 @@ class ShareItineraryTests(unittest.TestCase):
         result = self.app.test_cli_runner().invoke(args=["import-places"])
         self.assertEqual(result.exit_code, 0, result.output)
 
+    def test_homepage_links_sharing_to_the_save_endpoint(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(f'data-save-url="{SAVE_URL}"', response.text)
+        self.assertIn('id="share-actions" hidden', response.text)
+
     def generate(self):
         places = get_places(self.database)
         places[0]["name"] = "Arch & Fountain"

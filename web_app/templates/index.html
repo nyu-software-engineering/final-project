@@ -64,6 +64,15 @@
       <p id="summary"></p>
       <ol id="stops"></ol>
       <p>Walking times and costs are estimates.</p>
+      <button id="save-walk" type="button"
+              data-save-url="{{ url_for('save_generated_itinerary') }}" disabled>
+        Save and share
+      </button>
+      <div id="share-actions" hidden>
+        <p><a id="share-link" target="_blank" rel="noopener"></a></p>
+        <button id="copy-share-link" type="button">Copy link</button>
+      </div>
+      <p id="share-status" role="status"></p>
     </section>
   </main>
 </body>
