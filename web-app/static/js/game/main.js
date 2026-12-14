@@ -44,6 +44,7 @@ function create() {
 
     this.player = this.add.rectangle(100, 456, 32, 48, 0x8b5a2b);
     this.physics.add.existing(this.player);
+    this.player.body.setSize(38, 48, false);
     this.player.body.setCollideWorldBounds(true);
 
     createMonkeyAnimations(this);
@@ -55,12 +56,17 @@ function create() {
     createPlatform(this, 2315, 480, 570);
 
     createCollectibles(this);
+    createObstacles(this);
 
     this.cameras.main.setBounds(0, 0, 2600, 540);
     this.cameras.main.startFollow(this.player);
 
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasLoud = false;
+}
+
+function resetPlayer(scene) {
+    scene.player.body.reset(100, 456);
 }
 
 function update() {
@@ -83,7 +89,7 @@ function update() {
     }
 
     if (this.player.y > 580) {
-        body.reset(100, 456);
+        resetPlayer(this);
     }
 
     this.wasLoud = loud;
