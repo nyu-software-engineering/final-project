@@ -55,13 +55,18 @@ The `users` collection stores one document per registered player.
 
 Player preferences are embedded in the user document.
 
-| Field | Type | Description |
-|---|---|---|
-| microphone_sensitivity | Number | Microphone sensitivity |
-| preferred_input_method | String | Voice or keyboard input |
+| Field | Type | Default | Accepted values |
+|---|---|---|---|
+| microphone_sensitivity | Integer | 50 | 0–100 inclusive |
+| preferred_input_method | String | voice | voice, keyboard |
 
-The sensitivity range and default values will be agreed with the
-gameplay developer.
+New accounts receive default preferences automatically.
+
+The microphone sensitivity default of 50 is provisional and
+may be adjusted following gameplay testing.
+
+Walking and jumping thresholds are managed by the gameplay
+module independently of stored player preferences.
 
 ### 4.2 Account Constraints
 
@@ -239,14 +244,26 @@ get_settings(db, user_id)
 update_settings(db, user_id, settings_patch)
 ```
 
-- get_settings returns the player's settings or None if the
-  account does not exist.
-- update_settings returns the updated settings.
-- Only supported settings may be modified.
-- Partial updates preserve existing unspecified preferences.
-- Invalid settings must be rejected.
+- `get_settings` returns the player's preferences or None
+  if the account does not exist.
+- `update_settings` returns the updated preferences.
+- Partial updates preserve unspecified preferences.
+- Multiple preferences can be updated atomically.
+- Empty updates and unsupported fields raise InvalidDataError.
+- Invalid sensitivity values and input methods raise InvalidDataError.
+- Updating a nonexistent account raises UserNotFoundError.
+- Unexpected database failures raise DataStoreError.
 
 The backend supplies the authenticated player's identifier.
+Only preference fields may be modified through this interface.
+
+Example partial update:
+
+```python
+update_settings(db, user_id, {"microphone_sensitivity": 75})
+```
+
+This update preserves the player's existing input method.
 
 ### 10.4 Game Sessions
 
@@ -403,8 +420,7 @@ team members before their implementation.
 
 | Decision | Coordination |
 |---|---|
-| Microphone sensitivity range and default | Rayyan |
-| Preferred input method default | Rayyan |
+| Final microphone sensitivity default following gameplay testing | Rayyan |
 | Game seed and level identifier types | Bereket |
 | Score and XP validation rules | Abel |
 | Leaderboard ranking and tie-breaking | Abel |

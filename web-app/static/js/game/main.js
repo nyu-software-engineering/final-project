@@ -23,14 +23,19 @@ function createPlatform(scene, x, y, width) {
     );
 
     scene.physics.add.existing(platform, true);
+    decoratePlatform(scene, platform, x, y, width);
     scene.physics.add.collider(scene.player, platform);
 }
 
 function preload() {
+    preloadMonkeyAnimations(this);
+    preloadEnvironment(this);
     preloadCollectibles(this);
 }
 
 function create() {
+    createEnvironment(this);
+
     this.physics.world.setBounds(
         0, 0, 2600, 540, true, true, true, false
     );
@@ -38,6 +43,8 @@ function create() {
     this.player = this.add.rectangle(100, 456, 32, 48, 0x8b5a2b);
     this.physics.add.existing(this.player);
     this.player.body.setCollideWorldBounds(true);
+
+    createMonkeyAnimations(this);
 
     createPlatform(this, 240, 510, 480);
     createPlatform(this, 760, 510, 380);
@@ -78,6 +85,9 @@ function update() {
     }
 
     this.wasLoud = loud;
+
+    updateMonkeyAnimation(this);
+    updateEnvironment(this);
 }
 
 const game = new Phaser.Game(config);

@@ -8,6 +8,7 @@ from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from .errors import DataStoreError, DuplicateUserError, InvalidDataError
 from .settings import get_default_settings
+from .validation import validate_user_id
 
 
 def normalize_identifier(value: str) -> str:
@@ -64,8 +65,7 @@ def create_user(
 
 def get_user_by_id(db: Database, user_id: ObjectId) -> dict | None:
     """Retrieve public account information by user ID."""
-    if not isinstance(user_id, ObjectId):
-        raise InvalidDataError("Invalid user ID.")
+    validate_user_id(user_id)
 
     try:
         user = db.users.find_one(
