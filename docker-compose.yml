@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  web-app:
+    build: ./web-app
+    ports:
+      - "5000:5000"
+    env_file: .env
+    depends_on:
+      - mongo
+      - rotation-service
+      - calendar-service
+
+  rotation-service:
+    build: ./rotation-service
+    ports:
+      - "5001:5001"
+
+  calendar-service:
+    build: ./calendar-service
+    ports:
+      - "5002:5002"
+
+volumes:
+  mongo-data:
