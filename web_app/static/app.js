@@ -15,6 +15,9 @@ const openShare = document.querySelector("#open-share");
 
 let saveToken = null;
 let busy = false;
+let currentPlan = null;
+
+const routeNotice = document.querySelector("#route-notice");
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -94,16 +97,23 @@ form.addEventListener("submit", async (event) => {
     budget_cents: Math.round(Number(fields.get("budget")) * 100),
     preferred_categories: fields.getAll("interests"),
   };
+
   const lockedPlaceId = fields.get("locked_place_id");
   if (lockedPlaceId) {
     payload.locked_place_id = lockedPlaceId;
   }
 
-  resetShare();
   setBusy(true);
   button.textContent = "Planning…";
   status.textContent = "Finding a walk for you…";
-  results.hidden = true;
+
+  routeNotice.textContent = currentPlan
+    ? "Previous walk: planned for " +
+      currentPlan.time_limit_minutes +
+      " minutes with a " +
+      money(currentPlan.budget_cents) +
+      " budget. New settings have not been applied."
+    : "";
 
   try {
     const response = await fetch(form.dataset.generateUrl, {
@@ -120,8 +130,12 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
+    // Replace the previous route and share state only after success.
     renderItinerary(data.itinerary);
+    resetShare();
     saveToken = data.save_token;
+    currentPlan = payload;
+    routeNotice.textContent = "";
     status.textContent = "Your walk is ready.";
   } catch {
     status.textContent =
