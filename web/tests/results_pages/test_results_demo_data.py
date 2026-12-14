@@ -18,9 +18,15 @@ def test_demo_hand_chips_add_up():
 
 def test_seed_builds_a_round_robin():
     db = mongomock.MongoClient()["demo"]
-    assert demo_data.seed(db, n_bots=4, saved_hands=3) == {"bots": 4, "matches": 6, "hands": 18}
+    assert demo_data.seed(db, n_bots=4, saved_hands=3) == {
+        "bots": 4,
+        "matches": 6,
+        "hands": 18,
+    }
     assert db.hands.count_documents({}) == 18
-    assert all(sum(r["net_chips"] for r in m["results"]) == 0 for m in db.matches.find())
+    assert all(
+        sum(r["net_chips"] for r in m["results"]) == 0 for m in db.matches.find()
+    )
     ratings = list(db.ratings.find())
     assert abs(sum(r["elo"] for r in ratings) - 4800) < 1
     assert all(r["matches_played"] == 3 for r in ratings)
