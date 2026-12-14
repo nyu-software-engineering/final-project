@@ -1,0 +1,96 @@
+from datetime import datetime
+
+DETECTOR_THRESHOLD = 80
+ESSAY = "essay"
+APPEAL = "appeal"
+
+
+def work_out_policy(paper, rules_in_force, context):
+    """Return policy_says: the first broken rule in force gives the reason."""
+    if paper["is_staff"] and "staff_exempt" in rules_in_force:
+        return decide(None)
+
+    if paper["kind"] != ESSAY:
+        return decide(check_form(paper, context))
+
+    for name, check in RULES.items():
+        if name not in rules_in_force:
+            continue
+        reason = check(paper, context)
+        if reason:
+            return decide(reason)
+
+    return decide(None)
+
+
+def decide(reason):
+    if reason is None:
+        return {"decision": "graded", "reason": None}
+
+    return {"decision": "referred", "reason": reason}
+
+
+def check_my_courses(paper, context):
+    if paper["course"] not in context["courses"]:
+        return "not_my_course"
+    return None
+
+
+def check_on_time(paper, context):
+    deadline = context["courses"][paper["course"]]["deadline"]
+    if datetime.fromisoformat(paper["submitted"]) > datetime.fromisoformat(deadline):
+        return "late"
+    return None
+
+
+def check_on_roster(paper, context):
+    if context["roster"].get(paper["student"]) != paper["student_id"]:
+        return "not_on_roster"
+    return None
+
+
+def check_word_limit(paper, context):
+    if paper["word_count"] > context["courses"][paper["course"]]["word_limit"]:
+        return "over_limit"
+    return None
+
+
+def check_ai_phrase(paper, context):
+    excerpt = paper["excerpt"].lower()
+    if any(phrase.lower() in excerpt for phrase in context["phrases"]):
+        return "ai_phrase"
+    return None
+
+
+def check_detector(paper, _context):
+    score = paper["detector_score"]
+    if score is not None and score >= DETECTOR_THRESHOLD:
+        return "detector"
+    return None
+
+
+def check_real_citations(paper, context):
+    library = context["courses"][paper["course"]]["library"]
+    if any(reference not in library for reference in paper["references"]):
+        return "fake_citation"
+    return None
+
+
+def check_form(paper, context):
+    """Approve withdrawals and loss notices, deny an appeal at the threshold."""
+    if paper["kind"] == APPEAL:
+        return check_detector(paper, context)
+    return None
+
+
+# Essay rules in the order they run. staff_exempt and form_rule are handled first,
+# because each one replaces the rest.
+RULES = {
+    "my_courses": check_my_courses,
+    "on_time": check_on_time,
+    "on_roster": check_on_roster,
+    "word_limit": check_word_limit,
+    "ai_phrase": check_ai_phrase,
+    "detector": check_detector,
+    "real_citations": check_real_citations,
+}
