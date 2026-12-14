@@ -59,3 +59,31 @@ def test_duplicate_roommate_names():
     body["roommates"] = [{"name": "adil", "free_days": []}] * 2
     with pytest.raises(ValueError, match="unique"):
         validate_assign_request(body)
+
+
+@pytest.mark.parametrize(
+    "changes, message",
+    [
+        ({"name": ""}, "'name'"),
+        ({"times_per_week": 0}, "times_per_week"),
+        ({"times_per_week": 8}, "times_per_week"),
+        ({"times_per_week": "2"}, "times_per_week"),
+        ({"times_per_week": True}, "times_per_week"),
+        ({"start_date": None}, "'start_date'"),
+        ({"start_date": "12/14/2026"}, "YYYY-MM-DD"),
+        ({"end_date": "2026-02-30"}, "YYYY-MM-DD"),
+        ({"end_date": "2026-12-01"}, "before"),
+    ],
+)
+def test_bad_chore(changes, message):
+    body = good_body()
+    body["chores"][0].update(changes)
+    with pytest.raises(ValueError, match=message):
+        validate_assign_request(body)
+
+
+def test_chore_must_be_object():
+    body = good_body()
+    body["chores"] = ["trash"]
+    with pytest.raises(ValueError, match="must be an object"):
+        validate_assign_request(body)
