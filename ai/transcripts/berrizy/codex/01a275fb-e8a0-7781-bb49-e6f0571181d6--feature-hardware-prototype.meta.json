@@ -9,12 +9,12 @@
   "git_user_name": "berrizy",
   "git_user_email": "nahasselma@gmail.com",
   "repository_url": "https://github.com/sallyhegab/final-project-team-project-5.git",
-  "last_saved": "2026-12-14T19:18:43+00:00",
-  "last_event": "ManualVerification",
+  "last_saved": "2026-12-14T19:30:11+00:00",
+  "last_event": "ManualRefresh",
   "source_file": "rollout-2026-12-14T14-16-13-01a275fb-e8a0-7781-bb49-e6f0571181d6.jsonl",
-  "source_sha256": "61c3048303550a83c6fc6a90c32a920ba922a1f341dd450963ba6fecf885decd",
+  "source_sha256": "7d4f648a5c819d287da996224e938dc0f8b6c4fac9642a860ec358edc956231f",
   "copy": {
-    "records": 72,
+    "records": 123,
     "skipped": 0,
     "shortened": 4,
     "redacted": 0,
@@ -24,5 +24,5 @@
       1500
     ]
   },
-  "saves": 3
+  "saves": 6
 }
