@@ -291,14 +291,14 @@ An office desk with a computer monitor on it. The monitor shows a plain blue des
 
 Every screen follows these, so the game looks the same whoever builds it. The stylesheet is `game-web/static/game.css`, and the frame is `game-web/templates/base.html`.
 
-**Colors.** Each color is a variable in `:root`, and the hex values live only there. Use the variable for its role. A new color gets a variable named for what it is, never a hex code in a rule. A test fails on any color written out after `:root`.
+**Colors.** Each color is a variable in `:root`, and the hex values live only there. Use the variable for its role. A new color gets a variable named for what it is, never a hex code or a named color such as `red` in a rule. A test fails on any hex, `rgb()` or `hsl()` color written out after `:root`, and on any `var(--…)` that is not defined. It cannot catch named colors, so a reviewer checks for those. `--inactive-dark`, `--inactive-light`, `--ink-faded`, `--paper`, `--paper-shade`, `--tooltip`, `--stamp-green` and `--font-paper` are for screens not built yet.
 
 | Variable | Used for |
 | --- | --- |
 | `--office-gray` | The page behind the monitor |
 | `--monitor` | The monitor's beige bezel |
 | `--desktop` | The blue screen inside the monitor |
-| `--title-dark`, `--title-light` | The active title bar, a gradient from left to right. `--title-dark` is also the color of links and selections. |
+| `--title-dark`, `--title-light` | The active title bar, a gradient from left to right. `--title-dark` is also the color of links. |
 | `--inactive-dark`, `--inactive-light` | The title bar of a window that is not in front |
 | `--face` | Window and button surfaces |
 | `--white`, `--bevel-shadow`, `--bevel-dark` | The edges of the 3D bevel. `--white` is also the title bar text. |
@@ -317,11 +317,11 @@ Every screen follows these, so the game looks the same whoever builds it. The st
 | --- | --- |
 | `.monitor` | The beige monitor, 4:3, around the blue desktop |
 | `.window` | A grey window, with `.title-bar` and then `.window-body` inside |
-| `.message-box` | A raised panel with a red × icon, used for errors. The error box `#error-box` is one, filled by `game.js`. |
+| `.message-box` | A raised panel with a round red × icon, used for errors. The error box `#error-box` is one. `game.js` shows it when a response fails or the server cannot be reached, and clears it after the next successful request. |
 | `button` | Grey and raised, sunken while pressed, with a dotted outline on keyboard focus |
 
 **Rules.**
-- Bevels come from `box-shadow: var(--raised)` or `var(--sunken)`, never from borders or images. Everything on the screen has square corners. Only the monitor is rounded.
+- Bevels come from `box-shadow: var(--raised)` or `var(--sunken)`, never from borders or images. Windows, panels and buttons have square corners. Only the monitor and round icons, such as the error icon, are rounded.
 - Draw with CSS only: colors, gradients and box shadows. No images or `data:` URIs for window chrome, because the CSP allows only our own files. Sprites and icons are image files in `static/`.
-- A variation is a data attribute, such as `.window[data-state="inactive"]`, as in [code-style.md](code-style.md).
+- A variation is a data attribute, as in [code-style.md](code-style.md). For example, the first screen with a window that is not in front adds `.window[data-state="inactive"]`, whose title bar uses the inactive colors. It does not exist yet.
 - The look is in the style of the XP Classic theme, never a copy of it. No Microsoft wallpaper, logos, icons, sounds or font files.
