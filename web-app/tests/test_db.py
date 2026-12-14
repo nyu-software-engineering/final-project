@@ -50,3 +50,35 @@ def test_list_roommates_only_shows_that_household():
     db.add_roommate(database, theirs["_id"], "Khidir", ["wed"])
     names = [r["name"] for r in db.list_roommates(database, ours["_id"])]
     assert names == ["Adil", "Pope"]
+
+def test_add_chore_saves_it():
+    database = fake_db()
+    household = db.create_household(database, "ours")
+
+    chore = db.add_chore(
+        database,
+        household["_id"],
+        "Take out trash",
+        2,
+        "2026-12-14",
+        "2027-05-15",
+    )
+
+    assert chore["household_id"] == household["_id"]
+    assert chore["name"] == "Take out trash"
+    assert chore["times_per_week"] == 2
+    assert chore["start_date"] == "2026-12-14"
+    assert chore["end_date"] == "2027-05-15"
+    assert database.chores.count_documents({}) == 1
+
+def test_list_chores_only_shows_that_household():
+    database = fake_db()
+    ours = db.create_household(database, "ours")
+    theirs = db.create_household(database, "theirs")
+    db.add_chore(database, ours["_id"], "Trash", 2, "2026-12-14", "2027-05-15")
+    db.add_chore(database, ours["_id"], "Dishes", 3, "2026-12-14", "2027-05-15")
+    db.add_chore(database, theirs["_id"], "Floors", 1, "2026-12-14", "2027-05-15")
+
+    names = [chore["name"] for chore in db.list_chores(database, ours["_id"])]
+
+    assert names == ["Trash", "Dishes"]
