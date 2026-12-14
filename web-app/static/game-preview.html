@@ -94,6 +94,20 @@
             margin-top: 20px;
             padding: 12px 30px;
         }
+
+        .sensitivity-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        #sensitivity-slider {
+            width: 160px;
+            accent-color: #567d46;
+            cursor: pointer;
+        }
     </style>
     <link rel="stylesheet" href="css/hud.css">
 </head>
@@ -102,6 +116,22 @@
 
     <button id="mic-button">Enable Microphone</button>
     <button id="pause-button" disabled>Pause</button>
+
+    <div class="sensitivity-control">
+        <label for="sensitivity-slider">
+            Microphone sensitivity:
+            <span id="sensitivity-value">50</span>%
+        </label>
+
+        <input
+            type="range"
+            id="sensitivity-slider"
+            min="0"
+            max="100"
+            value="50"
+            step="1"
+        >
+    </div>
 
     
     <section class="game-hud" aria-label="Game statistics">
