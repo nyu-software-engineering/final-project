@@ -56,3 +56,25 @@ jobs:
           tags: |
             ${{ env.DOCKERHUB_USERNAME || 'local' }}/${{ env.SERVICE }}:latest
             ${{ env.DOCKERHUB_USERNAME || 'local' }}/${{ env.SERVICE }}:${{ github.sha }}
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      DO_HOST: ${{ secrets.DO_HOST }}
+    steps:
+      - name: Skip until the droplet secrets are set
+        if: env.DO_HOST == ''
+        run: echo "DO_HOST secret not set yet, skipping deploy."
+      - name: Pull and restart on the droplet
+        if: env.DO_HOST != ''
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DO_HOST }}
+          username: ${{ secrets.DO_USER }}
+          key: ${{ secrets.DO_SSH_KEY }}
+          script: |
+            cd ~/final-project-mega-knights
+            docker compose pull ${{ env.SERVICE }}
+            docker compose up -d --no-deps ${{ env.SERVICE }}
