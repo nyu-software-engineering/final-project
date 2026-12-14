@@ -8,7 +8,7 @@ The player is never told to catch AI. The Day 0 memo says: "Your job is to enfor
 
 The game has a retro early-2000s office look: a desk with a computer running the Windows XP Classic theme. A very modern problem inside an old-school frame is the point. All students, courses, books and essays are fictional.
 
-Players sign in with GitHub. The game keeps their stats.
+Players make an account with a username and a password. The game keeps their stats.
 
 ## Two modes
 
@@ -271,7 +271,7 @@ An office desk with a computer monitor on it. The monitor shows a plain blue des
 
 | Screen | What is on it |
 | --- | --- |
-| Title | Logo and Sign in with GitHub |
+| Title | Logo, the sign-in form and a link to make an account |
 | Character creator | Your name, an avatar and a title chosen from fixed lists. Cosmetic only. |
 | Campus map | The desktop on the monitor, with an icon for each place. It is the menu, and each place opens its screen in a window. Dean's office: the memo. Your office: the shift. Registrar: the report card. Faculty lounge: the shop and Lounges. Library: your profile and stats. |
 | Memo | An email from the Dean in a window, with a typewriter effect |
@@ -319,6 +319,7 @@ Every screen follows these, so the game looks the same whoever builds it. The st
 | `.window` | A grey window, with `.title-bar` and then `.window-body` inside |
 | `.message-box` | A raised panel with a round red × icon, used for errors. The error box `#error-box` is one. `game.js` shows it when a response fails or the server cannot be reached, and clears it after the next successful request. |
 | `button` | Grey and raised, sunken while pressed, with a dotted outline on keyboard focus |
+| `input[type="text"]`, `input[type="password"]` | A white, sunken text field with square corners and a dotted outline on keyboard focus. Forms have `novalidate`, so every error is ours, in a `.message-box`, never the browser's own bubble. |
 
 **Rules.**
 - Bevels come from `box-shadow: var(--raised)` or `var(--sunken)`, never from borders or images. Windows, panels and buttons have square corners. Only the monitor and round icons, such as the error icon, are rounded.
