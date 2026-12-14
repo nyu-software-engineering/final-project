@@ -11,7 +11,7 @@ python -m flask --app web_app.app import-places
 Keep the same `SECRET_KEY` for every instance of the web backend so they can accept the same save tokens.
 For local development, run the import and start the web backend from the shell where you set it.
 
-The importer uses the sample catalog by default. Pass a path to import your own JSON file. The file must contain 3–20 places, each with a unique string `id`, a `name`, a `category`, `coordinates` in latitude/longitude order, and nonnegative 32-bit integer `cost_cents` and `visit_minutes`. Keep each place within 1 KiB of JSON so the complete catalog can fit in a planner request. Each successful import replaces the whole catalog for the configured database. The bundled places and estimates are for testing.
+The importer uses the [Washington Square catalog](places.md) by default. Pass a path to import your own JSON file. The file must contain 3–20 places, each with a unique string `id`, a `name`, a `category`, `coordinates` in latitude/longitude order, and nonnegative 32-bit integer `cost_cents` and `visit_minutes`. Keep each place within 1 KiB of JSON so the complete catalog can fit in a planner request. Each successful import replaces the whole catalog for the configured database. Costs and visit times are estimates.
 
 Set `MONGO_URI` and `MONGO_DB` to override `mongodb://127.0.0.1:27017` and `soymilk`.
 
@@ -20,6 +20,18 @@ python -m pip install -r web_app/requirements-dev.txt
 python -m coverage run --source=web_app --omit='*/tests/*' -m unittest discover -s web_app/tests
 python -m coverage report --fail-under=80
 ~~~
+
+## List places for the planner form
+
+Once the web backend is running, call `GET /api/places` to populate the map, interests, and required-stop picker. This endpoint reads MongoDB and can run while the route-planning service is offline.
+
+| Field | Contents |
+| --- | --- |
+| `start` | Washington Square Park coordinates as `[latitude, longitude]` |
+| `places` | Catalog entries in import order, each with `id`, `name`, `category`, `coordinates`, `cost_cents`, and `visit_minutes` |
+| `categories` | Sorted, unique category values that can be sent as `preferred_categories` |
+
+Place IDs are the same ones returned in generated itineraries. The endpoint returns `503` with an `error` message if the catalog has not been imported or MongoDB is unavailable.
 
 ## Generate a route
 
@@ -43,6 +55,8 @@ curl -sS http://127.0.0.1:5000/api/itineraries/generate \
 ~~~
 
 The response contains an `itinerary` with ordered stops, names, coordinates, walk and visit times, and estimated costs. A `422` means no route fits. A `502` means the planner is unavailable, and a `503` indicates a missing catalog or unavailable database.
+
+To keep a must-visit stop when replanning, send its exact catalog ID as `locked_place_id` with the new time or budget. Pass `null` or omit the field to plan without a required stop. An unknown ID returns `400`, and a known stop that cannot fit within the limits returns `422`.
 
 ## Save and reopen a route
 

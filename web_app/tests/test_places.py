@@ -2,10 +2,12 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from mongomock import MongoClient
+from pymongo.errors import ConnectionFailure
 
-from web_app.app import create_app
+from web_app.app import SAMPLE_PLACES, create_app
 from web_app.storage import get_places, replace_places
 
 
@@ -18,12 +20,15 @@ class PlaceCatalogTests(unittest.TestCase):
 
     def test_imports_the_bundled_sample_and_can_rerun_the_import(self):
         self.assertEqual(get_places(self.database), [])
+        expected = json.loads(SAMPLE_PLACES.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(expected), 15)
+        self.assertLessEqual(len(expected), 20)
         for _ in range(2):
             result = self.cli.invoke(args=["import-places"])
             self.assertEqual(result.exit_code, 0, result.output)
-            self.assertIn("5 places", result.output)
+            self.assertIn(f"Imported {len(expected)} places.", result.output)
         places = get_places(self.database)
-        self.assertEqual(len(places), 5)
+        self.assertEqual(places, expected)
         self.assertIn("bookstore", [place["id"] for place in places])
         self.assertEqual(self.app.test_client().get("/health").json, {"status": "ok"})
 
@@ -45,7 +50,7 @@ class PlaceCatalogTests(unittest.TestCase):
             {},
             [],
             places * 5,
-            [first, *places],
+            [first, first, *places[2:]],
             [None, *places[1:]],
             [{**first, "name": " "}, *places[1:]],
             [{**first, "coordinates": [91, 0]}, *places[1:]],
@@ -70,3 +75,68 @@ class PlaceCatalogTests(unittest.TestCase):
         self.assertNotEqual(result.exit_code, 0)
         self.assertIn("Error:", result.output)
         self.assertEqual(get_places(self.database), [])
+
+
+class PlaceListTests(unittest.TestCase):
+    def setUp(self):
+        self.database = MongoClient().soymilk
+        app = create_app({"TESTING": True, "SECRET_KEY": "test-only"}, self.database)
+        self.client = app.test_client()
+        place = {
+            "id": "arch",
+            "name": "Washington Square Arch",
+            "category": "park",
+            "coordinates": [40.73123, -73.99709],
+            "cost_cents": 0,
+            "visit_minutes": 8,
+        }
+        self.catalog = [
+            place,
+            {**place, "id": "garden", "name": "Garden"},
+            {**place, "id": "books", "name": "Bookstore", "category": "books"},
+        ]
+
+    def test_lists_places_in_catalog_order_with_unique_sorted_categories(self):
+        replace_places(self.database, self.catalog)
+
+        response = self.client.get("/api/places")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json(),
+            {
+                "start": [40.7308, -73.9973],
+                "places": self.catalog,
+                "categories": ["books", "park"],
+            },
+        )
+
+    def test_lists_current_places_after_a_catalog_replacement(self):
+        replace_places(self.database, self.catalog)
+        self.assertEqual(self.client.get("/api/places").get_json()["places"], self.catalog)
+        updated = [
+            {**self.catalog[2], "id": "cafe", "name": "Café", "category": "coffee"},
+            *self.catalog[:2],
+        ]
+        replace_places(self.database, updated)
+
+        response = self.client.get("/api/places")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["places"], updated)
+        self.assertEqual(response.get_json()["categories"], ["coffee", "park"])
+
+    def test_reports_that_the_catalog_needs_to_be_imported(self):
+        response = self.client.get("/api/places")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.get_json(), {"error": "The place catalog has not been imported."}
+        )
+
+    def test_reports_an_unavailable_catalog_database(self):
+        with patch("web_app.app.get_places", side_effect=ConnectionFailure):
+            response = self.client.get("/api/places")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.get_json(), {"error": "The database is unavailable."})

@@ -3,40 +3,128 @@
     "id": "arch",
     "name": "Washington Square Arch",
     "category": "park",
-    "coordinates": [40.73123, -73.99709],
+    "coordinates": [40.73124, -73.9971],
     "cost_cents": 0,
     "visit_minutes": 8
   },
   {
     "id": "bookstore",
-    "name": "Sample Bookstore",
+    "name": "Three Lives & Company",
     "category": "books",
-    "coordinates": [40.73075, -73.99902],
-    "cost_cents": 200,
-    "visit_minutes": 15
+    "coordinates": [40.73436, -74.00153],
+    "cost_cents": 0,
+    "visit_minutes": 20
   },
   {
     "id": "cafe",
-    "name": "Sample Café",
+    "name": "Caffè Reggio",
     "category": "coffee",
-    "coordinates": [40.73019, -73.99821],
+    "coordinates": [40.73032, -74.00036],
     "cost_cents": 750,
-    "visit_minutes": 20
+    "visit_minutes": 15
   },
   {
     "id": "fountain",
     "name": "Washington Square Fountain",
     "category": "park",
-    "coordinates": [40.73083, -73.99734],
+    "coordinates": [40.73082, -73.99745],
     "cost_cents": 0,
     "visit_minutes": 8
   },
   {
     "id": "garden",
-    "name": "Sample Garden",
+    "name": "Jefferson Market Garden (exterior)",
     "category": "outdoors",
-    "coordinates": [40.73001, -73.99760],
+    "coordinates": [40.73443, -73.9995],
     "cost_cents": 0,
-    "visit_minutes": 12
+    "visit_minutes": 5
+  },
+  {
+    "id": "mercer-books",
+    "name": "Mercer Street Books & Records",
+    "category": "books",
+    "coordinates": [40.72662, -73.9965],
+    "cost_cents": 0,
+    "visit_minutes": 30
+  },
+  {
+    "id": "library",
+    "name": "Jefferson Market Library",
+    "category": "books",
+    "coordinates": [40.73458, -73.99915],
+    "cost_cents": 0,
+    "visit_minutes": 15
+  },
+  {
+    "id": "joe",
+    "name": "Joe Coffee (Waverly Place)",
+    "category": "coffee",
+    "coordinates": [40.7333, -74.00057],
+    "cost_cents": 550,
+    "visit_minutes": 15
+  },
+  {
+    "id": "think",
+    "name": "Think Coffee (Mercer Street)",
+    "category": "coffee",
+    "coordinates": [40.72839, -73.99528],
+    "cost_cents": 500,
+    "visit_minutes": 15
+  },
+  {
+    "id": "porto-rico",
+    "name": "Porto Rico Importing Co. (Bleecker Street)",
+    "category": "coffee",
+    "coordinates": [40.72946, -74.00166],
+    "cost_cents": 400,
+    "visit_minutes": 10
+  },
+  {
+    "id": "garibaldi",
+    "name": "Garibaldi Monument",
+    "category": "park",
+    "coordinates": [40.73059, -73.99683],
+    "cost_cents": 0,
+    "visit_minutes": 5
+  },
+  {
+    "id": "minetta",
+    "name": "Minetta Green",
+    "category": "park",
+    "coordinates": [40.73035, -74.0016],
+    "cost_cents": 0,
+    "visit_minutes": 8
+  },
+  {
+    "id": "father-demo",
+    "name": "Father Demo Square",
+    "category": "park",
+    "coordinates": [40.73022, -74.00214],
+    "cost_cents": 0,
+    "visit_minutes": 10
+  },
+  {
+    "id": "judson",
+    "name": "Judson Memorial Church (exterior)",
+    "category": "outdoors",
+    "coordinates": [40.73028, -73.99833],
+    "cost_cents": 0,
+    "visit_minutes": 6
+  },
+  {
+    "id": "stonewall",
+    "name": "Stonewall Inn (exterior)",
+    "category": "outdoors",
+    "coordinates": [40.73388, -74.00218],
+    "cost_cents": 0,
+    "visit_minutes": 8
+  },
+  {
+    "id": "hess",
+    "name": "Hess Triangle",
+    "category": "outdoors",
+    "coordinates": [40.7335, -74.00306],
+    "cost_cents": 0,
+    "visit_minutes": 5
   }
 ]

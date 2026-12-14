@@ -34,6 +34,7 @@ form > label {
 }
 
 input[type="number"],
+select,
 button {
   width: 100%;
   min-height: 44px;
@@ -43,8 +44,14 @@ button {
   border-radius: 8px;
 }
 
-input[type="number"] {
+input[type="number"],
+select {
   margin-bottom: 16px;
+}
+
+#places-status {
+  margin: -8px 0 16px;
+  font-size: 0.875rem;
 }
 
 fieldset {
@@ -70,6 +77,15 @@ button {
 button:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+
+#share-link {
+  color: #245b43;
+  overflow-wrap: anywhere;
+}
+
+#share-status:empty {
+  display: none;
 }
 
 #stops {

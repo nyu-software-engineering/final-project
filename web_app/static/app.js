@@ -1,9 +1,17 @@
 const form = document.querySelector("#trip-form");
 const button = form.querySelector("button");
+const lockedPlace = document.querySelector("#locked-place");
+const placesStatus = document.querySelector("#places-status");
 const status = document.querySelector("#status");
 const results = document.querySelector("#results");
 const summary = document.querySelector("#summary");
 const stops = document.querySelector("#stops");
+const saveWalk = document.querySelector("#save-walk");
+const shareActions = document.querySelector("#share-actions");
+const shareLink = document.querySelector("#share-link");
+const copyShareLink = document.querySelector("#copy-share-link");
+const shareStatus = document.querySelector("#share-status");
+let saveToken = null;
 
 const saveButton = document.querySelector("#save-button");
 const shareStatus = document.querySelector("#share-status");
@@ -64,6 +72,76 @@ function renderItinerary(itinerary) {
   results.hidden = false;
 }
 
+function resetSharing(token = null) {
+  saveToken = token;
+  saveWalk.hidden = false;
+  saveWalk.disabled = !token;
+  shareActions.hidden = true;
+  shareLink.removeAttribute("href");
+  shareLink.textContent = "";
+  shareStatus.textContent = "";
+}
+
+saveWalk.addEventListener("click", async () => {
+  const token = saveToken;
+  if (!token) {
+    return;
+  }
+
+  saveWalk.disabled = true;
+  shareStatus.textContent = "Saving your walk…";
+  try {
+    const response = await fetch(saveWalk.dataset.saveUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ save_token: token }),
+    });
+    const data = await response.json();
+    if (token !== saveToken) {
+      return;
+    }
+    if (!response.ok) {
+      shareStatus.textContent = data.error || "Could not save your walk. Try again.";
+      return;
+    }
+
+    if (typeof data.share_path !== "string" || !data.share_path) {
+      throw new Error("Missing share link.");
+    }
+    const url = new URL(data.share_path, window.location.href);
+    if (url.origin !== window.location.origin) {
+      throw new Error("Invalid share link.");
+    }
+    shareLink.href = url.href;
+    shareLink.textContent = url.href;
+    shareActions.hidden = false;
+    saveWalk.hidden = true;
+    shareStatus.textContent = "Your walk is saved.";
+  } catch {
+    if (token === saveToken) {
+      shareStatus.textContent = "Could not save your walk. Try again.";
+    }
+  } finally {
+    if (token === saveToken) {
+      saveWalk.disabled = false;
+    }
+  }
+});
+
+copyShareLink.addEventListener("click", async () => {
+  const url = shareLink.href;
+  let message;
+  try {
+    await navigator.clipboard.writeText(url);
+    message = "Link copied.";
+  } catch {
+    message = "Copy the address from the share link above.";
+  }
+  if (shareLink.href === url) {
+    shareStatus.textContent = message;
+  }
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (busy) return;
@@ -74,12 +152,17 @@ form.addEventListener("submit", async (event) => {
     budget_cents: Math.round(Number(fields.get("budget")) * 100),
     preferred_categories: fields.getAll("interests"),
   };
+  const lockedPlaceId = fields.get("locked_place_id");
+  if (lockedPlaceId) {
+    payload.locked_place_id = lockedPlaceId;
+  }
 
   resetShare();
   setBusy(true);
   button.textContent = "Planning…";
   status.textContent = "Finding a walk for you…";
   results.hidden = true;
+  resetSharing();
 
   try {
     const response = await fetch(form.dataset.generateUrl, {
@@ -172,3 +255,5 @@ copyButton.addEventListener("click", async () => {
     copyButton.disabled = busy || !shareUrl.value;
   }
 });
+
+loadPlaces();
