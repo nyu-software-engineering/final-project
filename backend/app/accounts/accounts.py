@@ -115,14 +115,10 @@ def login():
     db = get_db()
 
     # Look up the username without case sensitivity
-    account = db.accounts.find_one(
-        {"username_key": username.lower()}
-    )
+    account = db.accounts.find_one({"username_key": username.lower()})
 
     # Verify the password against the stored hash
-    if not account or not check_password_hash(
-        account["password_hash"], password
-    ):
+    if not account or not check_password_hash(account["password_hash"], password):
         return {"error": "Invalid username or password"}, 401
 
     return _issue(account)
@@ -159,9 +155,7 @@ def current_account():
     if not token:
         return None
 
-    account = db.accounts.find_one(
-        {"_id": token["account_id"]}
-    )
+    account = db.accounts.find_one({"_id": token["account_id"]})
 
     if not account:
         return None
