@@ -43,3 +43,18 @@ def add_roommate(db, household_id, name, free_days):
 def list_roommates(db, household_id):
     # returns this household's roommates in the order they were added
     return list(db.roommates.find({"household_id": household_id}))
+
+def add_chore(db, household_id, name, times_per_week, start_date, end_date):
+    chore = {
+        "household_id": household_id,
+        "name": name,
+        "times_per_week": times_per_week,
+        "start_date": start_date,
+        "end_date": end_date,
+    }
+    db.chores.insert_one(chore)
+    return chore
+
+def list_chores(db, household_id):
+    # returns this household's chores in the order they were added
+    return list(db.chores.find({"household_id": household_id}))
