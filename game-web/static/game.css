@@ -1,0 +1,137 @@
+@font-face {
+  font-family: "Courier Prime";
+  src: url("fonts/courier-prime/courier-prime-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --desktop: #004e98;
+  --title-dark: #0a246a;
+  --title-light: #a6caf0;
+  --inactive-dark: #808080;
+  --inactive-light: #c0c0c0;
+  --face: #d4d0c8;
+  --white: #ffffff;
+  --bevel-shadow: #808080;
+  --bevel-dark: #404040;
+  --ink: #000000;
+  --ink-faded: #6b5b4e;
+  --paper: #f4e9cf;
+  --paper-shade: #dccaa0;
+  --tooltip: #ffffe1;
+  --stamp-red: #b8322a;
+  --stamp-green: #3f8a3a;
+  --monitor: #d8d0b8;
+  --office-gray: #8c8f93;
+
+  /* Tahoma is Microsoft's and may not be shipped, so the system's copy is used. */
+  --font-computer: Tahoma, Verdana, "DejaVu Sans", sans-serif;
+  --font-paper: "Courier Prime", "Courier New", monospace;
+
+  --raised:
+    inset -1px -1px var(--bevel-dark),
+    inset 1px 1px var(--face),
+    inset -2px -2px var(--bevel-shadow),
+    inset 2px 2px var(--white);
+  --sunken:
+    inset -1px -1px var(--white),
+    inset 1px 1px var(--bevel-dark),
+    inset -2px -2px var(--face),
+    inset 2px 2px var(--bevel-shadow);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--office-gray);
+  color: var(--ink);
+  font-family: var(--font-computer);
+  font-size: 11px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+a {
+  color: var(--title-dark);
+}
+
+/* Form controls take the browser's own font unless told to inherit. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  min-width: 75px;
+  min-height: 23px;
+  padding: 0 12px;
+  background: var(--face);
+  border: none;
+  border-radius: 0;
+  box-shadow: var(--raised);
+  color: var(--ink);
+}
+
+button:active {
+  box-shadow: var(--sunken);
+}
+
+button:focus-visible {
+  outline: 1px dotted var(--ink);
+  outline-offset: -4px;
+}
+
+.monitor {
+  max-width: 960px;
+  aspect-ratio: 4 / 3;
+  margin: 32px auto;
+  padding: 16px;
+  background: var(--desktop);
+  border: solid var(--monitor);
+  border-width: 24px 24px 40px;
+  border-radius: 12px;
+}
+
+.window {
+  padding: 3px;
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+
+.title-bar {
+  padding: 3px 4px;
+  background: linear-gradient(90deg, var(--title-dark), var(--title-light));
+  color: var(--white);
+  font-weight: bold;
+}
+
+.window-body {
+  margin: 8px;
+}
+
+.message-box {
+  margin-bottom: 8px;
+  padding: 8px;
+  box-shadow: var(--raised);
+}
+
+.message-box::before {
+  content: "\00d7";
+  display: inline-block;
+  width: 16px;
+  margin-right: 8px;
+  background: var(--stamp-red);
+  border-radius: 50%;
+  color: var(--white);
+  font-weight: bold;
+  text-align: center;
+}

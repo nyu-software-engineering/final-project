@@ -321,9 +321,9 @@ To add a story, add one YAML file. No Python changes.
 
 - Server-rendered Jinja pages. htmx swaps fragments. game-web returns HTML. submission-service returns JSON.
 - htmx is configured with a `<meta name="htmx-config">` tag so it adds no inline styles and evaluates no code. Templates have no inline `style` or event attributes.
-- A small handler shows an error on screen when a response is 4xx or 5xx.
-- One small `game.js` for the shift clock and the typewriter effect.
-- Vendored under `game-web/static/`, pinned, no CDN: htmx and two pixel fonts.
+- A small handler shows an error on screen when a response is 4xx or 5xx or the server cannot be reached, and clears it after the next successful request.
+- One small `game.js` for the error handler, the shift clock, the typewriter effect and the printing.
+- Vendored under `game-web/static/`, pinned, no CDN: htmx and the typewriter font for the papers. The computer uses the system's Tahoma-style font, which we may not ship.
 - A hand-written stylesheet with the color palette as CSS variables.
 - Jinja escapes all text, including uploaded texts.
 
@@ -342,7 +342,7 @@ To add a story, add one YAML file. No Python changes.
 | | PyYAML | Reads the content files |
 | Tests | pytest, pytest-cov, mongomock, responses | See [testing.md](testing.md) |
 | Tooling | black, pylint | Formatting and linting, as the course requires |
-| Front end | htmx, two pixel fonts | Fewer lines of JavaScript, and the look |
+| Front end | htmx, a typewriter font | Fewer lines of JavaScript, and the papers' look |
 
 ## 7. Repo layout
 
