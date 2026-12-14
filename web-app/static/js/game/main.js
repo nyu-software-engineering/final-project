@@ -35,10 +35,7 @@ function preload() {
     preloadCollectibles(this);
 }
 
-function create() {
-    this.gameEnded = false;
-    this.physics.resume();
-
+function create(data = {}) {
     createEnvironment(this);
 
     this.physics.world.setBounds(
@@ -66,10 +63,12 @@ function create() {
 
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasLoud = false;
+
+    setupLifecycle(this, data.autoStart);
 }
 
 function update() {
-    if (this.gameEnded){
+    if (this.gameEnded || this.gamePaused) {
         return;
     }
 
@@ -93,6 +92,11 @@ function update() {
 
     if (this.player.y > 580) {
         endGame(this, "You fell into a gap!");
+        return;
+    }
+
+    if (this.player.x >= 2530 && body.blocked.down) {
+        endGame(this, "You reached the end of the jungle!", true);
         return;
     }
 
