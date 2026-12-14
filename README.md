@@ -2,6 +2,10 @@
 
 [![game-engine](https://github.com/software-students-fall2026/final-project-vdyl/actions/workflows/game-engine.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-vdyl/actions/workflows/game-engine.yml) [![web](https://github.com/software-students-fall2026/final-project-vdyl/actions/workflows/web.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-vdyl/actions/workflows/web.yml)
 
+Docker Hub:
+[Web](https://hub.docker.com/r/thenice28/poker-game-web)
+[Engine](https://hub.docker.com/r/thenice28/poker-game-engine)
+
 A poker bot arena simulator. Each bot plays against other bots, and the results are displayed in a web UI.
 
 ## Team
