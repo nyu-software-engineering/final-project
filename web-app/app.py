@@ -1,6 +1,15 @@
 import os
+from datetime import date
 from flask import Flask, abort, redirect, render_template, request
-from db import add_roommate, create_household, get_db, get_household, list_roommates
+from db import (
+    add_chore,
+    add_roommate,
+    create_household,
+    get_db,
+    get_household,
+    list_chores,
+    list_roommates,
+)
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
@@ -32,7 +41,14 @@ def create_app(db=None):
         if household is None:
             abort(404)
         roommates = list_roommates(app.config["DB"], household["_id"])
-        return render_template("household.html", household=household, roommates=roommates, days=DAYS)
+        chores = list_chores(app.config["DB"], household["_id"])
+        return render_template(
+            "household.html",
+            household=household,
+            roommates=roommates,
+            chores=chores,
+            days=DAYS,
+        )
 
     @app.route("/h/<slug>/roommates", methods=["POST"])
     def new_roommate(slug):
@@ -49,10 +65,67 @@ def create_app(db=None):
         # not allowed to pick no days (don't be a slacker. note this would be fun to demo)
         if free_days == []:
             roommates = list_roommates(app.config["DB"], household["_id"])
-            return render_template("household.html", household=household, roommates=roommates, days=DAYS,
-                                   error="Pick at least one day you're free."), 400
+            chores = list_chores(app.config["DB"], household["_id"])
+            return render_template(
+                "household.html",
+                household=household,
+                roommates=roommates,
+                chores=chores,
+                days=DAYS,
+                error="Pick at least one day you're free.",
+            ), 400
 
         add_roommate(app.config["DB"], household["_id"], name, free_days)
+        return redirect("/h/" + slug)
+
+    @app.route("/h/<slug>/chores", methods=["POST"])
+    def new_chore(slug):
+        household = get_household(app.config["DB"], slug)
+        if household is None:
+            abort(404)
+
+        name = request.form.get("name", "").strip()
+        start_date = request.form.get("start_date", "").strip()
+        end_date = request.form.get("end_date", "").strip()
+
+        try:
+            times_per_week = int(request.form.get("times_per_week", ""))
+        except (TypeError, ValueError):
+            times_per_week = None
+
+        valid_dates = True
+        if start_date and end_date:
+            try:
+                valid_dates = date.fromisoformat(end_date) >= date.fromisoformat(start_date)
+            except ValueError:
+                valid_dates = False
+
+        if (
+            name == ""
+            or start_date == ""
+            or end_date == ""
+            or times_per_week not in range(1, 8)
+            or not valid_dates
+        ):
+            roommates = list_roommates(app.config["DB"], household["_id"])
+            chores = list_chores(app.config["DB"], household["_id"])
+            return render_template(
+                "household.html",
+                household=household,
+                roommates=roommates,
+                chores=chores,
+                days=DAYS,
+                error="Enter a chore name, 1-7 times per week, and valid dates.",
+            ), 400
+
+        add_chore(
+            app.config["DB"],
+            household["_id"],
+            name,
+            times_per_week,
+            start_date,
+            end_date,
+        )
         return redirect("/h/" + slug)
     
     @app.route("/join")
