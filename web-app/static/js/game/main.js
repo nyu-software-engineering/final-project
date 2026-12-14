@@ -30,10 +30,12 @@ function createPlatform(scene, x, y, width) {
 function preload() {
     preloadMonkeyAnimations(this);
     preloadEnvironment(this);
+    preloadCollectibles(this);
 }
 
 function create() {
     createEnvironment(this);
+
     this.physics.world.setBounds(
         0, 0, 2600, 540, true, true, true, false
     );
@@ -41,6 +43,7 @@ function create() {
     this.player = this.add.rectangle(100, 456, 32, 48, 0x8b5a2b);
     this.physics.add.existing(this.player);
     this.player.body.setCollideWorldBounds(true);
+
     createMonkeyAnimations(this);
 
     createPlatform(this, 240, 510, 480);
@@ -48,6 +51,8 @@ function create() {
     createPlatform(this, 1235, 490, 390);
     createPlatform(this, 1730, 510, 420);
     createPlatform(this, 2315, 480, 570);
+
+    createCollectibles(this);
 
     this.cameras.main.setBounds(0, 0, 2600, 540);
     this.cameras.main.startFollow(this.player);
@@ -80,6 +85,7 @@ function update() {
     }
 
     this.wasLoud = loud;
+
     updateMonkeyAnimation(this);
     updateEnvironment(this);
 }
