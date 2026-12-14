@@ -24,6 +24,7 @@ def chen_score(hole_cards):
 def preflop_strength(hole_cards):
     return min(max((chen_score(hole_cards) + 1) / 21, 0.0), 1.0)
 
+
 def estimate_equity(hole_cards, board, opponents, rng, trials=50):
     if opponents < 1:
         raise ValueError("need at least one opponent")

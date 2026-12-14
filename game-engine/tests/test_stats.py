@@ -1,5 +1,6 @@
 from engine.stats import add_hand, new_stats, rates
 
+
 def act(bot, action, street="preflop", amount=0):
     return {"street": street, "bot_id": bot, "action": action, "amount": amount, "reason": ""}
 
@@ -26,7 +27,10 @@ SPLIT = {
         act("a", "call", amount=10),
         act("b", "check"),
     ],
-    "winners": [{"bot_id": "a", "amount": 20, "hand": "flush"}, {"bot_id": "b", "amount": 20, "hand": "flush"}],
+    "winners": [
+        {"bot_id": "a", "amount": 20, "hand": "flush"},
+        {"bot_id": "b", "amount": 20, "hand": "flush"},
+    ],
 }
 
 
@@ -56,7 +60,6 @@ def test_split_pot_counts_for_both():
     stats = add_hand(new_stats(["a", "b"]), SPLIT)
     assert stats["a"]["hands_won"] == stats["b"]["hands_won"] == 1
     assert stats["a"]["biggest_pot"] == 40
-
 
 
 def test_blinds_are_not_voluntary():
@@ -89,7 +92,6 @@ def test_postflop_bets_are_not_preflop_raises():
     stats = add_hand(new_stats(["a", "b"]), history)
     assert stats["b"]["vpip"] == 0
     assert stats["b"]["pfr"] == 0
-
 
 
 def test_rates_turn_counts_into_fractions():

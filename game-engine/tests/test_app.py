@@ -28,13 +28,13 @@ def test_health(client):
     assert resp.get_json() == {"status": "ok"}
 
 
-
 def test_presets_lists_every_preset(client):
     resp = client.get("/presets")
     assert resp.status_code == 200
     presets = resp.get_json()["presets"]
     assert [p["name"] for p in presets] == [p["name"] for p in PRESETS]
     assert all(set(p["sliders"]) == set(SLIDER_KEYS) for p in presets)
+
 
 def test_play_returns_result_per_bot(client):
     resp = client.post("/play", json=play_body())
@@ -45,7 +45,6 @@ def test_play_returns_result_per_bot(client):
     assert [r["bot_id"] for r in data["results"]] == ["b1", "b2"]
     assert sum(r["net_chips"] for r in data["results"]) == 0
     assert data["histories"] == []
-
 
 
 def test_play_is_repeatable(client):
@@ -60,6 +59,7 @@ def test_play_uses_request_settings(client):
     assert data["histories"][0]["actions"][1]["amount"] == 10
     assert all(abs(r["net_chips"]) <= 10 * 200 for r in data["results"])
 
+
 def test_play_rejects_bad_request(client):
     resp = client.post("/play", json=play_body(hands=0))
     assert resp.status_code == 400
@@ -69,7 +69,6 @@ def test_play_rejects_bad_request(client):
 def test_play_rejects_non_json(client):
     resp = client.post("/play", data="nope", content_type="text/plain")
     assert resp.status_code == 400
-
 
 
 def test_unknown_route_returns_json(client):
@@ -82,7 +81,6 @@ def test_wrong_method_returns_json(client):
     resp = client.get("/play")
     assert resp.status_code == 405
     assert resp.get_json() == {"error": "method not allowed"}
-
 
 
 def test_unexpected_error_returns_json():

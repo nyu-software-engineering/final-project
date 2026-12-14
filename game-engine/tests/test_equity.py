@@ -29,6 +29,7 @@ def test_preflop_strength_is_between_0_and_1():
 def test_better_hands_are_stronger():
     assert preflop_strength(["As", "Ks"]) > preflop_strength(["Ah", "Kd"]) > preflop_strength(["9h", "4c"])
 
+
 def test_made_royal_flush_always_wins():
     board = ["Qh", "Jh", "Th", "2c", "3d"]
     assert estimate_equity(["Ah", "Kh"], board, 2, random.Random(1), trials=20) == 1.0

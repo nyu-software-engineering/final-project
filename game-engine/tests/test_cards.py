@@ -3,6 +3,8 @@ import random
 import pytest
 
 from engine.cards import Deck, full_deck, is_card, rank_value, suit_of
+
+
 def test_full_deck_has_52_unique_cards():
     deck = full_deck()
     assert len(deck) == 52
@@ -22,6 +24,7 @@ def test_suit_of():
 @pytest.mark.parametrize("card", ["", "A", "1s", "Ax", "as", "Ahh", 14, None])
 def test_is_card_rejects_bad_values(card):
     assert not is_card(card)
+
 
 def test_same_seed_deals_same_order():
     assert Deck(random.Random(1)).deal(52) == Deck(random.Random(1)).deal(52)

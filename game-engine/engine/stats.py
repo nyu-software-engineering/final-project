@@ -27,7 +27,6 @@ def add_hand(stats, history):
     return stats
 
 
-
 def rates(stats, hands):
     return {
         player: dict(line, vpip=round(line["vpip"] / hands, 3), pfr=round(line["pfr"] / hands, 3))

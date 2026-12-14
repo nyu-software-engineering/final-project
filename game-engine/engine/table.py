@@ -4,6 +4,7 @@ from engine.evaluator import find_winners, hand_name
 
 STREETS = (("preflop", 0), ("flop", 3), ("turn", 1), ("river", 1))
 
+
 def blind_seats(num_players, button):
     if num_players == 2:
         other = (button + 1) % 2
@@ -20,10 +21,8 @@ def split_pot(pot, winners, players, button):
     first = (button + 1) % len(players)
     ordered = [player for player in players[first:] + players[:first] if player in winners]
     share, odd = divmod(pot, len(ordered))
-    return [
-        {"bot_id": player, "amount": share + (1 if i < odd else 0)}
-        for i, player in enumerate(ordered)
-    ]
+    return [{"bot_id": player, "amount": share + (1 if i < odd else 0)} for i, player in enumerate(ordered)]
+
 
 def _pot(stacks, starting_stack):
     return sum(starting_stack - chips for chips in stacks.values())
@@ -40,7 +39,13 @@ def play_hand(players, decide, rng, button, starting_stack, big_blind, hand_no=1
     stacks[players[bb]] -= big_blind
     actions = [
         {"street": "preflop", "bot_id": players[sb], "action": "small_blind", "amount": small, "reason": ""},
-        {"street": "preflop", "bot_id": players[bb], "action": "big_blind", "amount": big_blind, "reason": ""},
+        {
+            "street": "preflop",
+            "bot_id": players[bb],
+            "action": "big_blind",
+            "amount": big_blind,
+            "reason": "",
+        },
     ]
     board = []
     live = list(players)

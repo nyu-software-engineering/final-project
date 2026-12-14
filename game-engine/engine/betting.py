@@ -2,7 +2,6 @@ class BettingRound:
     def __init__(self, order, stacks, big_blind, bets=None):
         self.order = list(order)
         self.stacks = stacks
-        self.big_blind = big_blind
         self.bets = {player: 0 for player in self.order}
         self.bets.update(bets or {})
         self.current_bet = max(self.bets.values())
@@ -24,9 +23,7 @@ class BettingRound:
     def options(self, player):
         owed = self.to_call(player)
         all_in_to = self.bets[player] + self.stacks[player]
-        others_can_act = any(
-            p != player and p not in self.folded and self.stacks[p] > 0 for p in self.order
-        )
+        others_can_act = any(p != player and p not in self.folded and self.stacks[p] > 0 for p in self.order)
         can_raise = all_in_to > self.current_bet and others_can_act
         return {
             "to_call": owed,
@@ -70,7 +67,7 @@ class BettingRound:
         self.current_bet = raise_to
         added = self._pay(player, raise_to - self.bets[player])
         seat = self.order.index(player)
-        after = self.order[seat + 1:] + self.order[:seat]
+        after = self.order[seat + 1 :] + self.order[:seat]
         self.to_act = [p for p in after if p not in self.folded and self.stacks[p] > 0]
         return name, added
 

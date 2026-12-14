@@ -27,6 +27,8 @@ def test_split_pot_odd_chip_goes_left_of_button():
         {"bot_id": "c", "amount": 13},
         {"bot_id": "b", "amount": 12},
     ]
+
+
 class NoShuffle:
     def shuffle(self, cards):
         pass

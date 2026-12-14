@@ -69,6 +69,8 @@ def test_unknown_action():
     rnd, _ = new_round()
     with pytest.raises(ValueError, match="unknown action"):
         rnd.act("a", "shove")
+
+
 def test_bet_then_raise_reopens_action():
     rnd, _ = new_round()
     assert rnd.act("a", "raise", 50) == ("bet", 50)
@@ -107,6 +109,7 @@ def test_short_all_in_raise_allowed():
     rnd.act("a", "raise", 50)
     assert rnd.act("b", "raise", 70) == ("raise", 70)
     assert rnd.min_raise == 50
+
 
 def test_options_facing_bet():
     rnd, _ = new_round()

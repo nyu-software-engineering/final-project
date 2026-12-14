@@ -5,6 +5,7 @@ import pytest
 from engine.opponent import adapted_sliders, record_hand, table_read, tendencies
 from engine.validate import SLIDER_KEYS
 
+
 def hand(*moves):
     return {"actions": [{"bot_id": bot, "action": action} for bot, action in moves]}
 
@@ -21,7 +22,6 @@ def test_counts_add_up_across_hands():
     stats = record_hand(stats, hand(("a", "call"), ("a", "bet")))
     assert stats["a"]["call"] == 2
     assert stats["a"]["bet"] == 1
-
 
 
 def test_too_few_actions_gives_no_read():
@@ -57,7 +57,6 @@ def test_table_read_skips_self_and_unknown_bots():
 
 def test_no_read_without_data():
     assert table_read({"me": Counter(fold=20)}, "me") is None
-
 
 
 FOLDY_TABLE = {"a": Counter({"fold": 9, "call": 1, "check": 7, "bet": 3})}

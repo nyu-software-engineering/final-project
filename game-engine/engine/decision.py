@@ -34,6 +34,7 @@ def lateness(view):
 def position_discount(view, sliders):
     return 0.15 * sliders["position"] * lateness(view)
 
+
 def invested(view):
     return sum(action["amount"] for action in view["actions"] if action["bot_id"] == view["bot_id"])
 
@@ -45,9 +46,11 @@ def stubborn_discount(view, sliders):
         return 0.0
     return 0.3 * sliders["stubbornness"] * put_in / (put_in + to_call)
 
+
 def bluff_chance(view, sliders):
     chance = 0.3 * sliders["bluff"]
     return chance if view["options"]["can_check"] else chance / 2
+
 
 def decide(view, sliders, rng, trials=50):
     options = view["options"]
@@ -62,7 +65,11 @@ def decide(view, sliders, rng, trials=50):
         return "raise", raise_to, f"strength {strength:.2f} over raise line {line:.2f}, raising to {raise_to}"
     if options["can_raise"] and rng.random() < bluff_chance(view, sliders):
         raise_to = raise_size(view, sliders)
-        return "raise", raise_to, f"strength {strength:.2f} under raise line {line:.2f}, bluffing to {raise_to}"    
+        return (
+            "raise",
+            raise_to,
+            f"strength {strength:.2f} under raise line {line:.2f}, bluffing to {raise_to}",
+        )
     if options["can_check"]:
         return "check", 0, f"strength {strength:.2f} under raise line {line:.2f}, checking"
     if strength >= need:

@@ -5,6 +5,7 @@ from engine.match import play_match
 from engine.presets import PRESETS
 from engine.validate import ValidationError, validate_play_request
 
+
 def create_app():
     app = Flask(__name__)
 
@@ -13,7 +14,7 @@ def create_app():
         return jsonify(error=err.name.lower()), err.code
 
     @app.errorhandler(Exception)
-    def server_error(err):
+    def server_error(_err):
         app.logger.exception("unhandled error")
         return jsonify(error="internal error"), 500
 
