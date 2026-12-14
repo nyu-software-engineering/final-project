@@ -11,6 +11,7 @@ const config = {
         }
     },
     scene: {
+        preload: preload,
         create: create,
         update: update
     }
@@ -23,6 +24,10 @@ function createPlatform(scene, x, y, width) {
 
     scene.physics.add.existing(platform, true);
     scene.physics.add.collider(scene.player, platform);
+}
+
+function preload() {
+    preloadCollectibles(this);
 }
 
 function create() {
@@ -39,6 +44,8 @@ function create() {
     createPlatform(this, 1235, 490, 390);
     createPlatform(this, 1730, 510, 420);
     createPlatform(this, 2315, 480, 570);
+
+    createCollectibles(this);
 
     this.cameras.main.setBounds(0, 0, 2600, 540);
     this.cameras.main.startFollow(this.player);
