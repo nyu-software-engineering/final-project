@@ -100,14 +100,10 @@ def test_duplicate_history(database_app):
         with patch("app.db.MongoClient", mongomock.MongoClient):
             db = get_db()
 
-            db.history.insert_one(
-                {"account_id": "user1", "movie_id": "movie1"}
-            )
+            db.history.insert_one({"account_id": "user1", "movie_id": "movie1"})
 
             with pytest.raises(DuplicateKeyError):
-                db.history.insert_one(
-                    {"account_id": "user1", "movie_id": "movie1"}
-                )
+                db.history.insert_one({"account_id": "user1", "movie_id": "movie1"})
 
 
 def test_token_expiration_index(database_app):
