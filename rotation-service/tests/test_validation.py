@@ -34,3 +34,28 @@ def test_top_level_lists_required(key, value):
     body[key] = value
     with pytest.raises(ValueError, match=key):
         validate_assign_request(body)
+
+
+@pytest.mark.parametrize(
+    "roommate, message",
+    [
+        ("adil", "must be an object"),
+        ({"free_days": []}, "'name'"),
+        ({"name": "  ", "free_days": []}, "'name'"),
+        ({"name": "adil"}, "'free_days'"),
+        ({"name": "adil", "free_days": "mon"}, "'free_days'"),
+        ({"name": "adil", "free_days": ["monday"]}, "'free_days'"),
+    ],
+)
+def test_bad_roommate(roommate, message):
+    body = good_body()
+    body["roommates"] = [roommate]
+    with pytest.raises(ValueError, match=message):
+        validate_assign_request(body)
+
+
+def test_duplicate_roommate_names():
+    body = good_body()
+    body["roommates"] = [{"name": "adil", "free_days": []}] * 2
+    with pytest.raises(ValueError, match="unique"):
+        validate_assign_request(body)
