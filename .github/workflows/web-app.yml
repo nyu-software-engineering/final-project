@@ -9,19 +9,19 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "rotation-service/**"
-      - ".github/workflows/rotation-service.yml"
+      - "web-app/**"
+      - ".github/workflows/web-app.yml"
   workflow_dispatch:
 
 env:
-  SERVICE: rotation-service
+  SERVICE: web-app
 
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: rotation-service
+        working-directory: web-app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,7 +51,7 @@ jobs:
       - name: Build, and push on main
         uses: docker/build-push-action@v6
         with:
-          context: ./rotation-service
+          context: ./web-app
           push: ${{ env.PUSH == 'true' }}
           tags: |
             ${{ env.DOCKERHUB_USERNAME || 'local' }}/${{ env.SERVICE }}:latest
