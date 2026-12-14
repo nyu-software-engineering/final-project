@@ -74,7 +74,7 @@ def create_app(config=None, database=None):
         database = client[app.config["MONGO_DB"]]
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return render_template("index.html", start=WASHINGTON_SQUARE)
     @app.get("/health")
     def health():
         return {"status": "ok"}
@@ -123,6 +123,8 @@ def create_app(config=None, database=None):
                     "error": "No route can include the required stop within the limits."
                 }, 422
             return {"error": "No route fits the time and budget limits."}, 422
+        if locked_place_id is not None:
+            itinerary["locked_place_id"] = locked_place_id
         draft = {"id": str(uuid4()), "itinerary": itinerary}
         return {"itinerary": itinerary, "save_token": signer.dumps(draft)}
 
@@ -156,7 +158,7 @@ def create_app(config=None, database=None):
         itinerary = get_itinerary(database, str(share_id))
         if itinerary is None:
             abort(404)
-        return render_template("itinerary.html", itinerary=itinerary)
+        return render_template("itinerary.html", itinerary=itinerary, start=WASHINGTON_SQUARE)
 
     @app.cli.command("import-places")
     @click.argument("source", type=click.File("r", encoding="utf-8"), default=str(SAMPLE_PLACES))

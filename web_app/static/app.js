@@ -69,6 +69,8 @@ function renderItinerary(itinerary) {
     const title = document.createElement("h3");
     const details = document.createElement("p");
 
+    item.dataset.coordinates = JSON.stringify(stop.place.coordinates);
+    item.classList.toggle("must-visit", stop.place.id === itinerary.locked_place_id);
     title.textContent = stop.place.name;
     details.textContent =
       `${stop.walk_minutes} min walk · ` +

@@ -28,9 +28,11 @@
         {{ dollars(itinerary.total_cost_cents) }} estimated
       </p>
 
+      {% include "_walk_map.html" %}
       <ol id="stops">
         {% for stop in itinerary.stops %}
-          <li>
+          <li data-coordinates='{{ stop.place.coordinates | tojson }}'
+              {% if stop.place.id == itinerary.get("locked_place_id") %}class="must-visit"{% endif %}>
             <h3>{{ stop.place.name }}</h3>
             <p>
               {{ stop.walk_minutes }} min walk ·

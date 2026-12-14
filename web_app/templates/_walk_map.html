@@ -1,0 +1,6 @@
+<figure id="walk-overview" hidden>
+  <div id="walk-map" role="region" aria-label="Map of your walk"
+       data-start='{{ start | tojson }}'></div>
+  <figcaption>Start at Washington Square Park. Lines show stop order only.</figcaption>
+</figure>
+<script type="module" src="{{ url_for('static', filename='walk-map.js') }}"></script>
