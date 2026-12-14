@@ -9,15 +9,10 @@ function createCollectibles(scene) {
     scene.score = 0;
     scene.bananasCollected = 0;
 
-    scene.scoreText = scene.add.text(20, 20, "Score: 0", {
-        fontSize: "24px",
-        color: "#ffffff",
-        backgroundColor: "#333333",
-        padding: { x: 10, y: 5 }
+    updateGameHUD({
+        score: scene.score,
+        bananas: scene.bananasCollected
     });
-
-    scene.scoreText.setScrollFactor(0);
-    scene.scoreText.setDepth(20);
 
     scene.bananas = scene.physics.add.staticGroup();
 
@@ -60,5 +55,8 @@ function collectBanana(player, banana) {
     this.bananasCollected += 1;
     this.score += 10;
 
-    this.scoreText.setText("Score: " + this.score);
+    updateGameHUD({
+        score: this.score,
+        bananas: this.bananasCollected
+    });
 }

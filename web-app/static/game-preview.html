@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Monkey Mayhem</title>
 
     <style>
@@ -93,6 +95,7 @@
             padding: 12px 30px;
         }
     </style>
+    <link rel="stylesheet" href="css/hud.css">
 </head>
 <body>
     <h1>Monkey Mayhem</h1>
@@ -100,7 +103,36 @@
     <button id="mic-button">Enable Microphone</button>
     <button id="pause-button" disabled>Pause</button>
 
-    <p>Microphone volume: <span id="volume">0</span></p>
+    
+    <section class="game-hud" aria-label="Game statistics">
+        <div class="hud-item">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="hud-score">0</span>
+        </div>
+
+        <div class="hud-item">
+            <span class="hud-label">BANANAS</span>
+            <span class="hud-value">
+                🍌 <span id="hud-bananas">0</span>
+            </span>
+        </div>
+
+        <div class="hud-microphone">
+            <span class="hud-label">
+                🎙 MICROPHONE: <span id="volume">0</span>
+            </span>
+
+            <meter id="volume-meter"
+                   class="volume-meter"
+                   min="0" max="100" value="0"
+                   aria-label="Microphone volume"></meter>
+
+            <span id="voice-status" class="voice-status">
+                Quiet - idle
+            </span>
+        </div>
+    </section>
+
 
     <p>Speak to walk and speak louder to jump!</p>
     <p>Keyboard: Right Arrow to move | Spacebar to jump</p>
@@ -125,6 +157,7 @@
     <script src="js/game/microphone.js"></script>
     <script src="js/game/animations.js"></script>
     <script src="js/game/environment.js"></script>
+    <script src="js/game/hud.js"></script>
     <script src="js/game/collectibles.js"></script>
     <script src="js/game/obstacles.js"></script>
     <script src="js/game/lifecycle.js"></script>
