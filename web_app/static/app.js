@@ -6,13 +6,6 @@ const status = document.querySelector("#status");
 const results = document.querySelector("#results");
 const summary = document.querySelector("#summary");
 const stops = document.querySelector("#stops");
-const saveWalk = document.querySelector("#save-walk");
-const shareActions = document.querySelector("#share-actions");
-const shareLink = document.querySelector("#share-link");
-const copyShareLink = document.querySelector("#copy-share-link");
-const shareStatus = document.querySelector("#share-status");
-let saveToken = null;
-
 const saveButton = document.querySelector("#save-button");
 const shareStatus = document.querySelector("#share-status");
 const shareDetails = document.querySelector("#share-details");
@@ -72,21 +65,6 @@ function renderItinerary(itinerary) {
   results.hidden = false;
 }
 
-function resetSharing(token = null) {
-  saveToken = token;
-  saveWalk.hidden = false;
-  saveWalk.disabled = !token;
-  shareActions.hidden = true;
-  shareLink.removeAttribute("href");
-  shareLink.textContent = "";
-  shareStatus.textContent = "";
-}
-
-saveWalk.addEventListener("click", async () => {
-  const token = saveToken;
-  if (!token) {
-    return;
-  }
 
   saveWalk.disabled = true;
   shareStatus.textContent = "Saving your walk…";
@@ -117,30 +95,16 @@ saveWalk.addEventListener("click", async () => {
     shareActions.hidden = false;
     saveWalk.hidden = true;
     shareStatus.textContent = "Your walk is saved.";
-  } catch {
-    if (token === saveToken) {
-      shareStatus.textContent = "Could not save your walk. Try again.";
+    } catch {
+        if (token === saveToken) {
+        shareStatus.textContent = "Could not save your walk. Try again.";
+        }
+    } finally {
+        if (token === saveToken) {
+        saveWalk.disabled = false;
+        }
     }
-  } finally {
-    if (token === saveToken) {
-      saveWalk.disabled = false;
-    }
-  }
-});
 
-copyShareLink.addEventListener("click", async () => {
-  const url = shareLink.href;
-  let message;
-  try {
-    await navigator.clipboard.writeText(url);
-    message = "Link copied.";
-  } catch {
-    message = "Copy the address from the share link above.";
-  }
-  if (shareLink.href === url) {
-    shareStatus.textContent = message;
-  }
-});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -178,7 +142,28 @@ form.addEventListener("submit", async (event) => {
         data.error || "Could not generate a walk. Please try again.";
       return;
     }
+    async function loadPlaces() {
+    try {
+        const response = await fetch(form.dataset.placesUrl);
 
+        if (!response.ok) {
+        throw new Error("Could not load the place catalog.");
+        }
+
+        const { places } = await response.json();
+
+        lockedPlace.append(
+        ...places.map((place) => new Option(place.name, place.id))
+        );
+
+        lockedPlace.disabled = false;
+        placesStatus.textContent = "";
+        placesStatus.hidden = true;
+    } catch {
+        placesStatus.textContent =
+        "Could not load places. Refresh to try again.";
+    }
+    }
     renderItinerary(data.itinerary);
     saveToken = data.save_token;
     status.textContent = "Your walk is ready.";
