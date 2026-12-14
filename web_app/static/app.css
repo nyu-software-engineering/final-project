@@ -96,3 +96,33 @@ button:disabled {
   padding-bottom: 12px;
   border-bottom: 1px solid #ddd;
 }
+#share-details label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+#share-url {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid #84938b;
+  border-radius: 8px;
+}
+
+#copy-button {
+  margin-top: 12px;
+}
+
+#open-share {
+  display: inline-block;
+  margin-top: 12px;
+}
+
+#open-share:focus-visible,
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid #3978bd;
+  outline-offset: 3px;
+}

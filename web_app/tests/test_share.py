@@ -26,7 +26,7 @@ class ShareItineraryTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(f'data-save-url="{SAVE_URL}"', response.text)
-        self.assertIn('id="share-actions" hidden', response.text)
+        self.assertIn('id="share-details" hidden', response.text)
 
     def generate(self):
         places = get_places(self.database)
