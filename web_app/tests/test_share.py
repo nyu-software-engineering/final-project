@@ -1,4 +1,7 @@
+import json
+import re
 import unittest
+from urllib.parse import unquote
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -74,6 +77,24 @@ class ShareItineraryTests(unittest.TestCase):
         self.assertIn("Arch &amp; Fountain", names)
         self.assertEqual(sorted(names, key=page.text.index), names)
         self.assertNotIn("Changed name in catalog", page.text)
+
+    def test_saved_download_preserves_the_snapshot_and_excludes_the_save_token(self):
+        generated = self.generate()
+        saved = self.client.post(SAVE_URL, json={"save_token": generated["save_token"]})
+        self.assertEqual(saved.status_code, 201)
+        path = saved.json["share_path"]
+
+        updated = get_places(self.database)
+        updated[0]["name"] = "New catalog entry"
+        replace_places(self.database, updated)
+
+        page = self.app.test_client().get(path)
+        self.assertIn('download="washington-square-walk.json"', page.text)
+        link = re.search(r'href="data:application/json;charset=utf-8,([^"]+)"', page.text)
+        self.assertIsNotNone(link)
+        exported = json.loads(unquote(link.group(1)))
+        self.assertEqual(exported, {"itinerary": generated["itinerary"]})
+        self.assertEqual(exported, self.client.get("/api" + path).json)
 
     def test_repeating_a_save_returns_the_same_share_link(self):
         token = self.generate()["save_token"]

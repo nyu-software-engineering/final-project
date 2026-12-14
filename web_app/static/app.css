@@ -84,6 +84,15 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+#download-walk {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #245b43;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 #share-status:empty {
   display: none;
 }
