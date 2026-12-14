@@ -1,0 +1,140 @@
+"""Run the trip planning and sharing demo through a real browser."""
+
+import argparse
+
+from playwright.sync_api import Browser, Page, expect, sync_playwright
+
+BOOKSTORE_ID = "bookstore"
+TIME_LIMIT = 90
+INITIAL_BUDGET = 1500
+UPDATED_BUDGET = 500
+
+
+def money(cents):
+    return f"${cents // 100}.{cents % 100:02d}"
+
+
+def expect_visible_itinerary(page: Page, itinerary):
+    costs = money(itinerary["total_cost_cents"])
+    expect(page.locator("#results")).to_be_visible()
+    expect(page.locator("#results > p").first).to_have_text(
+        f"{itinerary['total_minutes']} minutes · {costs} estimated"
+    )
+    expect(page.locator("#stops h3")).to_have_text(
+        [stop["place"]["name"] for stop in itinerary["stops"]]
+    )
+    expect(page.locator("#stops li p")).to_have_text(
+        [
+            f"{stop['walk_minutes']} min walk · "
+            f"{stop['place']['visit_minutes']} min visit · "
+            f"{money(stop['place']['cost_cents'])}"
+            for stop in itinerary["stops"]
+        ]
+    )
+
+
+def generate_walk(page: Page, budget_limit):
+    with page.expect_response("**/api/itineraries/generate") as generation:
+        page.get_by_role("button", name="Generate walk", exact=True).click()
+    response = generation.value
+    assert response.ok, (
+        f"Route generation returned HTTP {response.status}. {response.text()}"
+    )
+    itinerary = response.json()["itinerary"]
+    assert itinerary["total_cost_cents"] <= budget_limit, (
+        "The walk exceeded its budget."
+    )
+    assert itinerary["total_minutes"] <= TIME_LIMIT, "The walk exceeded its time limit."
+    expect_visible_itinerary(page, itinerary)
+    return itinerary
+
+
+def stop_ids(itinerary):
+    return {stop["place"]["id"] for stop in itinerary["stops"]}
+
+
+def verify_trip_and_sharing(browser: Browser, base_url):
+    planning_context = browser.new_context()
+    page = planning_context.new_page()
+    page_errors = []
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
+    response = page.goto(f"{base_url.rstrip('/')}/")
+    assert response is not None and response.ok, "Could not open the trip page."
+    assert not page_errors, f"The trip page failed to initialize: {page_errors[0]}"
+
+    required_stop = page.get_by_label("Must-visit stop (optional)")
+    expect(required_stop).to_be_enabled()
+    expect(required_stop.locator('option[value="bookstore"]')).to_have_text(
+        "Three Lives & Company"
+    )
+    page.get_by_label("Available time (minutes)").fill(str(TIME_LIMIT))
+    budget = page.get_by_label("Budget ($)", exact=True)
+    budget.fill(str(INITIAL_BUDGET // 100))
+    page.get_by_role("checkbox", name="Books", exact=True).check()
+    page.get_by_role("checkbox", name="Coffee", exact=True).check()
+
+    original = generate_walk(page, INITIAL_BUDGET)
+    assert BOOKSTORE_ID in stop_ids(original), (
+        "The demo route did not include the bookstore."
+    )
+
+    required_stop.select_option(BOOKSTORE_ID)
+    budget.fill(str(UPDATED_BUDGET // 100))
+    replanned = generate_walk(page, UPDATED_BUDGET)
+    assert BOOKSTORE_ID in stop_ids(replanned), (
+        "Replanning dropped the required bookstore."
+    )
+    assert stop_ids(original) != stop_ids(replanned), (
+        "Lowering the budget did not change any stops."
+    )
+
+    with page.expect_response("**/api/itineraries") as save:
+        page.get_by_role("button", name="Save walk", exact=True).click()
+    assert save.value.status == 201, (
+        f"Saving returned HTTP {save.value.status}. {save.value.text()}"
+    )
+    share_link = page.get_by_role("link", name="Open saved walk")
+    expect(share_link).to_be_visible()
+    share_url = share_link.get_attribute("href")
+    assert share_url, "Saving did not produce a share link."
+    expect(page.get_by_label("Share this walk")).to_have_value(share_url)
+    assert not page_errors, f"The trip page raised an error: {page_errors[0]}"
+    planning_context.close()
+
+    sharing_context = browser.new_context()
+    saved_page = sharing_context.new_page()
+    shared = saved_page.goto(share_url)
+    assert shared is not None and shared.ok, (
+        "The share link could not be opened in a fresh session."
+    )
+    expect(saved_page.get_by_text("Your saved itinerary", exact=True)).to_be_visible()
+    expect_visible_itinerary(saved_page, replanned)
+    sharing_context.close()
+
+    print(f"The first walk costs an estimated {money(original['total_cost_cents'])}.")
+    print(
+        f"The replanned walk keeps the bookstore and is estimated at "
+        f"{replanned['total_minutes']} minutes and {money(replanned['total_cost_cents'])}."
+    )
+    print(
+        f"Opened the same {len(replanned['stops'])}-stop walk in a fresh browser session."
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--base-url", default="http://127.0.0.1:8080", help="URL of the test web app"
+    )
+    args = parser.parse_args()
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            verify_trip_and_sharing(browser, args.base_url)
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -108,6 +108,24 @@ The planner reports that no suitable route exists.
 10. Open the share link in another browser.
 11. Compare the stop order, cost and duration.
 
+## Browser smoke test
+
+Start a local test stack and import the 16-place catalog. The test saves one
+itinerary in that database. [Docker Compose setup](../README.md#run-washington-square-city-walk-locally) · [Local Flask and MongoDB setup](../web_app/README.md)
+
+Run these commands from the repository root.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium --only-shell
+python -m scripts.browser_smoke
+```
+
+The test generates a 90-minute walk with a $15 budget, locks Three Lives & Company,
+lowers the budget to $5, and saves the new route. It opens the share link in a fresh
+browser session and checks the saved stop order, times, and costs. Pass
+`--base-url` if the test app runs on a different port.
+
 ## Route Review Checklist
 
 - Confirm that each itinerary contains three or four stops.
