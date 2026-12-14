@@ -31,6 +31,10 @@ class TMDBError(Exception):
     """Raised when TMDB cannot be reached or returns an error."""
 
 
+class TMDBNotFound(TMDBError):
+    """Raised when TMDB has no record of the requested item."""
+
+
 class TMDBClient:
     """Small wrapper around the TMDB v3 API."""
 
@@ -52,6 +56,8 @@ class TMDBClient:
         except requests.RequestException as error:
             raise TMDBError(f"Could not reach TMDB: {error}") from error
 
+        if response.status_code == 404:
+            raise TMDBNotFound(f"TMDB has no {path}")
         if response.status_code != 200:
             raise TMDBError(f"TMDB returned HTTP {response.status_code}")
         return response.json()
@@ -59,6 +65,10 @@ class TMDBClient:
     def genres(self):
         """Return the list of movie genres as ``[{"id": ..., "name": ...}]``."""
         return self._get("/genre/movie/list", language="en-US")["genres"]
+
+    def movie(self, tmdb_id):
+        """Return one movie's details, converted with ``to_movie``."""
+        return to_movie(self._get(f"/movie/{int(tmdb_id)}", language="en-US"))
 
     def discover(self, genre_ids, page=1, sort_by="popularity.desc"):
         """Return one page of discover results for any of the given genres."""
@@ -120,7 +130,9 @@ def to_movie(result):
         "poster_url": f"{POSTER_URL}{poster_path}" if poster_path else None,
         "release_year": int(release_date[:4]) if release_date[:4].isdigit() else None,
         "rating": result.get("vote_average"),
-        "genre_ids": result.get("genre_ids", []),
+        # discover results list genre ids; movie details list genre objects
+        "genre_ids": result.get("genre_ids")
+        or [genre["id"] for genre in result.get("genres", [])],
     }
 
 
