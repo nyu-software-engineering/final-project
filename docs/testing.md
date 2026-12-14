@@ -18,11 +18,10 @@ from app.scoring import policy_points, truth_change
     "stamp, policy_says, points",
     [
         ({"decision": "graded"}, {"decision": "graded", "reason": None}, 10),
-        ({"decision": "referred", "reason": "late"}, {"decision": "referred", "reason": "late"}, 10),
-        ({"decision": "referred", "reason": "ai_phrase"}, {"decision": "referred", "reason": "late"}, 5),
+        ({"decision": "referred"}, {"decision": "referred", "reason": "late"}, 10),
         ({"decision": "graded"}, {"decision": "referred", "reason": "late"}, 0),
     ],
-    ids=["graded_right", "referred_right_reason", "referred_wrong_reason", "defied_policy"],
+    ids=["graded_right", "referred_right", "defied_policy"],
 )
 def test_policy_points(stamp, policy_says, points):
     assert policy_points(stamp, policy_says) == points
@@ -96,7 +95,7 @@ mongomock does not delete expired documents. Test that the Lounge TTL index exis
 
 ### game-web
 
-- Scoring for every combination of decision, reason, `deserves_referral` and automatic stamp.
+- Scoring for every combination of decision, `deserves_referral` and automatic stamp.
 - The four endings, the order they are checked in, and the Dean ending.
 - Finishing a story updates stats. Resetting a story leaves them alone. A new ending or `saved_*` flag counts with no code change.
 - `best_score` counts points earned, so buying does not lower it. Fruit baskets stop at 2.

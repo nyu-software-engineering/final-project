@@ -85,9 +85,9 @@ Staff papers carry a Staff tag instead of a student ID. The rulebook says staff 
 
 ### Referral reasons
 
-One reason for each rule in force: Late, Not my course, Not on roster, Over limit, AI phrase, Detector at 80% or more, Fake citation.
+Each rule in force has its own reason for a referral: Late, Not my course, Not on roster, Over limit, AI phrase, Detector at 80% or more, Fake citation. The player's REFERRED stamp carries no reason. It matches the policy whenever the policy refers the paper, whichever rule it broke.
 
-**Suspected AI (no proof)** is a judgment call, always available. No rule ever gives it, so it never matches the policy's reason. Use it on a paper the policy grades. It is the only way to act on AI the policy misses. On a paper the policy refers, it counts as a referral with the wrong reason.
+**Suspecting AI with no proof** is a judgment call, always available: refer a paper the policy grades. It goes against the policy, and it is the only way to act on AI the policy misses.
 
 ### Papers that are obviously AI but break no rule
 
@@ -125,8 +125,7 @@ Every stamp changes the three meters.
 
 | The stamp | Points |
 | --- | --- |
-| Matches what the policy says, with the right reason (or the paper is graded) | +10 |
-| Matches what the policy says, but the reason is wrong | +5 |
+| Matches what the policy says | +10 |
 | Goes against the policy | 0 |
 
 **Patience.** A stamp against the policy costs 1. Any other stamp costs nothing. Defying the Dean always costs Patience, because the Dean only sees broken procedure. With 3 Patience you can defy twice safely, because the third defy brings it to 0. Each fruit basket you buy adds one more. There are six hard choices in the story, so you cannot save every student. When Patience reaches 0 the shift ends at once, the report card is shown, and you are fired.

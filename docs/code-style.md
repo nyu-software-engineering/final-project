@@ -66,27 +66,23 @@ Hard to read:
 
 ```python
 def f(p, s):
-    return (10 if p["d"] == s["d"] and p.get("r") == s.get("r") else 5 if p["d"] == s["d"] else 0)
+    return (0 if p.get("a") else 10 if p["d"] == s["d"] else 0)
 ```
 
 Easy to read:
 
 ```python
 POINTS_FOR_MATCH = 10
-POINTS_FOR_WRONG_REASON = 5
 
 
 def score_policy_points(stamp, policy_says):
+    if stamp.get("is_automatic"):
+        return 0
+
     if stamp["decision"] != policy_says["decision"]:
         return 0
 
-    if stamp["decision"] == "graded":
-        return POINTS_FOR_MATCH
-
-    if stamp.get("reason") == policy_says["reason"]:
-        return POINTS_FOR_MATCH
-
-    return POINTS_FOR_WRONG_REASON
+    return POINTS_FOR_MATCH
 ```
 
 ## Sources
