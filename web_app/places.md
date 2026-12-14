@@ -28,3 +28,32 @@ for checking a pin before moving it. Mapcarta maps use [OpenStreetMap contributo
 Coffee budgets allow for one drink per stop. These are planning estimates in cents.
 Browsing books is free and buying a book is optional. Visit times exclude the walk
 from the last stop. Check opening hours separately before going inside.
+
+## Export and check a CSV
+
+From the repository root, install the [web dependencies](README.md) and run
+the commands below. The exporter reads the JSON catalog directly. It does
+not need MongoDB or a running web server.
+
+    python -m web_app.export_places places.csv
+    python -m web_app.export_places free.csv --free-only
+    python -m web_app.export_places coffee.csv --category coffee
+
+For the bundled catalog, expect 16, 12 and 4 data rows respectively, plus
+one header row per file. Open `coffee.csv` and check that **Caffè Reggio**
+has separate latitude and longitude columns, a cost of **7.50** in USD
+and a visit time of **15** minutes. The file preserves catalog order and
+uses UTF-8 with a byte order mark for Excel.
+
+Use `--catalog path/to/places.json` for another catalog. Categories ignore
+case. Combining `--category coffee --free-only` on the bundled data should
+report no matches and create no file. Use a new filename for each run.
+An existing file is never replaced.
+
+### Run the CSV tests
+
+    python -m unittest web_app.tests.test_export_places -v
+
+The tests use a temporary four-place catalog. They read the generated
+files back to check column order, quoting, accents, filters and cost units.
+They also check formula-like text, invalid input and overwrite protection.
