@@ -1,0 +1,33 @@
+name: rotation-service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "rotation-service/**"
+      - ".github/workflows/rotation-service.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "rotation-service/**"
+      - ".github/workflows/rotation-service.yml"
+  workflow_dispatch:
+
+env:
+  SERVICE: rotation-service
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rotation-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests with coverage
+        run: python -m pytest --cov=. --cov-report=term-missing --cov-fail-under=80
