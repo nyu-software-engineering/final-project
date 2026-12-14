@@ -1,0 +1,8 @@
+prefix_rule(pattern=["git", "rebase"], decision="forbidden")
+prefix_rule(pattern=["git", "pull", ["--rebase", "-r"]], decision="forbidden")
+prefix_rule(pattern=["git", "push", ["--force", "-f", "--force-with-lease", "--force-if-includes", "--mirror"]], decision="forbidden")
+prefix_rule(pattern=["git", ["commit", "push"]], decision="prompt")
+prefix_rule(pattern=["gh", "pr", ["create", "merge", "review"]], decision="prompt")
+prefix_rule(pattern=[["pip", "pip3", "npm"], "install"], decision="prompt")
+prefix_rule(pattern=[["python", "python3"], "-m", "pip", "install"], decision="prompt")
+prefix_rule(pattern=["git", "push", "origin", ["--force", "-f", "--force-with-lease", "--force-if-includes", "--mirror"]], decision="forbidden")

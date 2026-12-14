@@ -1,0 +1,18 @@
+default_permissions = "course"
+
+[permissions.course]
+extends = ":workspace"
+
+[permissions.course.filesystem.":workspace_roots"]
+".automations" = "read"
+".githooks" = "read"
+".claude" = "read"
+".cursor" = "read"
+".codex" = "read"
+".github/hooks" = "read"
+".github/workflows/event-logger.yml" = "read"
+"**/.env*" = "deny"
+"**/*.env" = "deny"
+"**/*.pem" = "deny"
+"**/*.key" = "deny"
+"**/credentials.json" = "deny"
