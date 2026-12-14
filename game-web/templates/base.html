@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
+  <title>{% block title %}Homework, Please{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
+  <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='game.js') }}" defer></script>
+</head>
+<body>
+  <div class="monitor">
+    <main class="window">
+      <header class="title-bar">{% block window_title %}Homework, Please{% endblock %}</header>
+      <div class="window-body">
+        <div id="error-box" class="message-box" role="alert" hidden></div>
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+import json
+import re
+from pathlib import Path
+
+import pytest
+from flask import render_template
+
+STATIC_FOLDER = Path(__file__).parent.parent / "static"
+HTMX_CONFIG = {
+    "includeIndicatorStyles": False,
+    "allowEval": False,
+    "allowScriptTags": False,
+    "selfRequestsOnly": True,
+}
+HTMX_CONFIG_TAG = re.compile(r"""<meta name="htmx-config" content='([^']*)'>""")
+HTMX_VERSION = re.compile(r'version:"2\.0\.\d+"')
+CSS_URL = re.compile(r'url\("([^"]+)"\)')
+ROOT_BLOCK = re.compile(r":root\s*\{[^}]*\}")
+WRITTEN_COLOR = re.compile(
+    r"""
+    \#[0-9a-f]{3,8}\b       # a hex color, such as #fff or #d4d0c8
+    | \b(?:rgb|hsl)a?\(     # or a color function, such as rgb( or hsla(
+    """,
+    re.VERBOSE | re.IGNORECASE,
+)
+DEFINED_VARIABLE = re.compile(r"(--[a-z-]+):")
+USED_VARIABLE = re.compile(r"var\((--[a-z-]+)\)")
+LOOKED_UP_ID = re.compile(r'getElementById\("([^"]+)"\)')
+
+
+@pytest.fixture(name="page")
+def render_base_page(app, client):
+    # No real page renders base.html on its own until sign-in exists.
+    def show_base_page():
+        return render_template("base.html")
+
+    app.add_url_rule("/layout", view_func=show_base_page)
+
+    return client.get("/layout").text
+
+
+def test_page_sits_in_a_window_and_loads_our_files(page):
+    assert '<div class="monitor">' in page
+    assert '<main class="window">' in page
+    assert '<header class="title-bar">Homework, Please</header>' in page
+    assert '<div id="error-box" class="message-box" role="alert" hidden></div>' in page
+    assert 'href="/static/game.css"' in page
+    assert 'src="/static/htmx.min.js"' in page
+    assert 'src="/static/game.js"' in page
+
+
+def test_htmx_config_allows_no_eval_or_inline_styles(page):
+    config = HTMX_CONFIG_TAG.search(page).group(1)
+
+    assert json.loads(config) == HTMX_CONFIG
+
+
+def test_served_htmx_is_version_2_0(client):
+    with client.get("/static/htmx.min.js") as response:
+        assert HTMX_VERSION.search(response.text)
+
+
+def test_served_game_js_listens_for_htmx_errors(client):
+    with client.get("/static/game.js") as response:
+        assert 'addEventListener("htmx:responseError", showError)' in response.text
+
+
+def test_game_js_writes_into_the_error_box_on_the_page(page, client):
+    with client.get("/static/game.js") as response:
+        box_id = LOOKED_UP_ID.search(response.text).group(1)
+
+    assert f'id="{box_id}" class="message-box" role="alert" hidden' in page
+
+
+def test_every_css_url_points_to_a_file():
+    css = (STATIC_FOLDER / "game.css").read_text()
+    paths = CSS_URL.findall(css)
+
+    assert paths
+    for path in paths:
+        assert (STATIC_FOLDER / path).is_file(), path
+
+
+def test_colors_come_only_from_the_palette():
+    css = (STATIC_FOLDER / "game.css").read_text()
+    outside_root = ROOT_BLOCK.sub("", css)
+
+    assert ROOT_BLOCK.search(css)
+    assert not WRITTEN_COLOR.search(outside_root)
+
+
+def test_every_css_variable_used_is_defined():
+    css = (STATIC_FOLDER / "game.css").read_text()
+    defined = set(DEFINED_VARIABLE.findall(css))
+    used = set(USED_VARIABLE.findall(css))
+
+    assert used
+    assert used <= defined, used - defined
