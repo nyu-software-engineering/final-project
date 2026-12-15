@@ -1,0 +1,28 @@
+services:
+  web-app:
+    build: ./web-app
+    ports:
+      - "8080:5000"
+    environment:
+      GAME_API_URL: http://game-logic:5001
+    depends_on:
+      - game-logic
+
+  
+  game-logic:
+    build: ./game-logic
+    ports:
+      - "5001:5001"
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/
+    depends_on:
+      - mongodb
+  
+
+  mongodb:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
