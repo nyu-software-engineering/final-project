@@ -88,7 +88,7 @@ def verify_trip_and_sharing(browser: Browser, base_url):
     assert stop_ids(original) != stop_ids(replanned), (
         "Lowering the budget did not change any stops."
     )
-        expect(page.locator("#route-comparison")).to_be_visible()
+    expect(page.locator("#route-comparison")).to_be_visible()
     comparison = page.locator("#comparison-details")
 
     expected_changes = [
