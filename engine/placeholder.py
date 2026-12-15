@@ -1,2 +1,0 @@
-def healthy():
-    return True
