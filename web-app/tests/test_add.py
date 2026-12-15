@@ -26,5 +26,6 @@ def test_add_file(logged_in, db, fs, user_id, monkeypatch):
 
     assert response.status_code in (302, 500)
     pic = db.images.find_one({"user_id": user_id, "title": "Cat"})
-    if pic is not None:
-        assert fs.exists(pic["file_id"])
+    assert pic is not None
+    assert fs.exists(pic["file_id"])
+    assert pic["confidence"] == 0.99
