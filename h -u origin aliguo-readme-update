@@ -1,0 +1,133 @@
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 5264aec..b9f243c 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -3,7 +3,7 @@[m
+ [![Web CI](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/web-ci.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/web-ci.yml)[m
+ [![Planner CI](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/planner-ci.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/planner-ci.yml)[m
+ [![Compose smoke test](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/compose-smoke-test.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/compose-smoke-test.yml)[m
+[31m-[![Deploy to DigitalOcean](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/deploy-digitalocean.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/deploy-digitalocean.yml)[m
+[32m+[m[32m[![Deploy to Northflank](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/deploy-northflank.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/final-project-SoyMilk/actions/workflows/deploy-northflank.yml)[m
+ [m
+ Plan a walk from Washington Square Park that fits your schedule and budget. Pick your interests and the planner suggests three or four stops, with estimated walking times, visit lengths, and costs. Keep one must-visit stop when you change your budget, then save the walk and share a link to the itinerary.[m
+ [m
+[36m@@ -23,6 +23,7 @@[m [mCopy [`.env.example`](.env.example) to `.env` once. The example values work for[m
+ | Platform | Command |[m
+ | --- | --- |[m
+ | macOS or Linux | `cp .env.example .env` |[m
+[32m+[m[32m| Windows Command Prompt | `copy .env.example .env` |[m
+ | Windows PowerShell | `Copy-Item .env.example .env` |[m
+ [m
+ Start all three services and load the [16 Washington Square places](web_app/places.md) into MongoDB.[m
+[36m@@ -36,12 +37,15 @@[m [mThe import replaces the place catalog. On later starts, run only the first comma[m
+ [m
+ ### Try a walk[m
+ [m
+[31m-1. Open [the trip planner](http://127.0.0.1:8080). Use the defaults of **90 minutes**, **$15**, **Books**, and **Coffee**, then choose **Generate walk**.[m
+[31m-2. Select **Three Lives & Company** as the must-visit stop, lower the budget to **$5**, and generate again. With the bundled catalog, the bookstore stays on the route and the estimated cost drops from **$13** to **$4**.[m
+[31m-3. Choose **Save walk**, then **Open saved walk**. The new tab should show the same stops, time, and cost. A local link works on the computer running the app.[m
+[31m-[m
+[31m-See [more walks and expected results](docs/walk_demo.md) for a free walk, a short break between classes, and a time limit that leaves no feasible route.[m
+[32m+[m[32m1. Open [the trip planner](http://127.0.0.1:8080). Use **90 minutes**, **$15**, **Books**, and **Coffee**, then choose **Generate walk**.[m
+[32m+[m[32m2. Review the numbered map markers and ordered stops. Use **Fit route** to bring the whole walk into view, or open **Walking directions** for an individual leg.[m
+[32m+[m[32m3. Select **Three Lives & Company** as the must-visit stop, lower the budget to **$5**, and generate again.[m
+[32m+[m[32m4. Review the comparison panel for added, removed, and retained stops, estimated costs, and total time. With the bundled catalog, the estimated cost drops from **$13** to **$4** while keeping the bookstore.[m
+[32m+[m[32m5. Choose **Save walk**, then **Open saved walk**. Open the link in another browser to verify the same stop order, time, and cost. A local link works on the computer running the app.[m
+[32m+[m[32m6. Use **Download JSON** to export the displayed itinerary.[m
+[32m+[m[32m7. To check failure recovery, request **1 minute** and **$0**. The app should display an error while keeping the previous successful walk and share link available.[m
+ [m
+[32m+[m[32mSee [more demo scenarios and expected results](docs/walk_demo.md), including free walks, short breaks, and requests with no feasible route.[m
+ ## Services and configuration[m
+ [m
+ | Service | Responsibility | Docker Hub |[m
+[36m@@ -62,10 +66,84 @@[m [mCompose reads these settings from `.env`. After editing the file, run `docker co[m
+ [m
+ ## Tests and releases[m
+ [m
+[31m-On pushes and pull requests to `main`, Web CI and Planner CI each build a Docker image and require at least 80% Python test coverage. The [Compose smoke test](scripts/compose_smoke_test.py) generates a walk, lowers the budget, saves the result, and reopens the share link after recreating the containers.[m
+[32m+[m[32mOn pushes and pull requests to `main`, Web CI and Planner CI build their Docker images and enforce at least **80% Python unit-test coverage**.[m
+[32m+[m
+[32m+[m[32m- [Web app setup and tests](web_app/README.md)[m
+[32m+[m[32m- [Route planner setup and tests](route_planner/README.md)[m
+[32m+[m[32m- [Compose smoke test](scripts/compose_smoke_test.py)[m
+[32m+[m[32m- [Browser smoke test](scripts/browser_smoke.py)[m
+[32m+[m
+[32m+[m[32mCompose CI checks the full stack: generating a route, lowering the budget while keeping a required stop, saving the itinerary, and reopening it after containers are recreated. It also runs the browser smoke test for the planning and sharing flow.[m
+[32m+[m
+[32m+[m[32mSuccessful push builds on `main` publish Web and Planner images to Docker Hub, tagged with the full commit SHA.[m
+[32m+[m
+[32m+[m[32m## Automated deployment[m
+[32m+[m
+[32m+[m[32mThe current release automation targets **Northflank**.[m
+[32m+[m
+[32m+[m[32mThe [deployment workflow](.github/workflows/deploy-northflank.yml) waits for Web CI and Planner CI to publish images for the same commit. It deploys only the latest `main` commit using [the deployment script](scripts/deploy_northflank.py).[m
+[32m+[m
+[32m+[m[32m### Existing deployment prerequisites[m
+[32m+[m
+[32m+[m[32mRelease automation expects an existing Northflank project with:[m
+[32m+[m
+[32m+[m[32m- An image-backed deployment service with ID `soymilk-planner`, listening on port `5001`.[m
+[32m+[m[32m- An image-backed deployment service with ID `soymilk-web`, listening on port `5000`, with a public HTTPS endpoint.[m
+[32m+[m[32m- Persistent MongoDB storage for the place catalog and saved itineraries.[m
+[32m+[m
+[32m+[m[32mConfigure the Web service's runtime environment:[m
+[32m+[m
+[32m+[m[32m| Variable | Purpose |[m
+[32m+[m[32m| --- | --- |[m
+[32m+[m[32m| `SECRET_KEY` | Stable private key used to sign itinerary save tokens. |[m
+[32m+[m[32m| `MONGO_URI` | Connection string for the deployed MongoDB database. |[m
+[32m+[m[32m| `MONGO_DB` | Database name, normally `soymilk`. |[m
+[32m+[m[32m| `PLANNER_URL` | Private URL of the deployed Planner service. |[m
+[32m+[m
+[32m+[m[32mKeep the same signing key and database across releases.[m
+[32m+[m
+[32m+[m[32mBefore enabling public deployment verification:[m
+[32m+[m
+[32m+[m[32m1. Import the starter catalog in the Web service environment:[m
+[32m+[m
+[32m+[m[32m   ```sh[m
+[32m+[m[32m   flask --app web_app.app import-places[m
+[32m+[m[32m   ```[m
+[32m+[m
+[32m+[m[32m2. Generate and save a demo walk containing Three Lives & Company.[m
+[32m+[m[32m3. Set `NORTHFLANK_SMOKE_SHARE_PATH` to its saved `/itineraries/<uuid>` path.[m
+[32m+[m
+[32m+[m[32mThe deployment script updates existing application services. Initial service creation, runtime configuration, and data initialization are deployment prerequisites.[m
+[32m+[m
+[32m+[m[32m### GitHub Actions configuration[m
+[32m+[m
+[32m+[m[32mConfigure these repository settings under **Settings → Secrets and variables → Actions**:[m
+[32m+[m
+[32m+[m[32m| Type | Name | Purpose |[m
+[32m+[m[32m| --- | --- | --- |[m
+[32m+[m[32m| Variable | `DOCKERHUB_USERNAME` | Account used to publish Docker images. |[m
+[32m+[m[32m| Secret | `DOCKERHUB_TOKEN` | Token with permission to push the images. |[m
+[32m+[m[32m| Variable | `DOCKERHUB_NAMESPACE` | Image namespace; defaults to `DOCKERHUB_USERNAME`. |[m
+[32m+[m[32m| Variable | `NORTHFLANK_PROJECT_ID` | Existing Northflank project identifier. |[m
+[32m+[m[32m| Variable | `NORTHFLANK_SITE_URL` | Public HTTPS base URL of the Web service. |[m
+[32m+[m[32m| Secret | `NORTHFLANK_API_TOKEN` | Token with permission to update the deployment services. |[m
+[32m+[m[32m| Variable | `NORTHFLANK_SMOKE_SHARE_PATH` | Existing saved itinerary path used for persistence verification. |[m
+[32m+[m
+[32m+[m[32mThe workflow provides `RELEASE_SHA` and `GH_TOKEN` automatically.[m
+[32m+[m
+[32m+[m[32mFor a new deployment, configure your own saved itinerary path. The workflow's default points to the team's existing demo record.[m
+[32m+[m
+[32m+[m[32mAfter deploying, the script checks:[m
+[32m+[m
+[32m+[m[32m- Web service health.[m
+[32m+[m[32m- The public place catalog and demo bookstore.[m
+[32m+[m[32m- Generation of a three- or four-stop itinerary.[m
+[32m+[m[32m- The existing saved itinerary through its API and public page.[m
+[32m+[m
+[32m+[m[32mThe workflow also supports manual execution from **Actions → Deploy to Northflank → Run workflow** on `main`, once both image builds have succeeded.[m
+[32m+[m
+[32m+[m[32m### DigitalOcean deployment files[m
+ [m
+[31m-On a successful push build, each workflow publishes its image tagged with the full `main` commit SHA. The [deployment workflow](.github/workflows/deploy-digitalocean.yml) waits for both images before deploying them together and checking the public route API.[m
+[32m+[m[32mThe [manual DigitalOcean guide](docs/digitalocean-deploy.md), [production Compose configuration](compose.production.yaml), and [deployment shell script](scripts/deploy.sh) remain available.[m
+ [m
+[31m-1. For image publishing, set the GitHub Actions variable `DOCKERHUB_USERNAME` and secret `DOCKERHUB_TOKEN` for an account with push access. Set `DOCKERHUB_NAMESPACE` to `yuyangding112` if the login differs from the team namespace.[m
+[31m-2. On the Droplet, copy [`.env.production.example`](.env.production.example) to `.env.production`. Set `DOCKERHUB_NAMESPACE=yuyangding112` and use the output of `openssl rand -hex 32` for `SECRET_KEY`. Keep the file private and reuse it across releases.[m
+[31m-3. Follow the [DigitalOcean setup guide](docs/digitalocean-deploy.md) for HTTPS, the first deployment, and the initial data import. Then configure the [GitHub Actions deployment settings](docs/digitalocean-automation.md) for automatic releases.[m
+[32m+[m[32mThe current automated release workflow uses Northflank.[m
+\ No newline at end of file[m
