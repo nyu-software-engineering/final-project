@@ -2,10 +2,12 @@
 
 import argparse
 import json
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import Browser, Page, expect, sync_playwright
 
 BOOKSTORE_ID = "bookstore"
+START_COORDINATES = "40.7308,-73.9973"
 TIME_LIMIT = 90
 INITIAL_BUDGET = 1500
 UPDATED_BUDGET = 500
@@ -32,6 +34,24 @@ def expect_visible_itinerary(page: Page, itinerary):
             for stop in itinerary["stops"]
         ]
     )
+
+    origin = START_COORDINATES
+    for index, stop in enumerate(itinerary["stops"]):
+        place = stop["place"]
+        destination = ",".join(str(coordinate) for coordinate in place["coordinates"])
+        directions = page.locator("#stops > li").nth(index).get_by_role(
+            "link", name=f"Walking directions to {place['name']}", exact=True
+        )
+        expect(directions).to_be_visible()
+        url = urlsplit(directions.get_attribute("href"))
+        assert (url.scheme, url.netloc, url.path) == ("https", "www.google.com", "/maps/dir/")
+        assert parse_qs(url.query) == {
+            "api": ["1"],
+            "origin": [origin],
+            "destination": [destination],
+            "travelmode": ["walking"],
+        }, f"Wrong walking directions for {place['name']}."
+        origin = destination
 
 
 def check_download(page: Page, itinerary):

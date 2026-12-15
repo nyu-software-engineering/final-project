@@ -31,6 +31,13 @@
       {% include "_walk_map.html" %}
       <ol id="stops">
         {% for stop in itinerary.stops %}
+          {% set origin = start if loop.first else loop.previtem.place.coordinates %}
+          {% set directions = {
+            'api': '1',
+            'origin': origin | join(','),
+            'destination': stop.place.coordinates | join(','),
+            'travelmode': 'walking'
+          } %}
           <li data-coordinates='{{ stop.place.coordinates | tojson }}'
               {% if stop.place.id == itinerary.get("locked_place_id") %}class="must-visit"{% endif %}>
             <h3>{{ stop.place.name }}</h3>
@@ -39,6 +46,10 @@
               {{ stop.place.visit_minutes }} min visit ·
               {{ dollars(stop.place.cost_cents) }}
             </p>
+            <a class="walking-directions"
+               href="https://www.google.com/maps/dir/?{{ directions | urlencode }}"
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Walking directions to {{ stop.place.name }}">Walking directions</a>
           </li>
         {% endfor %}
       </ol>

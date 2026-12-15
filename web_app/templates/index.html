@@ -17,6 +17,7 @@
     </header>
 
     <form id="trip-form"
+          data-start='{{ start | tojson }}'
           data-generate-url="{{ url_for('generate_itinerary') }}"
           data-places-url="{{ url_for('list_places') }}">
       <label for="minutes">Available time (minutes)</label>
