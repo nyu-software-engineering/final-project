@@ -37,11 +37,31 @@ services:
         - action: sync+restart
           path: game-engine/app.py
           target: /app/app.py
-          intial_sync: true
+          initial_sync: true
         - action: rebuild
           path: game-engine/requirements.txt
           target: /app/requirements.txt
-        
+
+  arena:
+    build: arena
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - MONGO_DBNAME=poker_arena
+      - ENGINE_URL=http://engine:5001
+    depends_on:
+      mongo:
+        condition: service_healthy
+      engine:
+        condition: service_started
+    restart: unless-stopped
+    develop:
+      watch:
+        - action: sync+restart
+          path: arena/arena
+          target: /app/arena
+        - action: rebuild
+          path: arena/requirements.txt
+          target: /app/requirements.txt
   mongo:
     image: mongo:9
     # command: --quiet
