@@ -12,12 +12,13 @@ function updateMicrophoneHUD() {
     const level = Math.max(0, Math.min(100, volumeLevel));
     const meter = document.getElementById("volume-meter");
     const status = document.getElementById("voice-status");
+    const voiceState = getVoiceState();
 
     meter.value = level;
 
-    if (level >= 35) {
+    if (voiceState === "jump") {
         status.textContent = "Loud voice - jump";
-    } else if (level >= 10) {
+    } else if (voiceState === "walk") {
         status.textContent = "Speaking - walk";
     } else {
         status.textContent = "Quiet - idle";

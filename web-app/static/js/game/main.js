@@ -73,9 +73,12 @@ function update() {
     }
 
     const body = this.player.body;
-    const loud = volumeLevel >= 35;
+    const voiceState = getVoiceState();
 
-    const walk = this.cursors.right.isDown || volumeLevel >= 10;
+    const loud = voiceState === "jump";
+
+    const walk = this.cursors.right.isDown ||
+        voiceState === "walk" || loud;
 
     const jump = Phaser.Input.Keyboard.JustDown(
         this.cursors.space

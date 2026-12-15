@@ -2,9 +2,41 @@ let audioContext;
 let microphone;
 let volumeInterval;
 let volumeLevel = 0;
+let microphoneSensitivity = 50;
 
 const micButton = document.getElementById("mic-button");
 const volumeDisplay = document.getElementById("volume");
+
+const sensitivitySlider = document.getElementById("sensitivity-slider");
+const sensitivityDisplay = document.getElementById("sensitivity-value");
+
+sensitivitySlider.addEventListener("input", () => {
+    microphoneSensitivity = Number(sensitivitySlider.value);
+    sensitivityDisplay.textContent = microphoneSensitivity;
+});
+
+function getVoiceThresholds() {
+    const factor = 1.75 - microphoneSensitivity * 0.015;
+
+    return {
+        walk: 10 * factor,
+        jump: 35 * factor
+    };
+}
+
+function getVoiceState() {
+    const thresholds = getVoiceThresholds();
+
+    if (volumeLevel >= thresholds.jump) {
+        return "jump";
+    }
+
+    if (volumeLevel >= thresholds.walk) {
+        return "walk";
+    }
+
+    return "idle";
+}
 
 async function startMicrophone() {
     microphone = await navigator.mediaDevices.getUserMedia({
