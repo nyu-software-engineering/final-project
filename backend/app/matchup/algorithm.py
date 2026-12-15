@@ -33,3 +33,54 @@ def initialize_game(movies, total_rounds=TOTAL_ROUNDS):
         "total_rounds": total_rounds,
         "completed": False,
     }
+
+
+# your session manager will need to use this risha
+def get_current_matchup(state):
+    """Return the two movies in the current round."""
+
+    if state["completed"]:
+        return None
+
+    return [
+        state["winner_id"],
+        state["challenger_id"],
+    ]
+
+
+# now the actual algorithm for single player
+def record_choice(state, selected_movie_id):
+    """Record the player's choice and then go to the next round."""
+
+    # Make sure the game is still going
+    if state["completed"]:
+        raise ValueError("Game is already completed")
+
+    winner = state["winner_id"]
+    challenger = state["challenger_id"]
+
+    # Figure out which movie lost
+    if selected_movie_id == winner:
+        loser = challenger
+    else:
+        loser = winner
+
+    # store the winner
+    state["winner_id"] = selected_movie_id
+
+    # we have to store the movies that weren't chosen too, so that we don't show it
+    state["eliminated_ids"].append(loser)
+
+    # we also have to keep track of how many rounds we are already at
+    # can increment a counter, but must check when it's at TOTAL_ROUNDS
+    state["rounds_completed"] += 1
+
+    # Check if we have reached the final round
+    if state["rounds_completed"] == state["total_rounds"]:
+        state["completed"] = True
+        state["challenger_id"] = None
+    else:
+        # get the next movie
+        state["challenger_id"] = state["remaining_ids"].pop(0)
+
+    return state
