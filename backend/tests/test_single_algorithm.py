@@ -7,20 +7,7 @@ from app.matchup.algorithm import (
     get_current_matchup,
     record_choice,
 )
-
-
-# from seths tests so helpful
-def make_movie(tmdb_id, title=None):
-    """Build a movie in the app's shape."""
-    return {
-        "tmdb_id": tmdb_id,
-        "title": title or f"Movie {tmdb_id}",
-        "overview": "A movie.",
-        "poster_url": None,
-        "release_year": 2010,
-        "rating": 7.0,
-        "genre_ids": [27],
-    }
+from tests.test_movies_repository import make_movie
 
 
 @pytest.fixture(name="movies")
@@ -36,7 +23,7 @@ def test_initialize_game(movies):
     assert state["winner_id"] == 1
     assert state["challenger_id"] == 2
     assert state["remaining_ids"] == list(range(3, 22))
-    assert state["eliminated_ids"] == []
+    assert not state["eliminated_ids"]
     assert state["rounds_completed"] == 0
     assert state["total_rounds"] == 20
     assert state["completed"] is False
@@ -93,7 +80,7 @@ def test_complete_game(movies):
     assert state["rounds_completed"] == 20
     assert state["winner_id"] == 1
     assert state["challenger_id"] is None
-    assert state["remaining_ids"] == []
+    assert not state["remaining_ids"]
     assert state["eliminated_ids"] == list(range(2, 22))
     assert get_current_matchup(state) is None
 
