@@ -289,3 +289,66 @@ Pylint initially reported E0401 for the three test modules (8.30/10).
 Running from the repository root with `PYTHONPATH="$PWD"` matched pytest's
 import path and yielded 10.00/10 without suppressing diagnostics or changing
 application code. Authentication and trivia backend integration remain pending.
+
+## 2026-12-14 — Game session model
+
+Sally Hegab (`sallyhegab`) directed Codex to start PR 1 with standalone
+session logic. MongoDB persistence follows in PR 1. Leaderboard and player
+history with statistics are separate PRs 2 and 3.
+
+Use a UUID per game and UTC timestamps. Each engine turn needs a stable
+ID within its game so retries can be rejected even when questions recur.
+Derive total score and completed turns from immutable turn records. Accept
+integer awards and leave scoring and completion decisions to the engine.
+A lock protects updates to one in-memory instance. Persistence will need
+atomic checks across processes.
+
+Seven unit tests passed. Python 3.10 trace reported 100% line coverage for
+backend.game_sessions. Black passed and Pylint scored 10.00/10.
+
+## 2026-12-14 — MongoDB session repository
+
+Sally Hegab asked Codex to isolate persistence behind an injected MongoDB
+collection. Insert fresh games with the session UUID as _id. Append each
+validated Turn and increment counters in one conditional update. Require an
+active game and an unused turn ID. Completion uses the server clock and
+only matches active games. A failed match raises SessionConflict without
+retrying or inserting. These checks apply to writes through the repository.
+
+The backend uses standard-library mocks for now. PyMongo 4.10.1 is available
+locally under Python 3.10. No dependency files changed. All 15 backend tests
+passed with 100% trace line coverage for both modules. Black passed and
+Pylint scored 10.00/10. Live MongoDB integration remains untested.
+
+## 2026-12-14 — Player session endpoints
+
+Sally Hegab directed Codex to add game creation and state retrieval only.
+A Flask Blueprint accepts a repository and a trusted identity callback that
+runs on each request. The host app must register it when auth is available.
+POST /api/sessions accepts an empty body or an empty JSON object. GET
+/api/sessions/<session_id> scopes MongoDB reads to the authenticated player
+and returns the same 404 for missing and foreign games. Award and completion
+writes remain internal to the engine. The frontend preview is unchanged.
+
+All 21 backend tests passed using Python 3.10, a mock collection and a
+test identity provider. Trace reported 100% line coverage across the three
+session modules. Black passed and Pylint scored 10.00/10.
+
+## 2026-12-14 — Session dependencies and verification
+
+Sally Hegab requested backend setup and integration documentation. The
+backend requirements match the frontend Flask range and use PyMongo 4.x
+starting at 4.10. The guide uses standard-library unittest and trace.
+
+Sally independently reported 21 passing tests with 100% coverage and eight
+passing checks against a separate MongoDB container covering creation,
+awards, duplicate turns, concurrent submissions, ownership, completion
+and counters. Codex reran the 21 automated tests with 100% line coverage
+and verified the documented Blueprint registration with a mock collection.
+
+## 2026-12-14 — One session update path
+
+Sally Hegab approved removing GameSession to avoid competing in-memory
+and database updates. create_session now returns an immutable SessionState
+directly. The repository owns awards and completion. Codex verified creation
+and retrieval with a mock collection. Sally deferred test migration.
