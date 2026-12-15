@@ -1,94 +1,150 @@
 """Web app serves the game pages. Game data comes from the game-logic API"""
 
-import importlib
 import os
 import secrets
-import sys
-from pathlib import Path
+import requests
 
-from flask import Flask, flash, jsonify, redirect, render_template, session, url_for
-
-# Share the pure game rules with the standalone web server.
-GAME_LOGIC = Path(__file__).resolve().parents[1] / "game-logic"
-sys.path.insert(0, str(GAME_LOGIC))
-try:
-    rules = importlib.import_module("rules")
-finally:
-    sys.path.pop(0)
+from flask import (
+    Flask,
+    flash,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_bytes(32)
-app.config.from_pyfile(str(GAME_LOGIC / "config.py"))
 app.config["GAME_API_URL"] = os.environ.get("GAME_API_URL", "http://localhost:5001")
+
+
+def api_get(path):
+    """Retrieve data from the game API"""
+    response = requests.get(
+        f"{app.config['GAME_API_URL']}{path}",
+        timeout=5,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def api_post(path, body=None):
+    """Send an action to the game API"""
+    response = requests.post(
+        f"{app.config['GAME_API_URL']}{path}",
+        json=body,
+        timeout=5,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def create_game():
+    """Create a saved game and store its ID in the session"""
+    state = api_post("/games")
+    session.clear()
+    session["game_id"] = state["id"]
+    return state
+
+
+def current_game():
+    """Retrieve the current saved game or create a new one"""
+    game_id = session.get("game_id")
+    if game_id:
+        try:
+            return api_get(f"/games/{game_id}")
+        except requests.exceptions.HTTPError as error:
+            if error.response is None or error.response.status_code != 404:
+                raise
+    return create_game()
 
 
 @app.route("/")
 def home():
     """Show the current farm, starting with empty plots."""
-    if "plots" not in session:
-        for key, value in rules.new_game().items():
-            session.setdefault(key, value)
-    return render_template("index.html", **dict(session))
+    state = current_game()
+    config = api_get("/rules")
+    return render_template("index.html", config=config, **state)
 
 
 @app.post("/new-game")
 def new_game():
     """Replace the current farm with a fresh game."""
-    session.clear()
-    session.update(rules.new_game())
+    create_game()
     return redirect(url_for("home"), code=303)
 
 
 @app.post("/plant/<int:row>/<int:col>")
 def plant(row, col):
     """Apply one planting action to the player's farm."""
-    return apply_action(rules.plant, row, col)
+    return apply_action("action", {"type": "plant", "row": row, "col": col})
 
 
 @app.post("/harvest/<int:row>/<int:col>")
 def harvest(row, col):
     """Collect a ripe crop and its rewards."""
-    return apply_action(rules.harvest, row, col)
+    return apply_action("action", {"type": "harvest", "row": row, "col": col})
 
 
 @app.post("/swat/<int:row>/<int:col>")
 def swat(row, col):
     """Remove a bug from the selected plot."""
-    return apply_action(rules.swat, row, col)
+    return apply_action("action", {"type": "swat", "row": row, "col": col})
 
 
-def apply_action(action, row, col):
+def apply_action(action, body=None):
     """Keep the current farm unchanged when an action fails."""
-    state = dict(session) if "plots" in session else rules.new_game()
+    game_id = session.get("game_id")
+    if not game_id:
+        return redirect(url_for("home"), code=303)
     try:
-        session.update(action(state, row, col))
-    except rules.GameError as error:
-        flash(str(error))
+        api_post(f"/games/{game_id}/{action}", body)
+    except requests.exceptions.HTTPError as error:
+        if error.response is None or error.response.status_code != 400:
+            raise
+        flash(error.response.json()["error"])
     return redirect(url_for("home"), code=303)
 
 
 @app.post("/end-day")
 def end_day():
     """Advance the farm by one day. Ending the last day finishes the season"""
-    state = dict(session) if "plots" in session else {**rules.new_game(), **session}
-    try:
-        session.update(rules.end_day(state))
-    except rules.GameError as error:
-        flash(str(error))
-    return redirect(url_for("home"), code=303)
+    return apply_action("end-day")
+
+
+@app.post("/initials")
+def submit_initials():
+    """Submit the player's initials after the season ends"""
+    return apply_action("initials", {"initials": request.form.get("initials", "")})
+
+
+@app.errorhandler(requests.exceptions.RequestException)
+def handle_api_error(_error):
+    """Display an error when the game API is unavailable"""
+    return "Unable to connect to the game service. Please try again later.", 503
 
 
 @app.route("/leaderboard")
 def leaderboard():
-    """Display the leaderboard with sample scores."""
-    scores = [
-        {"player": "ABC", "score": 350},
-        {"player": "CAT", "score": 420},
-        {"player": "IVY", "score": 290},
-        {"player": "CRB", "score": 240},
-        {"player": "BUG", "score": 180},
-    ]
-    scores = sorted(scores, key=lambda entry: entry["score"], reverse=True)[:10]
+    """Display the top scores from the game API."""
+    try:
+        response = requests.get(
+            f"{app.config['GAME_API_URL']}/leaderboard",
+            timeout=5,
+        )
+        response.raise_for_status()
+        scores = response.json()["scores"]
+    except requests.exceptions.RequestException:
+        return (
+            render_template(
+                "leaderboard.html",
+                scores=[],
+                error="Unable to load leaderboard. Please try again later.",
+            ),
+            503,
+        )
     return render_template("leaderboard.html", scores=scores)
 
 
