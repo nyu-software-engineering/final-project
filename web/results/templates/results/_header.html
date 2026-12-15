@@ -1,6 +1,6 @@
 <link rel="stylesheet" href="{{ url_for('results.static', filename='results.css') }}">
 <nav class="rs-tabs">
-  {% for href, name, label in [("/", "home", "Home"), (url_for('results.leaderboard'), "leaderboard", "Leaderboard"), (url_for('results.head_to_head'), "head_to_head", "Head-to-head"), (url_for('results.matches'), "matches", "Matches")] %}
+  {% for href, name, label in [("/", "home", "Home"), ("/bots", "bots", "Bots"), ("/bots/new", "build", "Build a bot"), (url_for('results.leaderboard'), "leaderboard", "Leaderboard"), (url_for('results.head_to_head'), "head_to_head", "Head-to-head"), (url_for('results.matches'), "matches", "Matches")] %}
   <a class="rs-tab{% if active == name %} is-active{% endif %}" href="{{ href }}">{{ label }}</a>
   {% endfor %}
 </nav>

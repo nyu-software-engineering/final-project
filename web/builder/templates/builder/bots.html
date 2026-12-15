@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Bots{% endblock %}
+{% block content %}
+{% include "results/_header.html" %}
+<section class="rs-page">
+  <div class="rs-hero">
+    <h1>Bots</h1>
+    <p>Every bot anyone has built. New bots start at 1200 Elo.</p>
+    <a class="rs-button" href="{{ url_for('builder.new_bot') }}">Build a bot</a>
+  </div>
+  {% if rows %}
+  <table class="rs-table">
+    <tr><th>Name</th><th>Owner</th><th class="rs-num">Elo</th><th class="rs-num">Matches</th></tr>
+    {% for row in rows %}
+    <tr>
+      <td><a href="{{ url_for('builder.bot_detail', bot_id=row.id) }}">{{ row.name }}</a></td>
+      <td>{{ row.owner }}</td>
+      <td class="rs-num">{{ row.elo }}</td>
+      <td class="rs-num">{{ row.matches }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="rs-center rs-muted">No bots yet. Build the first one.</p>
+  {% endif %}
+</section>
+{% endblock %}
