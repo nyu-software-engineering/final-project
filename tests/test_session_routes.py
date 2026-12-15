@@ -1,5 +1,6 @@
 """Exercise session HTTP requests with the real repository and a mock collection."""
 
+from datetime import datetime, timezone
 from unittest import TestCase
 from unittest.mock import Mock
 
@@ -16,7 +17,7 @@ class SessionRouteTests(TestCase):
     def setUp(self):
         app = Flask(__name__)
         app.testing = True
-        self.collection = Mock(spec_set=["find_one", "insert_one"])
+        self.collection = Mock(spec_set=["find", "find_one", "insert_one"])
         self.identity = Mock(return_value="alice")
         app.register_blueprint(
             create_session_blueprint(SessionRepository(self.collection), self.identity)
@@ -25,6 +26,124 @@ class SessionRouteTests(TestCase):
         self.path = "/api/sessions"
         self.game_id = create_session("alice").session_id
         self.url = f"{self.path}/{self.game_id}"
+
+    def test_history(self):
+        """Query only the authenticated player's finished games and expose summaries."""
+        self.collection.find.return_value = iter(
+            [
+                {
+                    "_id": "new",
+                    "total_score": 0,
+                    "completed_at": datetime(2026, 12, 2),
+                },
+                {
+                    "_id": "old",
+                    "total_score": 12,
+                    "completed_at": datetime(2026, 12, 1, tzinfo=timezone.utc),
+                },
+            ]
+        )
+        response = self.client.get(
+            f"{self.path}/history", headers={"X-User-ID": "mallory"}
+        )
+        self.collection.find.assert_called_once_with(
+            {"user_id": "alice", "status": "completed", "completed_at": {"$ne": None}},
+            {"_id": 1, "total_score": 1, "completed_at": 1},
+            sort=[("completed_at", -1), ("_id", 1)],
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.cache_control.no_store)
+        self.assertEqual(
+            response.json,
+            [
+                {
+                    "session_id": "new",
+                    "total_score": 0,
+                    "completed_at": "2026-12-02T00:00:00+00:00",
+                },
+                {
+                    "session_id": "old",
+                    "total_score": 12,
+                    "completed_at": "2026-12-01T00:00:00+00:00",
+                },
+            ],
+        )
+
+    def test_history_rejects_anonymous_and_owner_override(self):
+        """Reject anonymous and scoped requests before querying storage."""
+        url = f"{self.path}/history"
+        self.identity.return_value = None
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.identity.return_value = "bob"
+        self.assertEqual(self.client.get(url + "?user_id=alice").status_code, 400)
+        self.collection.find.assert_not_called()
+
+    def _seed_history(self):
+        """Apply equality and $ne filters to a shared set of session documents."""
+        game = {
+            "_id": "alice-done",
+            "user_id": "alice",
+            "status": "completed",
+            "completed_at": datetime(2026, 12, 1),
+            "total_score": 12,
+        }
+        games = [
+            game,
+            dict(game, _id="playing", status="active", completed_at=None),
+            dict(game, _id="missing-date", completed_at=None),
+            dict(game, _id="still-active", status="active"),
+            dict(game, _id="bob-done", user_id="bob", total_score=45),
+        ]
+
+        def find(query, *_args, **_kwargs):
+            return [
+                row
+                for row in games
+                if all(
+                    (
+                        row[key] != value["$ne"]
+                        if isinstance(value, dict)
+                        else row[key] == value
+                    )
+                    for key, value in query.items()
+                )
+            ]
+
+        self.collection.find.side_effect = find
+
+    def test_history_excludes_unfinished_games(self):
+        """Require both completed status and a completion timestamp."""
+        self._seed_history()
+        response = self.client.get(f"{self.path}/history")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([row["session_id"] for row in response.json], ["alice-done"])
+
+    def test_history_empty_for_new_player(self):
+        """Other players' completed games do not populate a new player's history."""
+        self._seed_history()
+        self.identity.return_value = "cam"
+        response = self.client.get(f"{self.path}/history")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, [])
+
+    def test_history_is_private_across_requests(self):
+        """Switch accounts on the same client and try spoofing the previous owner."""
+        self._seed_history()
+        url = f"{self.path}/history"
+        self.assertEqual(self.client.get(url).json[0]["session_id"], "alice-done")
+        self.identity.return_value = "bob"
+        response = self.client.get(url, headers={"X-User-ID": "alice"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json,
+            [
+                {
+                    "session_id": "bob-done",
+                    "total_score": 45,
+                    "completed_at": "2026-12-01T00:00:00+00:00",
+                }
+            ],
+        )
 
     def test_start_and_read_progress(self):
         """Follow the creation URL and load an engine award from storage."""

@@ -22,6 +22,11 @@ def _active(session_id: str) -> dict:
     return {"_id": session_id, "status": "active", "completed_at": None}
 
 
+def _completed_games(owner_id: str) -> dict:
+    validate_id(owner_id)
+    return {"user_id": owner_id, "status": "completed", "completed_at": {"$ne": None}}
+
+
 class SessionRepository:
     """Use acknowledged writes and conditional updates without upserts."""
 
@@ -67,6 +72,42 @@ class SessionRepository:
             turns=tuple(Turn(**turn) for turn in document["turns"]),
             completed_at=_utc(end) if end is not None else None,
         )
+
+    def history(self, owner_id: str) -> list[dict]:
+        """Return completed games newest first, breaking timestamp ties by ID."""
+        games = self._collection.find(
+            _completed_games(owner_id),
+            {"_id": 1, "total_score": 1, "completed_at": 1},
+            sort=[("completed_at", -1), ("_id", 1)],
+        )
+        return [
+            {
+                "session_id": game["_id"],
+                "total_score": game["total_score"],
+                "completed_at": _utc(game["completed_at"]).isoformat(),
+            }
+            for game in games
+        ]
+
+    def stats(self, owner_id: str) -> dict:
+        """Summarize final scores in one pass over the player's games."""
+        games = self._collection.find(
+            _completed_games(owner_id), {"_id": 0, "total_score": 1}
+        )
+        count = total = highest = 0
+        for game in games:
+            score = game["total_score"]
+            if count == 0 or score > highest:
+                highest = score
+            count += 1
+            total += score
+
+        return {
+            "total_games_played": count,
+            "highest_score": highest,
+            "average_score": total / count if count else 0,
+            "total_points_earned": total,
+        }
 
     def leaderboard(self) -> list[dict]:
         """Rank each player's best completed score, sharing ranks on ties."""

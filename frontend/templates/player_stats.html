@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Player stats · Digital Descent</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='leaderboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='player_stats.css') }}">
+  <script defer src="{{ url_for('static', filename='player_stats.js') }}"></script>
+</head>
+<body>
+<main class="scores">
+  <div class="board left" aria-hidden="true"></div>
+  <div class="board right" aria-hidden="true"></div>
+  <article>
+    <a href="{{ url_for('hardware') }}">← Back to game</a>
+    <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
+    <div class="panel">
+      <small>Digital Descent</small>
+      <h1>Player stats</h1>
+      <p role="status">Loading your stats…</p>
+      <button type="button" hidden>Try again</button>
+      <dl>
+        <div><dt>Games played</dt><dd id="total_games_played">—</dd></div>
+        <div><dt>High score</dt><dd id="highest_score">—</dd></div>
+        <div><dt>Average score</dt><dd id="average_score">—</dd></div>
+        <div><dt>Total points</dt><dd id="total_points_earned">—</dd></div>
+      </dl>
+      <h2>Game history</h2>
+      <table hidden aria-label="Game history">
+        <thead><tr><th>Game</th><th>Completed</th><th>Score</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+</main>
+</body>
+</html>

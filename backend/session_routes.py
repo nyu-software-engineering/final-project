@@ -59,6 +59,16 @@ def create_session_blueprint(
         response.headers["Location"] = url_for(".get_game", session_id=state.session_id)
         return response, 201
 
+    @routes.get("/history")
+    def history():
+        """List the signed-in player's completed games."""
+        return jsonify(repository.history(g.session_player_id))
+
+    @routes.get("/stats")
+    def stats():
+        """Return the signed-in player's completed game statistics."""
+        return jsonify(repository.stats(g.session_player_id))
+
     @routes.get("/leaderboard")
     def leaderboard():
         return jsonify(repository.leaderboard())
