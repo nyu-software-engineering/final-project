@@ -13,7 +13,16 @@ TIMEOUT_SECONDS = 5
 
 
 class BackendError(Exception):
-    """The backend could not be reached or returned an error."""
+    """The backend could not be reached or returned an error.
+
+    ``status_code`` is the backend's HTTP status (None if it couldn't be
+    reached) and ``message`` is the backend's own ``"error"`` text, if any.
+    """
+
+    def __init__(self, text, status_code=None, message=None):
+        super().__init__(text)
+        self.status_code = status_code
+        self.message = message
 
 
 def _get(path):
@@ -36,6 +45,15 @@ class NotSignedIn(BackendError):
     """The user has no valid login token (missing or expired)."""
 
 
+def _error_message(response):
+    """Return the backend's ``{"error": ...}`` text, or None."""
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    return body.get("error") if isinstance(body, dict) else None
+
+
 def _request(method, path, json=None):
     """Send an authenticated request to the backend.
 
@@ -56,7 +74,11 @@ def _request(method, path, json=None):
         auth_state.sign_out()
         raise NotSignedIn("Sign in required")
     if response.status_code >= 400:
-        raise BackendError(f"Backend returned HTTP {response.status_code}")
+        raise BackendError(
+            f"Backend returned HTTP {response.status_code}",
+            status_code=response.status_code,
+            message=_error_message(response),
+        )
     if response.status_code == 204 or not response.content:
         return None
     return response.json()
@@ -75,3 +97,86 @@ def add_watched(tmdb_id):
 def remove_watched(tmdb_id):
     """Remove a movie from the signed-in user's watched list."""
     _request("DELETE", f"/profile/watched/{int(tmdb_id)}")
+
+
+# ---------------------------------------------------------------------------
+# Multiplayer rooms (backend: app/sessions/routes.py)
+#
+# A room looks like:
+#   {
+#       "join_code": "K7Q2MX",
+#       "room_name": "Friday movie night",
+#       "genre_ids": [35],
+#       "movie_ids": [...],
+#       "status": "lobby" | "playing",
+#       "host_id": "<participant id>",
+#       "participants": [
+#           {"id": "...", "name": "Alex", "is_host": True, "finished": False},
+#       ],
+#   }
+# ---------------------------------------------------------------------------
+
+
+class RoomError(BackendError):
+    """The backend refused a room request; ``message`` says why."""
+
+
+class RoomNotFound(RoomError):
+    """No room has that join code."""
+
+
+class RoomClosed(RoomError):
+    """The game already started, so no one else can join."""
+
+
+_ROOM_ERRORS = {400: RoomError, 403: RoomError, 404: RoomNotFound, 409: RoomClosed}
+
+
+def _room_request(method, path, json=None):
+    """Call a ``/rooms`` route, turning refusals into room errors."""
+    try:
+        return _request(method, path, json=json)
+    except BackendError as error:
+        room_error = _ROOM_ERRORS.get(error.status_code)
+        if room_error is None:
+            raise
+        raise room_error(
+            str(error), status_code=error.status_code, message=error.message
+        ) from error
+
+
+def create_room(room_name, genre_ids, host_name):
+    """Create a room with the host in it.
+
+    Returns ``(room, host_participant_id)``.
+    """
+    body = _room_request(
+        "POST",
+        "/rooms",
+        json={"room_name": room_name, "genre_ids": genre_ids, "name": host_name},
+    )
+    return body["room"], body["participant_id"]
+
+
+def get_room(join_code):
+    """Return the room for a join code. Raises ``RoomNotFound``."""
+    return _room_request("GET", f"/rooms/{join_code}")["room"]
+
+
+def join_room(join_code, name):
+    """Add a player to a room. Returns ``(room, participant_id)``.
+
+    Raises ``RoomNotFound`` or ``RoomClosed``.
+    """
+    body = _room_request("POST", f"/rooms/{join_code}/join", json={"name": name})
+    return body["room"], body["participant_id"]
+
+
+def start_room(join_code, participant_id):
+    """Host starts the game for everyone. Returns the updated room."""
+    body = _room_request(
+        "POST",
+        f"/rooms/{join_code}/start",
+        json={"participant_id": participant_id},
+    )
+    return body["room"]
