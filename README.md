@@ -37,10 +37,10 @@ The system is three containers that talk to each other:
 
 ## Team
 
-<!-- TODO: fill in the GitHub usernames -->
-- [Angelina](https://github.com/USERNAME)
-- [Anthony](https://github.com/USERNAME)
-- [Daran Tung](https://github.com/USERNAME)
+
+- [Angelina](https://github.com/ange285)
+- [Anthony](https://github.com/aw4580)
+- [Daran Tung](https://github.com/slvrtngd)
 - [Sara Herschmann](https://github.com/saramhersch)
 - [Tristan](https://github.com/Trisolis)
 
