@@ -15,6 +15,7 @@ JUMP_SAFETY_MARGIN = 15
 
 HAZARD_WIDTH = 28
 HAZARD_HEIGHT = 30
+BANANA_SIZE = 28
 
 
 def _collision_edges(platform: dict) -> tuple[float, float]:
@@ -72,6 +73,31 @@ def _generate_hazards(rng: random.Random, platforms: list[dict]) -> list[dict]:
     return hazards
 
 
+def _generate_bananas(rng: random.Random, platforms: list[dict]) -> list[dict]:
+    """Place two reachable bananas in safe areas of each platform."""
+    bananas = []
+
+    for platform_index, platform in enumerate(platforms, start=1):
+        for banana_index, direction in enumerate((-1, 1), start=1):
+            # Place bananas on opposite sides of the platform center.
+            # Obstacles occupy the center area, so these positions
+            # provide separation from hazards and platform edges.
+            offset = direction * (platform["w"] // 4)
+            jitter = rng.randint(-10, 10)
+
+            bananas.append(
+                {
+                    "id": f"banana-{platform_index}-{banana_index}",
+                    "x": platform["x"] + offset + jitter,
+                    "y": platform["y"] - PLATFORM_HEIGHT // 2 - 24,
+                    "w": BANANA_SIZE,
+                    "h": BANANA_SIZE,
+                }
+            )
+
+    return bananas
+
+
 def generate_level(seed: int) -> dict:
     """Generate a reproducible level with reachable platforms and hazards."""
     if (
@@ -105,6 +131,7 @@ def generate_level(seed: int) -> dict:
     _check_reachability(platforms)
 
     hazards = _generate_hazards(rng, platforms)
+    bananas = _generate_bananas(rng, platforms)
 
     first_platform = platforms[0]
     last_platform = platforms[-1]
@@ -121,5 +148,5 @@ def generate_level(seed: int) -> dict:
         },
         "platforms": platforms,
         "hazards": hazards,
-        "bananas": [],
+        "bananas": bananas,
     }
