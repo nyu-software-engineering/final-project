@@ -12,4 +12,16 @@ nav a {
 nav .nav-profile {
     margin-left: auto;
     margin-right: 0;
-}  
+}
+
+.tmdb-credit {
+    padding: 20px;
+    font-size: 0.8rem;
+    color: #666;
+    text-align: center;
+}
+
+.tmdb-logo {
+    height: 14px;
+    vertical-align: middle;
+}
