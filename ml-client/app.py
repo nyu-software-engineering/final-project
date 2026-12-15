@@ -19,7 +19,7 @@ app = Flask(__name__)
 app.config["MAX_IMAGE_BYTES"] = int(
     os.environ.get("MAX_IMAGE_BYTES", DEFAULT_MAX_IMAGE_BYTES)
 )
-# Reject oversized request bodies before they are read into memory.
+
 app.config["MAX_CONTENT_LENGTH"] = (
     app.config["MAX_IMAGE_BYTES"] + MULTIPART_OVERHEAD_BYTES
 )

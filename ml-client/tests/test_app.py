@@ -75,7 +75,6 @@ def test_invalid_image(client):
     }
 
 
-# --- Upload size validation ---
 
 def test_empty_image_rejected(client):
     with patch("app.classify_image") as mock_classify:
@@ -138,7 +137,6 @@ def test_stream_rewound_before_classification(client):
         assert response.status_code == 200
 
 
-# --- Processing time tracking ---
 
 def test_processing_time_is_measured_around_classification(client):
     calls = []
