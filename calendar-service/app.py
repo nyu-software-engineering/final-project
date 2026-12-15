@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request
 from gcal import build_gcal_link
+from validation import validate_links_request
 
 
 def create_app():
@@ -11,7 +12,13 @@ def create_app():
 
     @app.route("/links", methods=["POST"])
     def links():
-        data = request.get_json()
+        data = request.get_json(silent=True)
+
+        try:
+            validate_links_request(data)
+        except ValueError as err:
+            return jsonify({"error": str(err)}), 400
+
         assignments = data["assignments"]
         edit_url = data["edit_url"]
 
