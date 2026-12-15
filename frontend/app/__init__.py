@@ -19,6 +19,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
 
     from . import routes  # pylint: disable=import-outside-toplevel
+    from . import multiplayer  # pylint: disable=import-outside-toplevel
 
     app.register_blueprint(routes.bp)
+    app.register_blueprint(multiplayer.bp)
     return app
