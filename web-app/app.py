@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import pymongo
 import gridfs
 import requests
+import re
 from dotenv import load_dotenv
 from flask import Flask, abort, render_template, request, redirect, url_for, Response
 from bson.objectid import ObjectId
@@ -106,13 +107,24 @@ def logout():
 @flask_login.login_required
 def home():
     user_id = flask_login.current_user.id
+    search = request.args.get("search", "").strip()
 
-    images = list(db.images.find({"user_id": user_id}).sort("created_at", -1))
+    query = {"user_id": user_id}
+
+    if search:
+        pattern = re.escape(search)
+        query["$or"] = [
+            {"title": {"$regex": pattern, "$options": "i"}},
+            {"misc": {"$regex": pattern, "$options": "i"}}
+        ]
+
+    images = list(db.images.find(query).sort("created_at", -1))
 
     return render_template(
         "home.html",
         username=flask_login.current_user.username,
         images=images,
+        search=search,
     )
 
 @app.route("/add", methods=["POST"])
@@ -142,7 +154,7 @@ def add():
         "filename": file.filename,
         "file_id": file_id,
         "classification": label,
-        "confidence": round(float(score) * 100, 2),
+        "confidence": float(score),
     })
 
     return redirect(url_for("home"))
