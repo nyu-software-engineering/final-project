@@ -101,6 +101,7 @@
     <h1>Monkey Mayhem</h1>
 
     <button id="mic-button">Enable Microphone</button>
+    <button id="pause-button" disabled>Pause</button>
 
     
     <section class="game-hud" aria-label="Game statistics">
@@ -139,7 +140,7 @@
     <div id="game-container">
         <div id="game-over-overlay" hidden>
             <div class="game-over-panel">
-                <h2>GAME OVER</h2>
+                <h2 id="overlay-title">GAME OVER</h2>
 
                 <p id="game-over-reason"></p>
 
