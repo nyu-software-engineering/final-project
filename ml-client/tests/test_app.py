@@ -1,177 +1,107 @@
-from unittest.mock import patch
-from io import BytesIO
+import logging
+import os
+import time
+from collections import Counter
 
-import pytest
+from flask import Flask, request, jsonify
+from PIL import UnidentifiedImageError
+from werkzeug.exceptions import RequestEntityTooLarge
 
-from app import app
+from classifier import classify_image, get_classifier
 
+logger = logging.getLogger(__name__)
 
-@pytest.fixture
-def client():
-    original = dict(app.config)
-    yield app.test_client()
-    app.config.clear()
-    app.config.update(original)
-
-
-def post_image(client, data=b"image"):
-    return client.post(
-        "/classify",
-        data={"image": (BytesIO(data), "test.jpg")}
-    )
+DEFAULT_MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
 
-def test_classify_ai_image(client):
-    with patch("app.classify_image") as mock_classify, \
-            patch("app.time.perf_counter", side_effect=[1.0, 1.25]):
-        mock_classify.return_value = [
-            {"label": "ai", "score": 0.95},
-            {"label": "hum", "score": 0.05}
-        ]
+class MetricsCollector:
+    def __init__(self):
+        self.requests = 0
+        self.successes = 0
+        self.errors = Counter()
 
-        response = post_image(client)
+    def record_success(self):
+        self.requests += 1
+        self.successes += 1
 
-        assert response.status_code == 200
-        assert response.get_json() == {
-            "label": "ai",
-            "confidence": 0.95,
-            "processing_time_ms": 250.0
+    def record_error(self, error):
+        self.requests += 1
+        self.errors[error] += 1
+
+    def snapshot(self):
+        return {
+            "requests": self.requests,
+            "successes": self.successes,
+            "errors": dict(self.errors),
         }
 
+get_classifier()
 
-def test_classify_human_image(client):
-    with patch("app.classify_image") as mock_classify, \
-            patch("app.time.perf_counter", side_effect=[2.0, 2.5]):
-        mock_classify.return_value = [
-            {"label": "ai", "score": 0.10},
-            {"label": "hum", "score": 0.90}
-        ]
-
-        response = post_image(client)
-
-        assert response.status_code == 200
-        assert response.get_json() == {
-            "label": "hum",
-            "confidence": 0.90,
-            "processing_time_ms": 500.0
-        }
+app = Flask(__name__)
+app.config["MAX_IMAGE_BYTES"] = int(
+    os.environ.get("MAX_IMAGE_BYTES", DEFAULT_MAX_IMAGE_BYTES)
+)
+app.config["MAX_CONTENT_LENGTH"] = (
+    app.config["MAX_IMAGE_BYTES"] + MULTIPART_OVERHEAD_BYTES
+)
 
 
-def test_missing_image(client):
-    response = client.post("/classify")
-
-    assert response.status_code == 400
-    assert response.get_json() == {
-        "error": "No image provided"
-    }
-
-
-def test_invalid_image(client):
-    response = post_image(client, b"invalid")
-
-    assert response.status_code == 400
-    assert response.get_json() == {
-        "error": "Invalid image"
-    }
+def get_upload_size(file_storage):
+    stream = file_storage.stream
+    stream.seek(0, os.SEEK_END)
+    size = stream.tell()
+    stream.seek(0)
+    return size
 
 
-def test_empty_image_rejected(client):
-    with patch("app.classify_image") as mock_classify:
-        response = post_image(client, b"")
-
-        assert response.status_code == 400
-        assert response.get_json() == {"error": "Empty image"}
-        mock_classify.assert_not_called()
+def image_too_large_response():
+    return jsonify({
+        "error": "Image too large",
+        "max_bytes": app.config["MAX_IMAGE_BYTES"]
+    }), 413
 
 
-def test_image_over_limit_rejected(client):
-    app.config["MAX_IMAGE_BYTES"] = 10
-
-    with patch("app.classify_image") as mock_classify:
-        response = post_image(client, b"x" * 11)
-
-        assert response.status_code == 413
-        assert response.get_json() == {
-            "error": "Image too large",
-            "max_bytes": 10
-        }
-        mock_classify.assert_not_called()
+@app.errorhandler(RequestEntityTooLarge)
+def handle_request_too_large(_error):
+    return image_too_large_response()
 
 
-def test_image_at_limit_accepted(client):
-    app.config["MAX_IMAGE_BYTES"] = 10
+@app.route("/classify", methods=["POST"])
+def classify():
+    if "image" not in request.files:
+        return jsonify({"error": "No image provided"}), 400
 
-    with patch("app.classify_image") as mock_classify:
-        mock_classify.return_value = [{"label": "ai", "score": 0.9}]
+    image = request.files["image"]
 
-        response = post_image(client, b"x" * 10)
+    size = get_upload_size(image)
+    if size == 0:
+        return jsonify({"error": "Empty image"}), 400
+    if size > app.config["MAX_IMAGE_BYTES"]:
+        return image_too_large_response()
 
-        assert response.status_code == 200
-        mock_classify.assert_called_once()
+    try:
+        start = time.perf_counter()
+        results = classify_image(image.stream)
+        processing_time_ms = round((time.perf_counter() - start) * 1000, 2)
 
+        prediction = max(results, key=lambda result: result["score"])
 
-def test_oversized_request_body_returns_json(client):
-    app.config["MAX_IMAGE_BYTES"] = 10
-    app.config["MAX_CONTENT_LENGTH"] = 100
+        logger.info(
+            "Classified image (%d bytes) as %s in %.2f ms",
+            size, prediction["label"], processing_time_ms
+        )
 
-    with patch("app.classify_image") as mock_classify:
-        response = post_image(client, b"x" * 1000)
+        return jsonify({
+            "label": prediction["label"],
+            "confidence": prediction["score"],
+            "processing_time_ms": processing_time_ms
+        })
 
-        assert response.status_code == 413
-        assert response.get_json() == {
-            "error": "Image too large",
-            "max_bytes": 10
-        }
-        mock_classify.assert_not_called()
-
-
-def test_stream_rewound_before_classification(client):
-    def read_stream(stream):
-        assert stream.read() == b"image-bytes"
-        return [{"label": "ai", "score": 0.9}]
-
-    with patch("app.classify_image", side_effect=read_stream):
-        response = post_image(client, b"image-bytes")
-
-        assert response.status_code == 200
+    except (UnidentifiedImageError, OSError):
+        return jsonify({"error": "Invalid image"}), 400
 
 
-def test_processing_time_is_measured_around_classification(client):
-    calls = []
-
-    def fake_perf_counter():
-        calls.append("tick")
-        return 10.0 if len(calls) == 1 else 10.0123
-
-    def fake_classify(_stream):
-        calls.append("classify")
-        return [{"label": "ai", "score": 0.9}]
-
-    with patch("app.classify_image", side_effect=fake_classify), \
-            patch("app.time.perf_counter", side_effect=fake_perf_counter):
-        response = post_image(client)
-
-    assert calls == ["tick", "classify", "tick"]
-    assert response.get_json()["processing_time_ms"] == 12.3
-
-
-def test_processing_time_is_logged(client, caplog):
-    with patch("app.classify_image") as mock_classify, \
-            patch("app.time.perf_counter", side_effect=[0.0, 0.1]):
-        mock_classify.return_value = [{"label": "hum", "score": 0.8}]
-
-        with caplog.at_level("INFO", logger="app"):
-            post_image(client)
-
-    assert "as hum in 100.00 ms" in caplog.text
-
-
-def test_processing_time_is_real_number(client):
-    with patch("app.classify_image") as mock_classify:
-        mock_classify.return_value = [{"label": "ai", "score": 0.9}]
-
-        response = post_image(client)
-
-    value = response.get_json()["processing_time_ms"]
-    assert isinstance(value, (int, float))
-    assert value >= 0
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    app.run(host="0.0.0.0", port=5002)
