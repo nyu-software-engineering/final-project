@@ -6,6 +6,7 @@
   <title>Digital Descent</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='interface.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='leaderboard.css') }}">
 </head>
 <body>
 <main aria-label="Digital Descent">
@@ -63,6 +64,7 @@
       </svg>
       <div><small id="level">Layer 01</small><span id="layer">Hardware</span></div>
     </section>
+    <a class="scores-link" href="{{ url_for('leaderboard') }}">Leaderboard</a>
     <section class="depth"><div><small>Depth</small><strong>{{ depth }}</strong> m</div></section>
   </header>
   <div class="trail" aria-hidden="true"></div>

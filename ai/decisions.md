@@ -352,3 +352,21 @@ Sally Hegab approved removing GameSession to avoid competing in-memory
 and database updates. create_session now returns an immutable SessionState
 directly. The repository owns awards and completion. Codex verified creation
 and retrieval with a mock collection. Sally deferred test migration.
+
+## 2026-12-14 — Leaderboard
+
+Sally Hegab requested rankings from existing sessions. Reuse the authenticated
+sessions blueprint and read only user IDs and stored scores for games with
+both completion markers. Keep the maximum per player in memory. Ties share
+a rank (1, 1, 3) and sort by user ID. This avoids a second stored scoreboard.
+
+## 2026-12-14 — Leaderboard page
+
+Reuse the Hardware circuit background and terminal colors. Fetch the
+authenticated session rankings on the same origin. Render player IDs as
+text and preserve server ranks. Distinguish signed-out, empty and failed
+requests without inventing scores or a preview identity.
+
+Sally approved the game template and Flask route edits. Link the game
+header to /leaderboard and return to /. The standalone preview has no
+session blueprint, so explain a missing API without simulating scores.
