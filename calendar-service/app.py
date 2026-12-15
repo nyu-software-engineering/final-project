@@ -1,4 +1,5 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
+from gcal import build_gcal_link
 
 
 def create_app():
@@ -7,6 +8,36 @@ def create_app():
     @app.route("/health")
     def health():
         return jsonify({"status": "ok"})
+
+    @app.route("/links", methods=["POST"])
+    def links():
+        data = request.get_json()
+        assignments = data["assignments"]
+        edit_url = data["edit_url"]
+
+        result = {}
+
+        for assignment in assignments:
+            person = assignment["person"]
+
+            link = build_gcal_link(
+                assignment["chore"],
+                assignment["day"],
+                assignment["start_date"],
+                assignment["end_date"],
+                edit_url,
+            )
+
+            if person not in result:
+                result[person] = []
+
+            result[person].append({
+                "chore": assignment["chore"],
+                "day": assignment["day"],
+                "url": link,
+            })
+
+        return jsonify({"links": result})
 
     return app
 
