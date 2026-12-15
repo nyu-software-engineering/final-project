@@ -3,6 +3,8 @@ let microphone;
 let volumeInterval;
 let volumeLevel = 0;
 let microphoneSensitivity = 50;
+let inputMethod = "voice";
+let currentVoiceState = "idle";
 
 const micButton = document.getElementById("mic-button");
 const volumeDisplay = document.getElementById("volume");
@@ -10,9 +12,28 @@ const volumeDisplay = document.getElementById("volume");
 const sensitivitySlider = document.getElementById("sensitivity-slider");
 const sensitivityDisplay = document.getElementById("sensitivity-value");
 
+const inputMethodSelect = document.getElementById("input-method");
+const controlInstructions = document.getElementById("control-instructions");
+
+inputMethodSelect.addEventListener("change", () => {
+    inputMethod = inputMethodSelect.value;
+
+    const keyboardMode = inputMethod === "keyboard";
+
+    sensitivitySlider.disabled = keyboardMode;
+
+    controlInstructions.textContent = keyboardMode
+        ? "Right Arrow to move | Spacebar to jump"
+        : "Speak to walk and speak louder to jump!";
+
+    inputMethodSelect.blur();
+});
+
 sensitivitySlider.addEventListener("input", () => {
     microphoneSensitivity = Number(sensitivitySlider.value);
     sensitivityDisplay.textContent = microphoneSensitivity;
+
+    updateVoiceState();
 });
 
 function getVoiceThresholds() {
@@ -24,18 +45,28 @@ function getVoiceThresholds() {
     };
 }
 
-function getVoiceState() {
+function updateVoiceState() {
     const thresholds = getVoiceThresholds();
 
-    if (volumeLevel >= thresholds.jump) {
-        return "jump";
-    }
+    const jumpThreshold = currentVoiceState === "jump"
+        ? thresholds.jump * 0.8
+        : thresholds.jump;
 
-    if (volumeLevel >= thresholds.walk) {
-        return "walk";
-    }
+    const walkThreshold = currentVoiceState !== "idle"
+        ? thresholds.walk * 0.8
+        : thresholds.walk;
 
-    return "idle";
+    if (volumeLevel >= jumpThreshold) {
+        currentVoiceState = "jump";
+    } else if (volumeLevel >= walkThreshold) {
+        currentVoiceState = "walk";
+    } else {
+        currentVoiceState = "idle";
+    }
+}
+
+function getVoiceState() {
+    return currentVoiceState;
 }
 
 async function startMicrophone() {
@@ -62,7 +93,22 @@ async function startMicrophone() {
             sum += sample * sample;
         }
 
-        volumeLevel = Math.sqrt(sum / samples.length) * 100;
+        const rawVolume = Math.sqrt(sum / samples.length) * 100;
+
+        const filteredVolume = rawVolume < 1 ? 0 : rawVolume;
+
+        const smoothingFactor = filteredVolume > volumeLevel
+            ? 0.65
+            : 0.35;
+
+        volumeLevel += (filteredVolume - volumeLevel) * smoothingFactor;
+
+        if (volumeLevel < 0.1) {
+            volumeLevel = 0;
+        }
+
+        updateVoiceState();
+
         volumeDisplay.textContent = volumeLevel.toFixed(1);
     }, 50);
 }
@@ -81,6 +127,7 @@ async function stopMicrophone() {
     }
 
     volumeLevel = 0;
+    currentVoiceState = "idle";
     volumeDisplay.textContent = "0";
 }
 

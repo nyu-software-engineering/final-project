@@ -108,6 +108,14 @@
             accent-color: #567d46;
             cursor: pointer;
         }
+
+        #input-method {
+            padding: 5px 12px;
+            border: 1px solid #567d46;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
     </style>
     <link rel="stylesheet" href="css/hud.css">
 </head>
@@ -116,6 +124,15 @@
 
     <button id="mic-button">Enable Microphone</button>
     <button id="pause-button" disabled>Pause</button>
+
+    <div class="sensitivity-control">
+        <label for="input-method">Input method:</label>
+
+        <select id="input-method">
+            <option value="voice">Voice</option>
+            <option value="keyboard">Keyboard</option>
+        </select>
+    </div>
 
     <div class="sensitivity-control">
         <label for="sensitivity-slider">
@@ -164,8 +181,9 @@
     </section>
 
 
-    <p>Speak to walk and speak louder to jump!</p>
-    <p>Keyboard: Right Arrow to move | Spacebar to jump</p>
+    <p id="control-instructions">
+        Speak to walk and speak louder to jump!
+    </p>
 
     <div id="game-container">
         <div id="game-over-overlay" hidden>

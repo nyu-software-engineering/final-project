@@ -63,35 +63,66 @@ function create(data = {}) {
 
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasLoud = false;
+    this.inputMethod = this.inputMethod;
+    this.jumpRequestedAt = null;
 
     setupLifecycle(this, data.autoStart);
 }
 
-function update() {
+function update(time) {
+    const keyboardMode = inputMethod === "keyboard";
+    const voiceState = getVoiceState();
+
+    const loud = !keyboardMode && voiceState === "jump";
+
+    const keyboardJump = Phaser.Input.Keyboard.JustDown(
+        this.cursors.space
+    );
+
+    if (this.inputMethod !== inputMethod) {
+        this.inputMethod = inputMethod;
+        this.wasLoud = loud;
+        this.jumpRequestedAt = null;
+    }
+
     if (this.gameEnded || this.gamePaused) {
+        this.wasLoud = loud;
+        this.jumpRequestedAt = null;
         return;
     }
 
     const body = this.player.body;
-    const voiceState = getVoiceState();
 
-    const loud = voiceState === "jump";
+    const walk = keyboardMode
+        ? this.cursors.right.isDown
+        : voiceState === "walk" || loud;
 
-    const walk = this.cursors.right.isDown ||
-        voiceState === "walk" || loud;
+    const jump = keyboardMode
+        ? keyboardJump
+        : loud && !this.wasLoud;
 
-    const jump = Phaser.Input.Keyboard.JustDown(
-        this.cursors.space
-    ) || (loud && !this.wasLoud);
+    if (jump) {
+        this.jumpRequestedAt = time;
+    }
+
+    if (
+        this.jumpRequestedAt !== null &&
+        time - this.jumpRequestedAt > 120
+    ) {
+        this.jumpRequestedAt = null;
+    }
 
     if (body.blocked.down) {
         body.setVelocityX(walk ? 150 : 0);
 
-        if (jump) {
+        if (this.jumpRequestedAt !== null) {
             body.setVelocityX(150);
             body.setVelocityY(-400);
+            this.jumpRequestedAt = null;
         }
     }
+
+    this.wasLoud = loud;
 
     if (this.player.y > 580) {
         endGame(this, "You fell into a gap!");
@@ -102,8 +133,6 @@ function update() {
         endGame(this, "You reached the end of the jungle!", true);
         return;
     }
-
-    this.wasLoud = loud;
 
     updateMonkeyAnimation(this);
     updateEnvironment(this);

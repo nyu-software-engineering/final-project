@@ -16,7 +16,11 @@ function updateMicrophoneHUD() {
 
     meter.value = level;
 
-    if (voiceState === "jump") {
+    if (inputMethod === "keyboard") {
+        status.textContent = "Keyboard mode";
+    } else if (!microphone) {
+        status.textContent = "Microphone disabled";
+    } else if (voiceState === "jump") {
         status.textContent = "Loud voice - jump";
     } else if (voiceState === "walk") {
         status.textContent = "Speaking - walk";
