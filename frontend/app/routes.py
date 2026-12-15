@@ -10,6 +10,7 @@ def health():
     """Liveness check used by Docker and deployment."""
     return jsonify(status="ok")
 
+
 @bp.get("/")
 def home():
     """Landing page where the user picks a mode."""
