@@ -407,22 +407,32 @@ repository injection to the backend host.
 Group Leaderboard and Player Stats in the game header using the existing
 link style. Move the pair below the layer and depth on narrow screens.
 
-## How to Play (berrizy)
+## 2026-12-15 — How to Play (berrizy)
 
-Place How to Play beside Leaderboard and Player Stats. Use a native dialog
-so players can read the rules without leaving the game or resetting progress.
-Keep the help styles and controls separate from gameplay and use Computer Core
-to match the final layer shown in the game.
+**Problem and decision.** Players needed the rules without losing progress.
+berrizy chose a native dialog beside Leaderboard and Player Stats, with separate
+help styles and controls. The final layer is called Computer Core.
 
-## Faster descent (berrizy)
+**Alternative considered.** The original copy called the last layer Core.
 
-Increase normal descent speed by 50% across scores. Raise the full-award
-average from 200 to 300 m/s and shorten the minimum trip from 900 to 600 ms.
-Keep the easing curve, scoring, and marker positions unchanged. Markers pass
-sooner during normal motion, with at least 1⅓ seconds in the central 54% of
-the screen at full speed. Preserve reduced-motion reading intervals.
+**Reason.** Computer Core matches the in-game label. The dialog keeps the
+game and typed answer in place while players read the rules.
 
-### Chrome playtest and final review
+## 2026-12-15 — Faster descent (berrizy)
+
+**Problem and decision.** Descent felt slow in the Chrome playtest. berrizy chose
+a 50% increase across scores, raising the full-award average to 300 m/s and
+shortening the minimum trip to 600 ms.
+
+**Alternative considered.** Keep the 200 m/s full-award average and 900 ms
+minimum that berrizy tested first.
+
+**Reason.** A 1,000-meter trip now takes about 3.33 seconds instead of five.
+The easing curve, scoring and marker positions stay the same. At full speed,
+markers remain in the central 54% of the screen for at least 1⅓ seconds.
+Reduced-motion reading intervals stay unchanged.
+
+### 2026-12-15 — Chrome playtest and final review (berrizy)
 
 After testing the popup and faster descent in Chrome, berrizy chose to keep
 both as implemented. The automated Chrome run returned no usable result,
@@ -431,3 +441,31 @@ so visual approval came from the manual playtest. Keep homepage work separate.
 The final checks passed 49 Python tests, 11 subtests, and 26 JavaScript tests.
 Black passed. Pylint scored the new Python test 10/10 and the full set 9.97/10
 with two duplicate-code warnings in unchanged tests.
+
+## 2026-12-15 — CRT homepage (berrizy)
+
+**Problem and decision.** berrizy wanted players to feel like they were entering
+the computer. berrizy chose a short CRT boot sequence with the existing cursor,
+followed by a zoom into Hardware on the same page. CSS handles the movement.
+Question logic loads after landing. Reduced motion skips the sequence.
+
+**Alternatives considered.** The options included a plain title screen and a
+separate landing page that would navigate to the game.
+
+**Reason.** The monitor gives the cursor a setting, and keeping the scene
+on one page allows a continuous transition. The intro leaves the player
+at zero meters without awarding points or using a question.
+
+## 2026-12-15 — In-game navigation (berrizy)
+
+**Problem and decision.** berrizy wanted the game screen to feel less crowded.
+berrizy moved Leaderboard and Player Stats to the homepage and kept the full
+How to Play label there. During play, a boxed question mark opens the same
+dialog beside Back to Homepage. Leaving an active game requires confirmation.
+
+**Alternatives considered.** The first design kept all three controls in
+the game header. berrizy also tested a smaller text-only How to Play button.
+
+**Reason.** The question mark takes less space while keeping help available.
+Confirmation protects progress through the final award and descent.
+berrizy tested the homepage and gameplay changes in Chrome and approved the design.
