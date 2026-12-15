@@ -36,9 +36,22 @@ def test_build_rrule_abbreviated_day():
     )
 
 
+def test_build_gcal_link_details():
+    edit_url = "https://example.com/h/abc123"
+    link = build_gcal_link(
+        "Laundry", "mon", "2026-12-14",
+        "2027-01-31", edit_url
+    )
+    params = parse_qs(urlparse(link).query)
+
+    assert params["details"] == [
+        f"Created with ChoreCal\nEdit at: {edit_url}"
+    ]
+
 def test_build_gcal_link():
     link = build_gcal_link(
-        "Laundry", "mon", "2026-12-14", "2027-01-31"
+        "Laundry", "mon", "2026-12-14", "2027-01-31",
+        "https://example.com/h/abc123"
     )
     params = parse_qs(urlparse(link).query)
 
@@ -56,6 +69,7 @@ def test_build_gcal_link_encoded_name():
         "fri",
         "2026-12-14",
         "2027-01-31",
+        "https://example.com/h/abc123"
     )
     params = parse_qs(urlparse(link).query)
 
