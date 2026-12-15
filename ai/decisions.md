@@ -406,3 +406,28 @@ repository injection to the backend host.
 
 Group Leaderboard and Player Stats in the game header using the existing
 link style. Move the pair below the layer and depth on narrow screens.
+
+## How to Play (berrizy)
+
+Place How to Play beside Leaderboard and Player Stats. Use a native dialog
+so players can read the rules without leaving the game or resetting progress.
+Keep the help styles and controls separate from gameplay and use Computer Core
+to match the final layer shown in the game.
+
+## Faster descent (berrizy)
+
+Increase normal descent speed by 50% across scores. Raise the full-award
+average from 200 to 300 m/s and shorten the minimum trip from 900 to 600 ms.
+Keep the easing curve, scoring, and marker positions unchanged. Markers pass
+sooner during normal motion, with at least 1⅓ seconds in the central 54% of
+the screen at full speed. Preserve reduced-motion reading intervals.
+
+### Chrome playtest and final review
+
+After testing the popup and faster descent in Chrome, berrizy chose to keep
+both as implemented. The automated Chrome run returned no usable result,
+so visual approval came from the manual playtest. Keep homepage work separate.
+
+The final checks passed 49 Python tests, 11 subtests, and 26 JavaScript tests.
+Black passed. Pylint scored the new Python test 10/10 and the full set 9.97/10
+with two duplicate-code warnings in unchanged tests.

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='interface.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='leaderboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='how-to-play.css') }}">
 </head>
 <body>
 <main aria-label="Digital Descent">
@@ -64,9 +65,11 @@
       </svg>
       <div><small id="level">Layer 01</small><span id="layer">Hardware</span></div>
     </section>
-    <nav class="scores-nav" aria-label="Scores">
+    <nav class="scores-nav" aria-label="Scores and help">
       <a class="scores-link" href="{{ url_for('leaderboard') }}">Leaderboard</a>
       <a class="scores-link" href="{{ url_for('player_stats') }}">Player Stats</a>
+      <button class="scores-link" type="button" id="open-help" aria-haspopup="dialog"
+              aria-controls="game-help">How to Play</button>
     </nav>
     <section class="depth"><div><small>Depth</small><strong>{{ depth }}</strong> m</div></section>
   </header>
@@ -83,6 +86,16 @@
   </div>
 </main>
 {% include "question.html" %}
+<dialog id="game-help" aria-labelledby="help-title">
+  <h2 id="help-title">How to Play</h2>
+  <button class="scores-link dismiss" type="button" aria-label="Close instructions">×</button>
+  <p>Answer 7 questions. Rarer answers earn more points.</p>
+  <p><strong>1 point = 10 meters</strong> of descent<br>Maximum depth: 7,000 meters</p>
+  <p><strong>Four layers</strong><br>Hardware → Memory → Network → Computer Core</p>
+  <p class="reward">Score 100 points on one answer to unlock the golden cursor for the rest of the game.</p>
+  <button class="scores-link" type="button" autofocus>Close</button>
+</dialog>
+<script src="{{ url_for('static', filename='how-to-play.js') }}"></script>
 <script src="{{ url_for('static', filename='descent.js') }}"></script>
 <script src="{{ url_for('static', filename='question.js') }}"></script>
 </body>
