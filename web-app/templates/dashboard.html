@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Monkey Mayhem{% endblock %}
+
+{% block content %}
+<section class="dashboard-page">
+    <div class="dashboard-hero">
+        <div>
+            <span class="section-tag">YOUR ADVENTURE</span>
+            <h1>Welcome, {{ username | default('Explorer', true) }}!</h1>
+            <p>Ready for another adventure through the jungle?</p>
+            <a href="/" class="dashboard-button">Play Game →</a>
+        </div>
+        <img src="{{ url_for('static', filename='assets/characters/Idle/Idle1.png') }}"
+             alt="Monkey character" class="dashboard-monkey">
+    </div>
+
+    <h2>Your Statistics</h2>
+
+    <div class="stats-grid">
+        <article class="stat-card">
+            <span class="stat-icon">🏆</span>
+            <h3>Personal Best</h3>
+            <strong>{{ best_score | default(0) }}</strong>
+            <p>Highest score achieved</p>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon">🍌</span>
+            <h3>Bananas Collected</h3>
+            <strong>{{ total_bananas | default(0) }}</strong>
+            <p>Across your adventures</p>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon">🎮</span>
+            <h3>Games Played</h3>
+            <strong>{{ games_played | default(0) }}</strong>
+            <p>Total games completed</p>
+        </article>
+    </div>
+
+    <section class="results-card">
+        <h2>Recent Games</h2>
+
+        {% if recent_games %}
+        <div class="table-scroll">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Score</th>
+                        <th>Bananas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for game in recent_games %}
+                    <tr>
+                        <td>{{ game.date }}</td>
+                        <td>{{ game.score }}</td>
+                        <td>{{ game.bananas }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span>🌴</span>
+            <h3>No game history yet</h3>
+            <p>Your game results will appear here when available.</p>
+        </div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

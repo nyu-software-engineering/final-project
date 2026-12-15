@@ -1,0 +1,104 @@
+services:
+  mongodb:
+    image: mongo:8.0.16
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Required}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Required}
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:?Required}
+      MONGO_DB_NAME: ${MONGO_DB_NAME:?Required}
+      MONGO_USERNAME: ${MONGO_USERNAME:?Required}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?Required}
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --host
+        - mongodb
+        - --eval
+        - |
+          const database = db.getSiblingDB(process.env.MONGO_DB_NAME);
+          database.auth(
+            process.env.MONGO_USERNAME,
+            process.env.MONGO_PASSWORD
+          );
+          database.users.findOne({}, { _id: 1 });
+          quit(database.runCommand({ ping: 1 }).ok === 1 ? 0 : 1);
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend
+
+  game-engine:
+    build:
+      context: ./game-engine
+      dockerfile: Dockerfile
+    image: ${GAME_ENGINE_IMAGE:-monkey-mayhem-game-engine:local}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import urllib.request
+          urllib.request.urlopen(
+              "http://127.0.0.1:5001/health", timeout=3
+          ).close()
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - backend
+
+  web-app:
+    build:
+      context: ./web-app
+      dockerfile: Dockerfile
+    image: ${WEB_APP_IMAGE:-monkey-mayhem-web-app:local}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:5000"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      SECRET_KEY: ${SECRET_KEY:?Required}
+      MONGO_HOST: mongodb
+      MONGO_PORT: "27017"
+      MONGO_DB_NAME: ${MONGO_DB_NAME:?Required}
+      MONGO_USERNAME: ${MONGO_USERNAME:?Required}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?Required}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      game-engine:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import urllib.request
+          urllib.request.urlopen(
+              "http://127.0.0.1:5000/ready", timeout=3
+          ).close()
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - backend
+
+volumes:
+  mongodb_data:
+
+networks:
+  backend:
+    driver: bridge

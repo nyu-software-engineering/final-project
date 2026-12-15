@@ -19,3 +19,11 @@ class UserNotFoundError(DataStoreError):
 
 class InvalidDataError(DataStoreError):
     """Raised when supplied data is invalid."""
+
+
+class RunNotFoundError(DataStoreError):
+    """Raised when a game session is missing or belongs to another player."""
+
+
+class RunConflictError(DataStoreError):
+    """Raised when a completed game receives conflicting results."""
