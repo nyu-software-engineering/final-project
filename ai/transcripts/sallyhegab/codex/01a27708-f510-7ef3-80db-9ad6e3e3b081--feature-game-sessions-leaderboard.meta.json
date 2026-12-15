@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-15T00:11:42+00:00",
+  "branches": [
+    "feature/game-sessions-leaderboard"
+  ],
+  "tool": "codex",
+  "session_id": "01a27708-f510-7ef3-80db-9ad6e3e3b081",
+  "git_user_name": "sallyhegab",
+  "git_user_email": "sh6568@nyu.edu",
+  "repository_url": "https://github.com/sallyhegab/final-project-team-project-5",
+  "last_saved": "2026-12-15T00:53:39+00:00",
+  "last_event": "SessionEnd",
+  "source_file": "rollout-2026-12-14T19-10-05-01a27708-f510-7ef3-80db-9ad6e3e3b081.jsonl",
+  "source_sha256": "500e0d778713cec3e38a92dc2bc0c1b2743cbb22e3983fd92132b42fdde65402",
+  "copy": {
+    "records": 381,
+    "skipped": 0,
+    "shortened": 34,
+    "redacted": 0,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 13
+}
