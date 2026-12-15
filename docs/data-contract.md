@@ -19,7 +19,7 @@ game sessions.
 |---|---|
 | Database connection and indexes | Biniam |
 | Account and settings persistence | Biniam |
-| Game history and progress aggregation | Biniam |
+| Game history, progress and leaderboard aggregation | Biniam |
 | Authentication and password hashing | Abel |
 | Score calculation and result validation | Abel |
 | API endpoints and HTTP responses | Abel |
@@ -87,7 +87,7 @@ one player.
 |---|---|---|---|
 | _id | ObjectId | Yes | Unique server-issued run identifier |
 | user_id | ObjectId | Yes | Reference to the owning user |
-| seed | TBD | Yes | Seed used to generate the level |
+| seed | Integer | Yes | Signed 64-bit seed used to generate the level |
 | rules_version | String | Yes | Gameplay rules version |
 | level_id | String | Yes | Reference to the generated level |
 | status | String | Yes | Active or completed |
@@ -95,7 +95,12 @@ one player.
 | completed_at | DateTime | On completion | Game completion timestamp |
 | result | Object | On completion | Validated game results |
 
-The seed type will follow the game engine's agreed interface.
+The current implementation accepts integer seeds from −2⁶³ through
+2⁶³ − 1. Boolean values are rejected. The seed type is provisional
+until Bereket confirms the game engine interface.
+
+Both `level_id` and `rules_version` must be non-empty strings after
+trimming surrounding whitespace. The database stores the trimmed values.
 
 ### 5.1 Game Results
 
@@ -107,8 +112,12 @@ The result object contains the following fields.
 | bananas_collected | Integer | Number of valid bananas collected |
 | xp_awarded | Integer | Experience points awarded |
 
-The backend calculates and validates these values before passing
-them to the persistence layer.
+The backend calculates and verifies the results before calling the
+persistence layer. The result dictionary must contain exactly the three
+fields listed above. Each value must be an integer from 0 through
+2⁶³ − 1. Missing or extra fields, booleans and out-of-range values raise
+`InvalidDataError`. The numerical constraints are provisional until
+Abel confirms the scoring rules.
 
 ### 5.2 Game Lifecycle
 
@@ -138,30 +147,39 @@ A completed run cannot be overwritten by another submission.
 
 ## 6. Player Progress
 
-Player progress is calculated from completed runs belonging to
-the requested player.
+MongoDB calculates progress on demand across all completed runs owned
+by the authenticated player. The history page limit does not restrict
+these totals. Active runs do not contribute.
 
 | Statistic | Calculation |
 |---|---|
-| games_played | Count of completed runs |
-| total_bananas | Sum of result.bananas_collected |
-| total_xp | Sum of result.xp_awarded |
-| personal_best | Maximum result.score |
+| `games_played` | Count of completed runs |
+| `total_bananas` | Sum of `result.bananas_collected` |
+| `total_xp` | Sum of `result.xp_awarded` |
+| `personal_best` | Maximum `result.score` |
 
-An existing player with no completed games receives zero for
-all totals and `None` for personal_best.
+A player with no completed games has zero games, bananas and XP, and
+`personal_best` is `None`. A completed game with a score of zero counts
+as a game and can produce a personal best of `0`.
 
-A nonexistent player raises UserNotFoundError.
+An identical completion retry returns the existing run. It adds no games,
+bananas or XP and leaves the leaderboard unchanged.
 
 ## 7. Leaderboard
 
-The proposed leaderboard ranks players by their highest completed
-game score. Each player appears once.
+Each player with at least one completed run and a matching user account
+appears once. MongoDB groups completed runs by `user_id` and selects
+each player's highest score. A score of zero qualifies.
 
-The ranking order and tie-breaking rules will be finalized with
-the backend developer.
+The current ranking uses these sort keys in order:
 
-Only public player information may be displayed.
+1. Highest personal best first.
+2. For equal scores, normalized username in ascending order.
+3. For any remaining ties, user ID in ascending order.
+
+The backend developer still needs to confirm the tie-breaking policy.
+The query applies the limit after ranking. It returns the display username
+and personal best only. The caller can use the list position for rank.
 
 ## 8. Database Indexes
 
@@ -186,7 +204,8 @@ Database operations will be organized under `web-app/data/`.
 | indexes.py | Database index initialization |
 | users.py | Account storage and retrieval |
 | settings.py | Player preference management |
-| runs.py | Game session persistence |
+| runs.py | Game session persistence and completed game history |
+| validation.py | Shared validation for identifiers, session metadata, results and history limits |
 | progress.py | Player statistics and aggregation |
 | leaderboard.py | Player rankings |
 | errors.py | Database-specific exceptions |
@@ -214,6 +233,7 @@ lifecycle. Index initialization must be safe to run multiple times.
 ```python
 create_user(db, username, email, password_hash)
 get_user_by_id(db, user_id)
+require_user_exists(db, user_id)
 get_auth_user_by_username(db, username)
 get_auth_user_by_email(db, email)
 ```
@@ -222,6 +242,7 @@ get_auth_user_by_email(db, email)
 |---|---|
 | create_user | Created public user record |
 | get_user_by_id | Public user record or None |
+| require_user_exists | Returns `None` on success or raises `UserNotFoundError` for a missing account |
 | get_auth_user_by_username | Authentication record or None |
 | get_auth_user_by_email | Authentication record or None |
 
@@ -270,23 +291,59 @@ This update preserves the player's existing input method.
 ```python
 create_run(db, user_id, seed, rules_version, level_id)
 get_run(db, run_id, user_id)
-complete_run(db, run_id, user_id, score, bananas_collected, xp_awarded)
+complete_run(db, run_id, user_id, result)
+get_game_history(db, user_id, limit=20)
 ```
 
-| Function | Return value |
-|---|---|
-| create_run | Newly created active run |
-| get_run | Matching owned run or None |
-| complete_run | Completed run with stored results |
+The backend supplies the authenticated player's `user_id`. Both
+`user_id` and `run_id` must be BSON `ObjectId` values. Invalid identifiers
+raise `InvalidDataError`.
 
-The persistence layer generates a unique run identifier when
-creating a game session.
+#### Creating and retrieving sessions
 
-The backend supplies validated results and the authenticated
-player's identifier.
+`create_run` verifies that the account exists and raises
+`UserNotFoundError` if it does not. It validates the metadata in
+Section 5 and returns the newly stored run with a unique `_id`,
+an `active` status and a UTC `started_at` timestamp. The document
+has no `result` or `completed_at` until completion.
 
-Completion must follow the atomic update and retry rules
-defined in Section 5.
+`get_run` returns the full session only when both identifiers match.
+It returns `None` for a missing session or one owned by another player.
+
+#### Completing a session
+
+The backend passes the three validated values together in one dictionary.
+
+```python
+result = {
+    "score": 150,
+    "bananas_collected": 10,
+    "xp_awarded": 100,
+}
+
+completed_run = complete_run(db, run_id, user_id, result)
+```
+
+`complete_run` checks the result against Section 5.1 and applies the
+atomic update in Section 5.2. The first successful call returns the
+completed run. An identical retry returns the stored run with the original
+completion timestamp. A different result for the same completed session
+raises `RunConflictError`. A missing or unowned run raises `RunNotFoundError`.
+
+#### Retrieving game history
+
+`get_game_history` returns a list of the player's completed sessions,
+ordered by `completed_at` from newest to oldest. Active sessions are
+excluded. If no completed sessions match the user ID, the function
+returns `[]` without checking whether the account exists.
+
+The default limit is 20. The function accepts integers from 1 through
+100 inclusive and raises `InvalidDataError` for invalid limits, including
+booleans.
+
+Each entry contains `_id`, `level_id`, `rules_version`, `started_at`,
+`completed_at` and `result`. The `user_completed_runs` compound index
+supports filtering by owner and status and sorting by completion time.
 
 ### 10.5 Player Progress
 
@@ -294,46 +351,56 @@ defined in Section 5.
 get_player_progress(db, user_id)
 ```
 
-Returns aggregated statistics for the requested player.
+The backend passes the authenticated player's BSON `ObjectId`.
+The function uses `require_user_exists` before aggregating the runs.
+An invalid ID raises `InvalidDataError`. A valid ID with no matching
+account raises `UserNotFoundError`.
 
-Example response:
+Example for a player with three completed games:
 
 ```json
 {
-  "games_played": 5,
-  "total_bananas": 120,
+  "games_played": 3,
+  "total_bananas": 60,
   "total_xp": 500,
-  "personal_best": 850
+  "personal_best": 500
 }
 ```
 
-Only completed runs contribute to these statistics.
+Example for a player with no completed games:
+
+```json
+{
+  "games_played": 0,
+  "total_bananas": 0,
+  "total_xp": 0,
+  "personal_best": null
+}
+```
 
 ### 10.6 Leaderboard
 
 ```python
-get_leaderboard(db, limit)
+get_leaderboard(db, limit=20)
 ```
 
-Returns a list of ranked player records.
+Returns up to `limit` players in the order defined in Section 7.
+The default is 20. The limit must be an integer from 1 through 100
+inclusive. Booleans and other invalid values raise `InvalidDataError`.
+The function returns `[]` when no players qualify.
 
-Proposed example response:
+Example with two equal high scores:
 
 ```json
 [
-  {
-    "username": "player_one",
-    "personal_best": 950
-  },
-  {
-    "username": "player_two",
-    "personal_best": 850
-  }
+  {"username": "Abel", "personal_best": 500},
+  {"username": "Biniam", "personal_best": 500},
+  {"username": "Rayyan", "personal_best": 350}
 ]
 ```
 
-Leaderboard results must exclude private account information.
-The result limit must be validated and bounded.
+Both aggregation functions raise `DataStoreError` if MongoDB fails
+while running the query or reading the results.
 
 ## 11. Error Handling
 
@@ -407,7 +474,11 @@ Testing will cover:
 - Player settings validation.
 - Game session ownership.
 - Atomic game completion and duplicate submissions.
-- Progress calculations and leaderboard ordering.
+- Progress totals across completed games and exclusion of active runs.
+- Missing accounts, empty progress and completed games with zero scores.
+- Repeated submissions leaving progress and rankings unchanged.
+- One leaderboard entry per player, tie-breaking and limit validation.
+- Exclusion of private account fields from leaderboard results.
 - Data isolation between player accounts.
 - Persistence across container restarts.
 
@@ -415,14 +486,14 @@ Production data must never be used for destructive testing.
 
 ## 14. Pending Integration Decisions
 
-The following details require coordination with the relevant
-team members before their implementation.
+The following decisions still need team confirmation. Sections 4 and 5
+document the values currently used where a decision is provisional.
 
 | Decision | Coordination |
 |---|---|
 | Final microphone sensitivity default following gameplay testing | Rayyan |
 | Game seed and level identifier types | Bereket |
-| Score and XP validation rules | Abel |
+| Score, banana count and XP validation rules | Abel |
 | Leaderboard ranking and tie-breaking | Abel |
 | Authentication lookup requirements | Abel |
 | Docker Compose service names | Abel and Bereket |

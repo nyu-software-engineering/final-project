@@ -6,9 +6,16 @@ from bson import ObjectId
 from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
-from .errors import DataStoreError, DuplicateUserError, InvalidDataError
+
 from .settings import get_default_settings
 from .validation import validate_user_id
+
+from .errors import (
+    DataStoreError,
+    DuplicateUserError,
+    InvalidDataError,
+    UserNotFoundError,
+)
 
 
 def normalize_identifier(value: str) -> str:
@@ -117,3 +124,19 @@ def get_auth_user_by_email(
 ) -> dict | None:
     """Retrieve an authentication record by email."""
     return _get_auth_user(db, "email_normalized", email)
+
+
+def require_user_exists(db: Database, user_id: ObjectId) -> None:
+    """Raise an error when the requested player account does not exist."""
+    validate_user_id(user_id)
+
+    try:
+        user = db.users.find_one(
+            {"_id": user_id},
+            {"_id": 1},
+        )
+    except PyMongoError as error:
+        raise DataStoreError("Failed to verify player existence.") from error
+
+    if user is None:
+        raise UserNotFoundError("Player account does not exist.")
