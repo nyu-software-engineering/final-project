@@ -1,0 +1,36 @@
+# Launched by the pytest fixture with a unique project name and generated passwords.
+services:
+  test-mongo:
+    image: mongo:8.0.16
+    ports:
+      - "127.0.0.1::27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: test_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MM27_ADMIN:?Run via the integration test fixture}
+      MONGO_INITDB_DATABASE: monkey_mayhem_test
+      MONGO_DB_NAME: monkey_mayhem_test
+      MONGO_USERNAME: test_player
+      MONGO_PASSWORD: ${MM27_PASSWORD:?Run via the integration test fixture}
+    volumes:
+      - test_data:/data/db
+      - ./mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --host
+        - test-mongo
+        - --eval
+        - |
+          const testDb = db.getSiblingDB(process.env.MONGO_DB_NAME);
+          testDb.auth(process.env.MONGO_USERNAME, process.env.MONGO_PASSWORD);
+          testDb.users.findOne({}, { _id: 1 });
+          quit(testDb.runCommand({ping: 1}).ok === 1 ? 0 : 1);
+      interval: 2s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  test_data:
