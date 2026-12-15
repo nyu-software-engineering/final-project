@@ -74,6 +74,7 @@ def verify_trip_and_sharing(browser: Browser, base_url):
     page.get_by_role("checkbox", name="Coffee", exact=True).check()
 
     original = generate_walk(page, INITIAL_BUDGET)
+    expect(page.locator("#route-comparison")).to_be_hidden()
     assert BOOKSTORE_ID in stop_ids(original), (
         "The demo route did not include the bookstore."
     )
@@ -87,7 +88,35 @@ def verify_trip_and_sharing(browser: Browser, base_url):
     assert stop_ids(original) != stop_ids(replanned), (
         "Lowering the budget did not change any stops."
     )
+        expect(page.locator("#route-comparison")).to_be_visible()
+    comparison = page.locator("#comparison-details")
 
+    expected_changes = [
+        f"Estimated cost: {money(original['total_cost_cents'])}"
+        f" → {money(replanned['total_cost_cents'])}",
+        f"Total time: {original['total_minutes']}"
+        f" min → {replanned['total_minutes']} min",
+    ]
+
+    old_ids = stop_ids(original)
+    new_ids = stop_ids(replanned)
+
+    for label, itinerary, wanted_ids in (
+        ("Added stops", replanned, new_ids - old_ids),
+        ("Removed stops", original, old_ids - new_ids),
+        ("Kept stops", replanned, old_ids & new_ids),
+    ):
+        names = [
+            stop["place"]["name"]
+            for stop in itinerary["stops"]
+            if stop["place"]["id"] in wanted_ids
+        ]
+        expected_changes.append(
+            label + ": " + (", ".join(names) or "None")
+        )
+
+    for text in expected_changes:
+        expect(comparison).to_contain_text(text)
     with page.expect_response("**/api/itineraries") as save:
         page.get_by_role("button", name="Save walk", exact=True).click()
     assert save.value.status == 201, (

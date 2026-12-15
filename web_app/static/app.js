@@ -16,6 +16,7 @@ const openShare = document.querySelector("#open-share");
 let saveToken = null;
 let busy = false;
 let currentPlan = null;
+let currentItinerary = null;
 
 const routeNotice = document.querySelector("#route-notice");
 
@@ -58,6 +59,91 @@ async function loadPlaces() {
   } catch {
     placesStatus.textContent = "Could not load places. Refresh to try again.";
   }
+}
+function renderComparison(previous, next) {
+  const panel = document.querySelector("#route-comparison");
+  const message = document.querySelector("#comparison-status");
+  const details = document.querySelector("#comparison-details");
+  if (!panel || !message || !details) return;
+
+  if (!previous) {
+    panel.hidden = true;
+    return;
+  }
+
+  const previousIds = new Set(previous.stops.map((stop) => stop.place.id));
+  const nextIds = new Set(next.stops.map((stop) => stop.place.id));
+
+  const added = next.stops.filter(
+    (stop) => !previousIds.has(stop.place.id)
+  );
+  const removed = previous.stops.filter(
+    (stop) => !nextIds.has(stop.place.id)
+  );
+  const kept = next.stops.filter(
+    (stop) => previousIds.has(stop.place.id)
+  );
+
+  const names = (items) =>
+    items.map((stop) => stop.place.name).join(", ") || "None";
+
+  // Compare displayed details, order, totals, and must-visit selection.
+  const signature = (route) => JSON.stringify([
+    route.total_minutes,
+    route.total_cost_cents,
+    route.locked_place_id ?? null,
+    route.stops.map((stop) => [
+      stop.place.id,
+      stop.place.name,
+      stop.place.category,
+      stop.place.coordinates,
+      stop.place.cost_cents,
+      stop.place.visit_minutes,
+      stop.walk_minutes,
+    ]),
+  ]);
+
+  const lines = [
+    "Added stops: " + names(added),
+    "Removed stops: " + names(removed),
+    "Kept stops: " + names(kept),
+    "Estimated cost: " + money(previous.total_cost_cents) +
+      " → " + money(next.total_cost_cents),
+    "Total time: " + previous.total_minutes +
+      " min → " + next.total_minutes + " min",
+  ];
+
+  if (!added.length && !removed.length) {
+    const sameOrder = previous.stops.length === next.stops.length &&
+      previous.stops.every(
+        (stop, index) => stop.place.id === next.stops[index].place.id
+      );
+
+    lines.push("Stop order: " + (sameOrder ? "Unchanged" : "Updated"));
+  }
+
+  const required = next.stops.find(
+    (stop) => stop.place.id === next.locked_place_id
+  );
+
+  if (required) {
+    lines.push("Must-visit stop: " + required.place.name);
+  } else if (previous.locked_place_id) {
+    lines.push("Must-visit requirement removed.");
+  }
+
+  const items = lines.map((line) => {
+    const item = document.createElement("li");
+    item.textContent = line;
+    return item;
+  });
+
+  details.replaceChildren(...items);
+  message.textContent = signature(previous) === signature(next)
+    ? "No changes to this walk."
+    : "Your walk was updated.";
+
+  panel.hidden = false;
 }
 
 function renderItinerary(itinerary) {
@@ -132,6 +218,9 @@ form.addEventListener("submit", async (event) => {
 
     // Replace the previous route and share state only after success.
     renderItinerary(data.itinerary);
+    renderComparison(currentItinerary, data.itinerary);
+    currentItinerary = data.itinerary;
+
     resetShare();
     saveToken = data.save_token;
     currentPlan = payload;

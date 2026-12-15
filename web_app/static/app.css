@@ -175,3 +175,23 @@ button:focus-visible {
   outline: 3px solid #3978bd;
   outline-offset: 3px;
 }
+#route-comparison {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-left: 4px solid #245b43;
+  border-radius: 8px;
+  background: #f0f6f1;
+}
+
+#route-comparison h3 {
+  margin-top: 0;
+}
+
+#comparison-details {
+  padding-left: 20px;
+  margin-bottom: 0;
+}
+
+#comparison-details li {
+  margin-bottom: 6px;
+}
