@@ -78,6 +78,20 @@ def end_day():
     return redirect(url_for("home"), code=303)
 
 
+@app.route("/leaderboard")
+def leaderboard():
+    """Display the leaderboard with sample scores."""
+    scores = [
+        {"player": "ABC", "score": 350},
+        {"player": "CAT", "score": 420},
+        {"player": "IVY", "score": 290},
+        {"player": "CRB", "score": 240},
+        {"player": "BUG", "score": 180},
+    ]
+    scores = sorted(scores, key=lambda entry: entry["score"], reverse=True)[:10]
+    return render_template("leaderboard.html", scores=scores)
+
+
 @app.route("/health")
 def health():
     """Report that the service is up."""
