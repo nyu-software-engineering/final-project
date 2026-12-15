@@ -21,3 +21,9 @@ def login():
 def leaderboard():
     """Show the rankings loaded from the sessions API."""
     return render_template("leaderboard.html")
+
+
+@app.get("/player-stats")
+def player_stats():
+    """Show player stats and history from the sessions API."""
+    return render_template("player_stats.html")
