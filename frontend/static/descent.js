@@ -10,7 +10,7 @@ const settings = {
     { points: 100, name: "Root Access Granted", color: "#ffda68", stars: 3, gold: true }
   ],
   metersPerPoint: 10,
-  maxSpeed: 200, // Average meters per second at full points.
+  maxSpeed: 300, // Average meters per second at full points.
   maxDepth: 7000,
   questions: 7,
   previewMaxPoints: 100,
@@ -116,7 +116,7 @@ function travelDuration(meters, earned) {
   const fraction = Math.min(1, earned / settings.previewMaxPoints);
   // Weight the extra speed toward higher awards.
   const speed = settings.maxSpeed * Math.sqrt(fraction) * (0.7 + 0.3 * fraction);
-  return Math.max(900, meters * 1000 / speed);
+  return Math.max(600, meters * 1000 / speed);
 }
 
 // Accept a relative distance in whole meters from the preview or future game.

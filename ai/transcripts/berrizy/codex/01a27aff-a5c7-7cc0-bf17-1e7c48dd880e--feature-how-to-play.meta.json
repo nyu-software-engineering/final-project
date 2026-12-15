@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-15T18:50:30+00:00",
+  "branches": [
+    "feature/how-to-play"
+  ],
+  "tool": "codex",
+  "session_id": "01a27aff-a5c7-7cc0-bf17-1e7c48dd880e",
+  "git_user_name": "berrizy",
+  "git_user_email": "nahasselma@gmail.com",
+  "repository_url": "https://github.com/sallyhegab/final-project-team-project-5.git",
+  "last_saved": "2026-12-15T18:58:49+00:00",
+  "last_event": "ManualRefresh",
+  "source_file": "rollout-2026-12-15T13-38-24-01a27aff-a5c7-7cc0-bf17-1e7c48dd880e.jsonl",
+  "source_sha256": "f699ed3ce7bbdcd861d5810e01b2a67c717cb10e1f718f7b8ef5fff7d0c26bd0",
+  "copy": {
+    "records": 349,
+    "skipped": 0,
+    "shortened": 14,
+    "redacted": 0,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 4
+}
