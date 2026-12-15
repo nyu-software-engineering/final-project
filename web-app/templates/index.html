@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strawberry Field</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='field.css') }}">
+  <script defer src="{{ url_for('static', filename='field.js') }}"></script>
+</head>
+<body>
+  <header>
+    <dl>
+      <div><dt>Day</dt><dd>{{ day }}</dd></div>
+      <div><dt>Energy</dt><dd>{{ energy }}</dd></div>
+      <div><dt>Coins</dt><dd>{{ coins }}</dd></div>
+      <div><dt>Score</dt><dd>{{ score }}</dd></div>
+    </dl>
+    <form method="post" action="{{ url_for('end_day') }}">
+      {% if status != "active" %}
+        <button type="button" disabled>Season over</button>
+      {% else %}
+        <button type="submit">{{ "Finish Season" if day >= config.SEASON_DAYS else "End Day" }}</button>
+      {% endif %}
+    </form>
+    <form method="get" action="{{ url_for('leaderboard') }}">
+      <button type="submit">Leaderboard</button>
+    </form>
+    <form method="post" action="{{ url_for('new_game') }}">
+      <button type="submit">New Game</button>
+    </form>
+  </header>
+  {% set seed = url_for('static', filename='images/stage-0.png') %}
+  <main aria-label="Strawberry field">
+    {% set costs = {
+      "plant": "Plant · %s coins · %s energy" | format(config.PLANT_COINS, config.PLANT_ENERGY),
+      "swat": "Swat · %s energy" | format(config.SWAT_ENERGY),
+      "harvest": "Harvest · %s energy" | format(config.HARVEST_ENERGY)
+    } %}
+    <form id="field" method="post">
+      {% for row in plots %}
+        {% set r = loop.index0 %}
+        {% for plot in row %}
+          {% set action = 'swat' if plot.bug else 'plant' if plot.crop is none else 'harvest' if plot.crop >= config.RIPE_GROWTH else none %}
+          <button class="plot" {% if not action or action == 'plant' or status != 'active' %}disabled{% endif %}
+                  {% if action %}
+                  data-action="{{ action }}" data-cost="{{ costs[action] }}"
+                  formaction="{{ url_for(action, row=r, col=loop.index0) }}"
+                  {% endif %}
+                  aria-label="Row {{ r + 1 }}, column {{ loop.index }}, {{ 'empty' if plot.crop is none else 'planted' }}{% if action %}, {{ costs[action] }}{% endif %}">
+            {% if plot.crop is not none %}
+              <img src="{{ url_for('static', filename='images/stage-' ~ plot.crop ~ '.png') }}"
+                   alt="{{ 'Strawberry seeds' if plot.crop == 0 else 'Strawberry stage ' ~ plot.crop }}">
+            {% endif %}
+            {% if plot.bug %}
+              <img class="bug" src="{{ url_for('static', filename='images/bug.png') }}" alt="Bug">
+            {% endif %}
+          </button>
+        {% endfor %}
+      {% endfor %}
+    </form>
+    <button id="plant" type="button" aria-pressed="false" {% if status != "active" %}disabled{% endif %}>Plant</button>
+    {% if status != "active" %}
+      <p>Season over! Final score: {{ score }}</p>
+    {% endif %}
+    <p id="hint" role="status" data-plant="{{ costs.plant }}">{{ get_flashed_messages() | first | default("") }}</p>
+  </main>
+  <img id="preview" hidden src="{{ seed }}" alt="">
+</body>
+</html>

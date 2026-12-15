@@ -332,3 +332,35 @@ def test_submit_initials_only_once():
     state = state_with(status="finished", player="ABC")
     with pytest.raises(GameError, match="already"):
         rules.submit_initials(state, "XYZ")
+
+
+def test_new_game_plots_are_independent():
+    """Changing one plot saves the change, but doesn't change the others"""
+    plots = rules.new_game()["plots"]
+    plots[0][0]["crop"] = 1
+    assert plots[0][0]["crop"] == 1
+    assert plots[0][0]["bug"] is False
+    assert plots[0][1]["crop"] is None
+    assert plots[1][0]["crop"] is None
+
+
+def test_failed_action_changes_nothing():
+    """A rejected action doesn't spend anything"""
+    state = state_with(energy=0)
+    before = copy.deepcopy(state)
+    with pytest.raises(GameError):
+        rules.plant(state, 0, 0)
+    assert state == before
+
+
+@pytest.mark.parametrize("direction", [(1, 0), (0, 1)])
+def test_end_day_ignores_spread_beyond_bottom_right(monkeypatch, direction):
+    """A bug that tries to spread off the grid stays on its plot."""
+    state = rules.new_game()
+    state["plots"][-1][-1]["bug"] = True
+    monkeypatch.setattr(config, "SPREAD_CHANCE", 1.0)
+    monkeypatch.setattr(rules.random, "choice", lambda choices: direction)
+    result = rules.end_day(state)
+    assert result["day"] == 2
+    assert count_bugs(result["plots"]) == 1
+    assert result["plots"][-1][-1]["bug"]
