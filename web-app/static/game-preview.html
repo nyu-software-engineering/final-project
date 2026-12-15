@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monkey Mayhem</title>
+
+    <style>
+        body {
+            margin: 0;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        button {
+            background-color: #567d46;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #426335;
+        }
+
+        h1 {
+            margin: 10px 0;
+            font-size: 28px;
+        }
+
+        p {
+            margin: 6px 0;
+        }
+
+        canvas {
+            border: 2px solid #333;
+            border-radius: 8px;
+            width: min(94vw, 1100px, calc((100vh - 150px) * 2.2222)) !important;
+            height: auto !important;
+        }
+
+        #game-container {
+            display: flex;
+            justify-content: center;
+            position: relative;
+            width: fit-content;
+            margin: 10px auto 0;
+        }
+
+        #game-over-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.65);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            z-index: 100;
+        }
+
+        #game-over-overlay[hidden] {
+            display: none;
+        }
+
+        .game-over-panel {
+            background-color: #203d2c;
+            color: white;
+            padding: 24px 40px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .game-over-panel h2 {
+            font-size: 32px;
+            margin: 0 0 15px;
+        }
+
+        .game-over-panel h3 {
+            font-size: 28px;
+            color: #ffdf60;
+            margin: 20px 0;
+        }
+
+        .game-over-panel p {
+            font-size: 18px;
+        }
+
+        #restart-button {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 12px 30px;
+        }
+
+        .sensitivity-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        #sensitivity-slider {
+            width: 160px;
+            accent-color: #567d46;
+            cursor: pointer;
+        }
+
+        #input-method {
+            padding: 5px 12px;
+            border: 1px solid #567d46;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+    <link rel="stylesheet" href="css/hud.css">
+</head>
+<body>
+    <h1>Monkey Mayhem</h1>
+
+    <button id="mic-button">Enable Microphone</button>
+    <button id="pause-button" disabled>Pause</button>
+
+    <div class="sensitivity-control">
+        <label for="input-method">Input method:</label>
+
+        <select id="input-method">
+            <option value="voice">Voice</option>
+            <option value="keyboard">Keyboard</option>
+        </select>
+    </div>
+
+    <div class="sensitivity-control">
+        <label for="sensitivity-slider">
+            Microphone sensitivity:
+            <span id="sensitivity-value">50</span>%
+        </label>
+
+        <input
+            type="range"
+            id="sensitivity-slider"
+            min="0"
+            max="100"
+            value="50"
+            step="1"
+        >
+    </div>
+
+    
+    <section class="game-hud" aria-label="Game statistics">
+        <div class="hud-item">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="hud-score">0</span>
+        </div>
+
+        <div class="hud-item">
+            <span class="hud-label">BANANAS</span>
+            <span class="hud-value">
+                🍌 <span id="hud-bananas">0</span>
+            </span>
+        </div>
+
+        <div class="hud-microphone">
+            <span class="hud-label">
+                🎙 MICROPHONE: <span id="volume">0</span>
+            </span>
+
+            <meter id="volume-meter"
+                   class="volume-meter"
+                   min="0" max="100" value="0"
+                   aria-label="Microphone volume"></meter>
+
+            <span id="voice-status" class="voice-status">
+                Quiet - idle
+            </span>
+        </div>
+    </section>
+
+
+    <p id="control-instructions">
+        Speak to walk and speak louder to jump!
+    </p>
+
+    <div id="game-container">
+        <div id="game-over-overlay" hidden>
+            <div class="game-over-panel">
+                <h2 id="overlay-title">GAME OVER</h2>
+
+                <p id="game-over-reason"></p>
+
+                <h3 id="final-score"></h3>
+
+                <p id="final-bananas"></p>
+
+                <button id="restart-button">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
+    <script src="js/game/microphone.js"></script>
+    <script src="js/game/animations.js"></script>
+    <script src="js/game/environment.js"></script>
+    <script src="js/game/hud.js"></script>
+    <script src="js/game/collectibles.js"></script>
+    <script src="js/game/obstacles.js"></script>
+    <script src="js/game/lifecycle.js"></script>
+    <script src="js/game/main.js"></script>
+</body>
+</html>
