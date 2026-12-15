@@ -47,3 +47,31 @@ def test_build_gcal_link_details():
     assert params["details"] == [
         f"Created with ChoreCal\nEdit at: {edit_url}"
     ]
+
+def test_build_gcal_link():
+    link = build_gcal_link(
+        "Laundry", "mon", "2026-12-14", "2027-01-31",
+        "https://example.com/h/abc123"
+    )
+    params = parse_qs(urlparse(link).query)
+
+    assert params["action"] == ["TEMPLATE"]
+    assert params["text"] == ["Laundry"]
+    assert params["dates"] == ["20261214/20261215"]
+    assert params["recur"] == [
+        "RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20270131"
+    ]
+
+
+def test_build_gcal_link_encoded_name():
+    link = build_gcal_link(
+        "Clean kitchen & bathroom",
+        "fri",
+        "2026-12-14",
+        "2027-01-31",
+        "https://example.com/h/abc123"
+    )
+    params = parse_qs(urlparse(link).query)
+
+    assert params["text"] == ["Clean kitchen & bathroom"]
+    assert params["dates"] == ["20261218/20261219"]
