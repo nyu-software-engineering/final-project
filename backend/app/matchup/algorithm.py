@@ -7,7 +7,7 @@
 # and the movie chosen stays and gets voted on the next ones
 # so if a movie isn't voted on, it gets removed from the pool of options completely
 
-#CONSTANT VARIABLES
+# CONSTANT VARIABLES
 TOTAL_ROUNDS = 20
 
 
@@ -19,12 +19,10 @@ def initialize_game(movies, total_rounds=TOTAL_ROUNDS):
 
     # steps
     # lets get the movies from seths list first
-    movie_ids = list(
-        dict.fromkeys(movie["tmdb_id"] for movie in movies)
-    )
+    movie_ids = list(dict.fromkeys(movie["tmdb_id"] for movie in movies))
 
     # just get the first 21 movies so that we can have the 20 rounds
-    movie_ids = movie_ids[:total_rounds + 1]
+    movie_ids = movie_ids[: total_rounds + 1]
 
     return {
         "winner_id": movie_ids[0],
