@@ -154,6 +154,7 @@ function renderItinerary(itinerary) {
 
   stops.replaceChildren();
 
+  let origin = JSON.parse(form.dataset.start).join(",");
   for (const stop of itinerary.stops) {
     const item = document.createElement("li");
     const title = document.createElement("h3");
@@ -167,8 +168,19 @@ function renderItinerary(itinerary) {
       `${stop.place.visit_minutes} min visit · ` +
       money(stop.place.cost_cents);
 
-    item.append(title, details);
+    const destination = stop.place.coordinates.join(",");
+    const params = new URLSearchParams({ api: "1", origin, destination, travelmode: "walking" });
+    const directions = document.createElement("a");
+    directions.className = "walking-directions";
+    directions.href = `https://www.google.com/maps/dir/?${params}`;
+    directions.target = "_blank";
+    directions.rel = "noopener noreferrer";
+    directions.textContent = "Walking directions";
+    directions.setAttribute("aria-label", `Walking directions to ${stop.place.name}`);
+
+    item.append(title, details, directions);
     stops.append(item);
+    origin = destination;
   }
 
   // Export only the displayed route, without the token used to save it.

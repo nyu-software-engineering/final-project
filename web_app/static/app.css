@@ -84,7 +84,8 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-#download-walk {
+#download-walk,
+.walking-directions {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -104,6 +105,10 @@ button:disabled {
 #stops li {
   padding-bottom: 12px;
   border-bottom: 1px solid #ddd;
+}
+
+#stops li p {
+  margin-bottom: 0;
 }
 
 #walk-overview {
@@ -196,6 +201,7 @@ button:disabled {
 }
 
 #open-share:focus-visible,
+.walking-directions:focus-visible,
 input:focus-visible,
 button:focus-visible {
   outline: 3px solid #3978bd;
