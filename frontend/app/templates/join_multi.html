@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Join {{ room.room_name }} · Popcorn{% endblock %}
+ 
+{% block content %}
+<h1>Join {{ room.room_name }}</h1>
+ 
+{% if error %}
+  <p class="error" role="alert">{{ error }}</p>
+{% endif %}
+ 
+{% if room.status == "lobby" %}
+  <p>{{ room.participants | length }} already here.</p>
+ 
+  <form method="post">
+    <label for="name">Your name</label>
+    <input id="name" type="text" name="name" value="{{ name }}"
+           maxlength="32" required placeholder="Sam">
+    <button type="submit">Join room</button>
+  </form>
+{% endif %}
+{% endblock %}
+ 

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ room.room_name }} · Popcorn{% endblock %}
+ 
+{% block styles %}
+  {% if room.status == "lobby" %}
+    {# Reload every 3 seconds so new players and the game start show up. #}
+    <meta http-equiv="refresh" content="3">
+  {% endif %}
+{% endblock %}
+ 
+{% block content %}
+<h1>{{ room.room_name }}</h1>
+ 
+{% if room.status == "lobby" %}
+  <section>
+    <h2>Invite your friends</h2>
+    <p>Send this link to your group chat:</p>
+    <input id="share-link" type="text" value="{{ share_link }}" readonly>
+    <button type="button" id="copy-link">Copy link</button>
+    <p>Room code: <strong>{{ room.join_code }}</strong></p>
+  </section>
+ 
+  <section>
+    <h2>Who's here ({{ room.participants | length }})</h2>
+    <ul>
+      {% for player in room.participants %}
+        <li>{{ player.name }}{% if player.is_host %} (host){% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+ 
+  {% if is_host %}
+    <form method="post" action="{{ url_for('multi.start_game', join_code=room.join_code) }}">
+      <button type="submit">Start game</button>
+    </form>
+  {% else %}
+    <p>Waiting for the host to start the game…</p>
+  {% endif %}
+ 
+{% else %}
+  {# TODO: send players to the this-or-that page once it exists. #}
+  <p>The game has started!</p>
+{% endif %}
+ 
+<script>
+  const copyButton = document.getElementById("copy-link");
+  if (copyButton) {
+    copyButton.addEventListener("click", async () => {
+      const link = document.getElementById("share-link");
+      try {
+        await navigator.clipboard.writeText(link.value);
+      } catch {
+        link.select();
+        document.execCommand("copy");
+      }
+      copyButton.textContent = "Copied!";
+    });
+  }
+</script>
+{% endblock %}
+ 
