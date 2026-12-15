@@ -10,6 +10,7 @@ def evaluate(rules, course_codes, credits):
     validate_rule(rules)
     selected = set(course_codes)
     rows = []
+    subtree_end = []
 
     def visit(rule):
         kind = rule["type"]
@@ -23,7 +24,9 @@ def evaluate(rules, course_codes, credits):
 
         row = {}
         if "label" in rule:
+            index = len(rows)
             rows.append(row)
+            subtree_end.append(None)
 
         matches = set()
         met_children = 0
@@ -48,14 +51,21 @@ def evaluate(rules, course_codes, credits):
 
         met = have >= needed
         if "label" in rule:
+            subtree_end[index] = len(rows)
             row.update(
                 label=rule["label"],
                 needed=needed,
                 have=have,
                 status="met" if met else "partial" if have else "unmet",
                 satisfied_by=sorted(matches),
+                may_double_count=False,
             )
         return met, matches
 
     visit(rules)
+    for row, end in zip(rows, subtree_end):
+        codes = set(row["satisfied_by"])
+        for other in rows[end:]:
+            if not codes.isdisjoint(other["satisfied_by"]):
+                row["may_double_count"] = other["may_double_count"] = True
     return rows
