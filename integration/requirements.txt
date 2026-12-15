@@ -1,0 +1,6 @@
+-r ../arena/requirements.txt
+-r ../game-engine/requirements.txt
+-r ../web/requirements.txt
+pytest>=8
+black>=24
+pylint>=3.3
