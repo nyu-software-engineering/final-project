@@ -9,7 +9,7 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    
+
     defaults:
         run:
           working-directory: web-app
@@ -23,7 +23,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          pyhton-version: "3.12"
+          python-version: "3.12"
 
       - name: Install dependancies
         run: | 
