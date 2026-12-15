@@ -5,6 +5,7 @@ Flow:
     /multi/<code>         lobby: share link, who's joined, host's Start button
     /multi/<code>/join    friends open the shared link and enter their name
     /multi/<code>/start   host presses Start (form post, no page of its own)
+    /multi/<code>/waiting after 20 rounds: who's done and who's still playing
 
 Each browser remembers which player it is in the Flask session cookie,
 under ``players[<join code>]``.
@@ -25,6 +26,12 @@ from . import api_client
 bp = Blueprint("multi", __name__, url_prefix="/multi")
 
 TRY_AGAIN = "Something went wrong on our end. Please try again."
+
+# Jade's algorithm plays 20 rounds. Used if the backend doesn't say.
+DEFAULT_TOTAL_ROUNDS = 20
+
+# Room statuses after everyone has finished their rounds
+FINISHED_STATUSES = ("selecting", "done")
 
 
 def _load_genres():
@@ -154,3 +161,41 @@ def start_game(join_code):
     except api_client.RoomClosed:
         pass  # Already started (e.g. a double-click); the lobby shows that.
     return redirect(url_for("multi.lobby", join_code=room["join_code"]))
+
+
+@bp.get("/<join_code>/waiting")
+def waiting(join_code):
+    """After a player's 20 rounds: everyone's progress until all are done.
+
+    Progress comes from each player's ``rounds_completed`` and ``finished``
+    fields. Until the backend sends ``rounds_completed``, it shows as 0.
+    """
+    room = _get_room_or_404(join_code)
+    participant_id = _current_player(room["join_code"])
+    if participant_id is None:
+        return redirect(url_for("multi.join", join_code=room["join_code"]))
+    if room["status"] == "lobby":
+        return redirect(url_for("multi.lobby", join_code=room["join_code"]))
+
+    total_rounds = room.get("total_rounds", DEFAULT_TOTAL_ROUNDS)
+    players = [
+        {
+            "name": player["name"],
+            "is_host": player["is_host"],
+            "is_you": player["id"] == participant_id,
+            "finished": player.get("finished", False),
+            "rounds_completed": min(player.get("rounds_completed", 0), total_rounds),
+        }
+        for player in room["participants"]
+    ]
+    you = next((player for player in players if player["is_you"]), None)
+
+    return render_template(
+        "waiting_multi.html",
+        room=room,
+        players=players,
+        total_rounds=total_rounds,
+        you_finished=bool(you and you["finished"]),
+        still_playing=sum(1 for player in players if not player["finished"]),
+        everyone_done=room["status"] in FINISHED_STATUSES,
+    )

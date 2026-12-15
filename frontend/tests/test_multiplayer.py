@@ -315,3 +315,88 @@ def test_guest_cannot_start_game(guest, room_code):
 def test_start_unknown_code_is_404(client):
     """Starting a made-up room shows the not-found page."""
     assert client.post("/multi/NOPE99/start").status_code == 404
+
+
+# --- Waiting page ------------------------------------------------------------
+
+
+@pytest.fixture(name="playing_room")
+def fixture_playing_room(client, guest, room_code, rooms):
+    """A started room: host Alex finished, guest Sam on round 12 of 20."""
+    guest.post(f"/multi/{room_code}/join", data={"name": "Sam"})
+    client.post(f"/multi/{room_code}/start")
+    room = rooms.rooms[room_code]
+    room["total_rounds"] = 20
+    alex, sam = room["participants"]
+    alex.update(finished=True, rounds_completed=20)
+    sam.update(finished=False, rounds_completed=12)
+    return room
+
+
+def test_waiting_shows_everyones_progress(client, playing_room):
+    """A finished player sees who's done and how far others have got."""
+    response = client.get(f"/multi/{playing_room['join_code']}/waiting")
+    assert response.status_code == 200
+    assert b"You're done!" in response.data
+    assert b"Waiting on 1 more person to finish." in response.data
+    assert b"Alex (you) \xc2\xb7 host" in response.data
+    assert b"Done \xe2\x9c\x93" in response.data
+    assert b'<progress value="12" max="20"' in response.data
+    assert b"12 of 20 rounds" in response.data
+    assert b'http-equiv="refresh"' in response.data
+
+
+def test_waiting_for_someone_still_playing(guest, playing_room):
+    """A player who hasn't finished sees that they're still picking."""
+    response = guest.get(f"/multi/{playing_room['join_code']}/waiting")
+    assert b"Still picking" in response.data
+    assert b"Sam (you)" in response.data
+
+
+def test_waiting_counts_people(client, playing_room):
+    """The count says "people" when more than one is still playing."""
+    playing_room["participants"][0]["finished"] = False
+    response = client.get(f"/multi/{playing_room['join_code']}/waiting")
+    assert b"Waiting on 2 more people to finish." in response.data
+
+
+def test_waiting_when_everyone_is_done(client, playing_room):
+    """Once the room moves on, the page says so and stops refreshing."""
+    playing_room["status"] = "selecting"
+    response = client.get(f"/multi/{playing_room['join_code']}/waiting")
+    assert b"Everyone's done!" in response.data
+    assert b"host is choosing" in response.data
+    assert b'http-equiv="refresh"' not in response.data
+
+
+def test_waiting_without_progress_fields(client, guest, room_code):
+    """Before the backend sends progress, everyone shows 0 rounds."""
+    guest.post(f"/multi/{room_code}/join", data={"name": "Sam"})
+    client.post(f"/multi/{room_code}/start")
+    response = client.get(f"/multi/{room_code}/waiting")
+    assert b"0 of 20 rounds" in response.data
+    assert b"Waiting on 2 more people" in response.data
+
+
+def test_waiting_progress_never_goes_past_total(client, playing_room):
+    """A bad round count from the backend can't overflow the bar."""
+    playing_room["participants"][1]["rounds_completed"] = 99
+    response = client.get(f"/multi/{playing_room['join_code']}/waiting")
+    assert b"20 of 20 rounds" in response.data
+
+
+def test_waiting_before_start_goes_to_lobby(client, room_code):
+    """If the game hasn't started, the waiting page sends you to the lobby."""
+    response = client.get(f"/multi/{room_code}/waiting")
+    assert response.headers["Location"].endswith(f"/multi/{room_code}")
+
+
+def test_waiting_sends_strangers_to_join(guest, room_code):
+    """People who aren't in the room are sent to the join page."""
+    response = guest.get(f"/multi/{room_code}/waiting")
+    assert response.headers["Location"].endswith(f"/multi/{room_code}/join")
+
+
+def test_waiting_unknown_code_is_404(client):
+    """A made-up code shows the not-found page."""
+    assert client.get("/multi/NOPE99/waiting").status_code == 404
