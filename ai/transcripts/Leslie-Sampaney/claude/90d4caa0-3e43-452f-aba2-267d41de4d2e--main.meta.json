@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-15T17:14:48+00:00",
+  "branches": [
+    "main"
+  ],
+  "tool": "claude",
+  "session_id": "90d4caa0-3e43-452f-aba2-267d41de4d2e",
+  "git_user_name": "Leslie-Sampaney",
+  "git_user_email": "168042209+Leslie-Sampaney@users.noreply.github.com",
+  "repository_url": "https://github.com/software-students-fall2026/final-project-team-project-5.git",
+  "last_saved": "2026-12-15T17:14:48+00:00",
+  "last_event": "Stop",
+  "source_file": "90d4caa0-3e43-452f-aba2-267d41de4d2e.jsonl",
+  "source_sha256": "c6c8e6d616ab68a62319c7caa9933e48abe94732e9246c7c774599b6e9a2527f",
+  "copy": {
+    "records": 68,
+    "skipped": 31,
+    "shortened": 12,
+    "redacted": 0,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 1
+}

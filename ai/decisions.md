@@ -370,3 +370,28 @@ requests without inventing scores or a preview identity.
 Sally approved the game template and Flask route edits. Link the game
 header to /leaderboard and return to /. The standalone preview has no
 session blueprint, so explain a missing API without simulating scores.
+
+## 2026-12-15 — MongoDB connection setup
+
+Supervisor `Leslie-Sampaney` directed Claude Code (Opus 5.5) to add the
+database setup the session repository was missing. A new `backend/db.py`
+reads `MONGO_URI` and `MONGO_DB_NAME`, defaulting to a local database, and
+builds one client per process with timezone-aware datetimes, majority write
+acknowledgement and a five-second server timeout. It creates a `user_id`
+index for owner-scoped reads and a compound index for the leaderboard filter
+and sort, then returns the `sessions` collection to inject into
+`SessionRepository`. `env.example` holds dummy values only. A root
+`docker-compose.yml` runs `mongo:7` on a named volume, bound to localhost
+because the development instance has no authentication. Existing backend
+and frontend files are unchanged. Registering the blueprint in the host app
+waits for team agreement and authentication.
+
+**Alternatives.** A managed database (DigitalOcean Managed MongoDB or Atlas)
+is preferred for production over a container on a droplet. The URI goes in a
+GitHub Actions secret entered by a human. mongomock was not added, to avoid a
+new dependency. Standard-library mocks cover the connection boundary.
+
+**Verification.** Claude ran 34 backend tests, which passed under Python 3.15
+in a fresh `.venv`. Trace reported 100% line coverage for `backend.db`.
+Black passed and Pylint scored 10.00/10. Docker was not running, so the
+compose file and a live connection remain untested.
