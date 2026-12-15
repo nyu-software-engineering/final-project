@@ -88,9 +88,7 @@ def leaderboard():
         {"player": "CRB", "score": 240},
         {"player": "BUG", "score": 180},
     ]
-
     scores = sorted(scores, key=lambda entry: entry["score"], reverse=True)[:10]
-
     return render_template("leaderboard.html", scores=scores)
 
 
