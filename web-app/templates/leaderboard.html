@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strawberry Field - Leaderboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='field.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='leaderboard.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Leaderboard</h1>
+    <form method="get" action="{{ url_for('home') }}">
+      <button type="submit">Back to Farm</button>
+    </form>
+  </header>
+  <main aria-label="Leaderboard">
+    <section id="leaderboard">
+      <h2>Top 10 Farmers</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Initials</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in scores %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ entry.player }}</td>
+              <td>{{ entry.score }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="3">No scores yet!</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
