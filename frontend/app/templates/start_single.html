@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Start singleplayer · Popcorn{% endblock %}
+ 
+{% block content %}
+{% if created %}
+    {# Temporary confirmation until the this-or-that page exists. #}
+    <h1>Ready to pick!</h1>
+    <p>Genres: {{ picked_names | join(", ") }}</p>
+ 
+{% else %}
+    <h1>Start singleplayer</h1>
+ 
+{% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+{% endif %}
+ 
+<form method="post">
+    <fieldset>
+        <legend>Pick genres</legend>
+        {% for genre in genres %}
+            <label>
+                <input type="checkbox" name="genres" value="{{ genre.id }}"
+                    {% if genre.id in picked %}checked{% endif %}>
+                {{ genre.name }}
+            </label>
+        {% endfor %}
+    </fieldset>
+ 
+    <button type="submit">Start picking</button>
+</form>
+{% endif %}
+{% endblock %}
