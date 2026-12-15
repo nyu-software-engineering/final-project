@@ -469,3 +469,45 @@ the game header. berrizy also tested a smaller text-only How to Play button.
 **Reason.** The question mark takes less space while keeping help available.
 Confirmation protects progress through the final award and descent.
 berrizy tested the homepage and gameplay changes in Chrome and approved the design.
+
+## 2026-12-15 — Digital Descent game engine (mosada2515)
+
+After reviewing Codex's plan, mosada2515 approved a Python engine within
+the existing backend. Reuse session turn records and the frontend's award
+values. Keep rendering, authenticated routes and MongoDB persistence with
+their owners. A separate service would add deployment work and a second
+score store could disagree with the leaderboard.
+
+Use seven playable CS prompts with curated rarity tiers and explicit aliases.
+Each settled round earns 0, 10, 15, 30, 60, 85 or 100 points. Decide the
+outcome after seven rounds, with 500 points reaching Computer Core.
+Fixed tiers keep scores comparable across games without a live popularity
+dataset. The supervisor replaced the proposed flat 30-second timer with
+30 seconds for rounds 1–2, 25 for 3–5 and 20 for 6–7, and chose playable
+content over the proposed fixture catalog.
+
+Bind the deadline and score to a server-issued turn. A stable turn ID and
+the existing repository's conditional write let retries share one result.
+The engine contract specifies a durable deadline adapter so a refresh or
+second worker cannot reset the timer. Test with an injected clock and store.
+[Supervision transcript](transcripts/mosada2515/codex/01a27b9b-671b-7b22-b76e-11d1b990ecdd--feature-game-engine.jsonl)
+
+Codex verified 14 engine tests on Python 3.10 and 50 backend tests including
+the engine on Python 3.12. Standard-library trace reported 100% line
+coverage for the engine and each backend module. Black passed and Pylint
+scored the new Python files 10.00/10. Package downloads were unavailable;
+the full suite used local Flask 3.0.3. Testing used a simulated ledger and
+clock. Live MongoDB, browser integration and supervisor playtesting remain
+pending.
+
+During mosada2515's requested pre-commit review, Codex reproduced an expired
+round being returned as playable when deadline storage was slow. Checking the
+clock after the read fixed the regression. The integration contract also
+calls for a separate gameplay blueprint because the existing session request
+hook rejects answer payloads.
+
+An isolated Python 3.13 environment installed Flask 3.1.3 and PyMongo 4.19.0
+from cached wheels using the unchanged backend requirements. All 51 backend
+tests passed there; coverage.py counted 289 statements and 74 branches, all
+covered. All 15 engine tests also passed on Python 3.10. Black passed and
+Pylint scored the engine and its tests 10.00/10.
