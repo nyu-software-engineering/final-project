@@ -370,3 +370,39 @@ requests without inventing scores or a preview identity.
 Sally approved the game template and Flask route edits. Link the game
 header to /leaderboard and return to /. The standalone preview has no
 session blueprint, so explain a missing API without simulating scores.
+
+## 2026-12-14 — Player game history
+
+Use the authenticated session owner to filter completed games in MongoDB.
+Return every recorded final score and UTC completion time with its session ID.
+Sort newest first and use the session ID to break ties. Reuse session totals
+so history needs no separate storage or turn data.
+
+## 2026-12-15 — Personal game statistics
+
+Reuse the game history filter and read only final scores from the sessions
+collection. Count and sum every completed game, including repeat scores.
+Use the first score as the initial high so negative scores work. Return
+zeros for an empty history and leave average rounding to the client.
+
+## Player stats page
+
+Link /player-stats from the leaderboard and reuse its styles. Read the
+signed-in player's summary and newest-first history from the sessions API.
+Show local completion times and round displayed averages to two decimal
+places at most. Keep missing preview APIs distinct from an empty history.
+
+After supervisor review of scope, defer API integration until design
+approval. Use labeled sample data and highlight the highest score.
+
+## Approved player stats integration
+
+Fetch both authenticated session endpoints on the same origin, as on the
+leaderboard. Keep the approved date format, highlight tied best scores,
+and show exactly two decimal places for averages. Leave identity and
+repository injection to the backend host.
+
+## Game navigation
+
+Group Leaderboard and Player Stats in the game header using the existing
+link style. Move the pair below the layer and depth on narrow screens.
