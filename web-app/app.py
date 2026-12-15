@@ -8,6 +8,7 @@ from dotenv import dotenv_values
 from flask import Flask, redirect, url_for
 
 import mongo
+import preferences
 from auth import auth
 
 
@@ -35,6 +36,7 @@ def create_app(test_config=None):
         # Local forms need a signed session even without a configured secret.
         app.secret_key = secrets.token_hex(32)
 
+    app.register_blueprint(preferences.api)
     mongo.init_app(app)
     app.register_blueprint(auth)
 
