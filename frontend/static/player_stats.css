@@ -1,0 +1,34 @@
+.panel dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0 32px;
+}
+
+.panel dl div {
+  padding: 16px 10px;
+  border: 1px solid #347959;
+  background: #0a3626;
+  overflow-wrap: anywhere;
+}
+
+.panel dt { color: #b7daca; font-size: 14px; }
+.panel dd { margin: 8px 0 0; color: #a2ffbf; font-size: 26px; }
+.panel h2 { font-size: 22px; }
+.panel td:nth-child(2) { font-weight: normal; color: #b7daca; }
+
+@media (max-width: 700px) {
+  .panel dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.panel .best { color: #a2ffbf; background: #0a3626; }
+.panel td:last-child, .panel dd { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 400px) {
+  .scores article > a { padding: 10px; font-size: 14px; }
+  .panel dt { font-size: 12px; }
+  .panel th { letter-spacing: .05em; }
+  .panel :is(th, td):nth-child(2) { padding-inline: 6px; }
+}
+
+.panel [role=status] { border: 0; padding: 0; }
