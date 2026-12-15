@@ -66,12 +66,15 @@ jobs:
           ref: ${{ env.RELEASE_SHA }}
           persist-credentials: false
 
-      - name: Deploy both images and verify the live route API
+      - name: Deploy both images and verify the public demo
         env:
           GH_TOKEN: ${{ github.token }}
           DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE || vars.DOCKERHUB_USERNAME }}
           NORTHFLANK_PROJECT_ID: ${{ vars.NORTHFLANK_PROJECT_ID }}
           NORTHFLANK_SITE_URL: ${{ vars.NORTHFLANK_SITE_URL }}
+          # Public share from the original 90-minute demo walk.
+          NORTHFLANK_SMOKE_SHARE_PATH: >-
+            ${{ vars.NORTHFLANK_SMOKE_SHARE_PATH || '/itineraries/a3fb0720-bac6-41b1-b902-64476098964e' }}
           NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
         run: |
           latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
