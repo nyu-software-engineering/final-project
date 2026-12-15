@@ -68,6 +68,27 @@ class SessionRepository:
             completed_at=_utc(end) if end is not None else None,
         )
 
+    def history(self, owner_id: str) -> list[dict]:
+        """Return completed games newest first, breaking timestamp ties by ID."""
+        validate_id(owner_id)
+        games = self._collection.find(
+            {
+                "user_id": owner_id,
+                "status": "completed",
+                "completed_at": {"$ne": None},
+            },
+            {"_id": 1, "total_score": 1, "completed_at": 1},
+            sort=[("completed_at", -1), ("_id", 1)],
+        )
+        return [
+            {
+                "session_id": game["_id"],
+                "total_score": game["total_score"],
+                "completed_at": _utc(game["completed_at"]).isoformat(),
+            }
+            for game in games
+        ]
+
     def leaderboard(self) -> list[dict]:
         """Rank each player's best completed score, sharing ranks on ties."""
         games = self._collection.find(

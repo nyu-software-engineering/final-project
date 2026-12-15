@@ -370,3 +370,10 @@ requests without inventing scores or a preview identity.
 Sally approved the game template and Flask route edits. Link the game
 header to /leaderboard and return to /. The standalone preview has no
 session blueprint, so explain a missing API without simulating scores.
+
+## 2026-12-14 — Player game history
+
+Use the authenticated session owner to filter completed games in MongoDB.
+Return every recorded final score and UTC completion time with its session ID.
+Sort newest first and use the session ID to break ties. Reuse session totals
+so history needs no separate storage or turn data.

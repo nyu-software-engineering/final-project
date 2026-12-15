@@ -60,6 +60,7 @@ take the ID directly from request fields or a client-supplied identity header.
 | --- | --- |
 | `POST /api/sessions` with an empty body or `{}` | 201 with the new state and a `Location` header for subsequent reads |
 | `GET /api/sessions/<session_id>` | 200 with the owner's current or completed game state |
+| `GET /api/sessions/history` | 200 with your completed games, newest first, or `[]`. Each entry includes `session_id`, `total_score` and an ISO 8601 UTC `completed_at` timestamp. |
 | `GET /api/sessions/leaderboard` | 200 with rankings or an empty JSON array |
 
 All routes reject query parameters. Invalid inputs or malformed session
