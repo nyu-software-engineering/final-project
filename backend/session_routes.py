@@ -64,6 +64,11 @@ def create_session_blueprint(
         """List the signed-in player's completed games."""
         return jsonify(repository.history(g.session_player_id))
 
+    @routes.get("/stats")
+    def stats():
+        """Return the signed-in player's completed game statistics."""
+        return jsonify(repository.stats(g.session_player_id))
+
     @routes.get("/leaderboard")
     def leaderboard():
         return jsonify(repository.leaderboard())

@@ -377,3 +377,10 @@ Use the authenticated session owner to filter completed games in MongoDB.
 Return every recorded final score and UTC completion time with its session ID.
 Sort newest first and use the session ID to break ties. Reuse session totals
 so history needs no separate storage or turn data.
+
+## 2026-12-15 — Personal game statistics
+
+Reuse the game history filter and read only final scores from the sessions
+collection. Count and sum every completed game, including repeat scores.
+Use the first score as the initial high so negative scores work. Return
+zeros for an empty history and leave average rounding to the client.
