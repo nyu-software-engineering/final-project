@@ -17,6 +17,9 @@
   <main aria-label="Leaderboard">
     <section id="leaderboard">
       <h2>Top 10 Farmers</h2>
+      {% if error %}
+        <p role="alert">{{ error }}</p>
+      {% endif %}
       <table>
         <thead>
           <tr>
