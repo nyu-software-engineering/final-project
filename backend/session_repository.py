@@ -68,6 +68,28 @@ class SessionRepository:
             completed_at=_utc(end) if end is not None else None,
         )
 
+    def leaderboard(self) -> list[dict]:
+        """Rank each player's best completed score, sharing ranks on ties."""
+        games = self._collection.find(
+            {"status": "completed", "completed_at": {"$ne": None}},
+            {"_id": 0, "user_id": 1, "total_score": 1},
+        )
+        best = {}
+        for game in games:
+            player = game["user_id"]
+            score = game["total_score"]
+            if player not in best or score > best[player]:
+                best[player] = score
+
+        rankings = []
+        rank = 0
+        for player in sorted(best, key=lambda user: (-best[user], user)):
+            score = best[player]
+            if not rankings or score != rankings[-1]["score"]:
+                rank = len(rankings) + 1
+            rankings.append({"rank": rank, "user_id": player, "score": score})
+        return rankings
+
     def record_points(self, session_id: str, turn: Turn) -> None:
         """Append one engine award and increment both counters atomically."""
         condition = _active(session_id)

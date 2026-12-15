@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard · Digital Descent</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='leaderboard.css') }}">
+  <script defer src="{{ url_for('static', filename='leaderboard.js') }}"></script>
+</head>
+<body>
+<main class="scores">
+  <div class="board left" aria-hidden="true"></div>
+  <div class="board right" aria-hidden="true"></div>
+  <article>
+    <a href="{{ url_for('hardware') }}">← Back to game</a>
+    <div class="panel">
+      <small>Digital Descent</small>
+      <h1>Leaderboard</h1>
+      <p>Each player’s best score from a completed game.</p>
+      <p role="status">Loading scores…</p>
+      <button hidden type="button">Try again</button>
+      <table hidden aria-label="Best completed scores">
+        <thead><tr><th>Rank</th><th>Player</th><th>Score</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+</main>
+</body>
+</html>

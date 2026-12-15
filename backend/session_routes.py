@@ -59,6 +59,10 @@ def create_session_blueprint(
         response.headers["Location"] = url_for(".get_game", session_id=state.session_id)
         return response, 201
 
+    @routes.get("/leaderboard")
+    def leaderboard():
+        return jsonify(repository.leaderboard())
+
     @routes.get("/<session_id>")
     def get_game(session_id):
         try:

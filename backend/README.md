@@ -60,12 +60,18 @@ take the ID directly from request fields or a client-supplied identity header.
 | --- | --- |
 | `POST /api/sessions` with an empty body or `{}` | 201 with the new state and a `Location` header for subsequent reads |
 | `GET /api/sessions/<session_id>` | 200 with the owner's current or completed game state |
+| `GET /api/sessions/leaderboard` | 200 with rankings or an empty JSON array |
 
-Both routes reject query parameters. Invalid inputs or malformed session
+All routes reject query parameters. Invalid inputs or malformed session
 UUIDs return 400. Missing authentication returns 401. Missing games and games
 owned by another player both return 404.
 
-Responses include `session_id`, `status`, `total_score`, `completed_turns`,
+The leaderboard returns each player's highest completed score in descending
+order. Entries look like `{"rank": 1, "user_id": "alice", "score": 10}`.
+Ties share a rank (1, 1, 3) and sort by user ID. Authenticated players can
+see these IDs, so use identifiers suitable for display.
+
+Individual game responses include `session_id`, `status`, `total_score`, `completed_turns`,
 `turns`, `started_at` and `completed_at`. Each turn includes `turn_id`,
 `question_id` and `points`. Timestamps use ISO 8601 UTC. The completion time
 is null while the session is active.

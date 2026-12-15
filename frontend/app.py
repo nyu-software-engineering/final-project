@@ -15,3 +15,9 @@ def hardware():
 def login():
     """Display the system entrance preview without collecting credentials."""
     return render_template("login.html")
+
+
+@app.get("/leaderboard")
+def leaderboard():
+    """Show the rankings loaded from the sessions API."""
+    return render_template("leaderboard.html")
