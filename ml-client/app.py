@@ -10,8 +10,8 @@ from classifier import classify_image, get_classifier
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MAX_IMAGE_BYTES = 10 * 1024 * 1024
-MULTIPART_OVERHEAD_BYTES = 64 * 1024
+DEFAULT_MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
+MULTIPART_OVERHEAD_BYTES = 64 * 1024  # room for form boundaries and headers
 
 get_classifier()
 
@@ -19,6 +19,7 @@ app = Flask(__name__)
 app.config["MAX_IMAGE_BYTES"] = int(
     os.environ.get("MAX_IMAGE_BYTES", DEFAULT_MAX_IMAGE_BYTES)
 )
+# Reject oversized request bodies before they are read into memory.
 app.config["MAX_CONTENT_LENGTH"] = (
     app.config["MAX_IMAGE_BYTES"] + MULTIPART_OVERHEAD_BYTES
 )
