@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Popcorn · Pick a movie{% endblock %}
+
+{% block content %}
+<h1>Popcorn</h1>
+<p>Can't decide what to watch? Pick this or that until a movie wins.</p>
+
+<div class="mode-choices">
+    <a class="button" href="/single/start">
+        <h2>Singleplayer</h2>
+        <p>Pick genres and choose a movie on your own.</p>
+    </a>
+
+    <a class="button" href="{{ url_for('multi.start') }}">
+        <h2>Multiplayer</h2>
+        <p>Start a party room and let the group decide.</p>
+    </a>
+</div>
+{% endblock %}
