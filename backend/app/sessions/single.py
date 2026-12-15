@@ -12,8 +12,19 @@ Sessions are stored in the ``sessions`` collection with ``mode: "single"``::
         "completed_at": datetime | None,
     }
 """
+import secrets
+from datetime import UTC, datetime
+
+from app.db import get_db
+from app.matchup.algorithm import TOTAL_ROUNDS, initialize_game
+from app.movies import get_movie_pool
+from app.profile import get_excluded_ids, mark_seen
+
 # need to est mode for every singleplayer session
 MODE = "single"
+
+# algorithm needs one more movie than it has rounds 
+POOL_SIZE = TOTAL_ROUNDS + 1
 
 # bad request handling
 class SessionError(Exception):
@@ -32,3 +43,47 @@ class SessionConflict(SessionError):
     """The request doesn't fit the session's current state."""
 
     status = 409
+
+def _clean_genre_ids(genre_ids):
+    """Check that at least one genre id was given, and that they are numbers."""
+    if not isinstance(genre_ids, list) or not genre_ids:
+        raise SessionError("Pick at least one genre")
+    try:
+        return [int(genre_id) for genre_id in genre_ids]
+    except (TypeError, ValueError) as error:
+        raise SessionError("Genre ids must be numbers") from error
+    
+def create_session(genre_ids, account_id=None):
+    """Start a singleplayer game and save its first state."""
+    # ensure valid genre ids
+    genre_ids = _clean_genre_ids(genre_ids)
+
+    movies = get_movie_pool(
+        genre_ids, count=POOL_SIZE, exclude_ids=get_excluded_ids(account_id)
+    )
+
+    # remove duplicate movie ids while keeping order the same
+    movie_ids = list(dict.fromkeys(movie["tmdb_id"] for movie in movies))
+    if len(movie_ids) < 2:
+        raise SessionError("Not enough movies in those genres. Try adding another.")
+
+    # with a small pool the game is just shorter: one round per extra movie
+    total_rounds = min(TOTAL_ROUNDS, len(movie_ids) - 1)
+    state = initialize_game(movies, total_rounds=total_rounds)
+
+    session = {
+        "session_id": secrets.token_hex(8),
+        "mode": MODE,
+        "genre_ids": genre_ids,
+        "account_id": account_id,
+        "state": state,
+        "created_at": datetime.now(UTC),
+        "completed_at": None,
+    }
+    get_db().sessions.insert_one(session)
+
+    if account_id is not None:
+        mark_seen(account_id, movie_ids)
+    
+    # public session builds clean response for the front-end to utilize
+    return public_session(session)
