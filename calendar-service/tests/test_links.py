@@ -27,11 +27,13 @@ def test_links_single_assignment():
     assert links["Alice"][0]["chore"] == "Laundry"
     assert links["Alice"][0]["day"] == "mon"
 
-    url = links["Alice"][0]["url"]
-    params = parse_qs(urlparse(url).query)
+    params = parse_qs(urlparse(links["Alice"][0]["url"]).query)
 
     assert params["text"] == ["Laundry"]
     assert params["dates"] == ["20261214/20261215"]
+    assert params["details"] == [
+        "Created with ChoreCal\nEdit at: https://example.com/h/abc123"
+    ]
 
 
 def test_links_multiple_roommates():
