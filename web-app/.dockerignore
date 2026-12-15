@@ -13,3 +13,5 @@ tests/
 requirements-dev.txt
 .DS_Store
 .git/
+
+integration_tests/
