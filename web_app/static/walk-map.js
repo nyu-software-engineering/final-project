@@ -51,6 +51,17 @@ async function setupMap() {
     });
   }
   map.on("resize", fitRoute);
+  let zooming = false;
+  map.on("zoomstart", () => { zooming = true; });
+  map.on("zoomend", () => { zooming = false; });
+  overview.querySelector("#fit-route").addEventListener("click", () => {
+    // Leaflet ignores attempts to fit bounds during an active zoom.
+    if (zooming) {
+      map.once("zoomend", fitRoute);
+    } else {
+      fitRoute();
+    }
+  });
 
   return function drawRoute() {
     const items = Array.from(list.children);

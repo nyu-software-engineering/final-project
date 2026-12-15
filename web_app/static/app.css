@@ -110,6 +110,23 @@ button:disabled {
   margin: 16px 0 24px;
 }
 
+#fit-route {
+  display: block;
+  width: auto;
+  margin: 0 0 8px auto;
+  background: white;
+  color: #245b43;
+  font-weight: 600;
+}
+
+#fit-route:hover {
+  background: #e8efe7;
+}
+
+#fit-route:active {
+  background: #cbd8ce;
+}
+
 #walk-map {
   height: clamp(300px, 44vh, 400px);
   border-radius: 12px;
