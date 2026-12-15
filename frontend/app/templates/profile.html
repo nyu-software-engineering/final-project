@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Your profile · Popcorn{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="profile">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash {{ 'flash-error' if category == 'error' else '' }}" role="status">{{ message }}</p>
+  {% endfor %}
+
+  {% if error %}
+    <p class="flash flash-error" role="alert">{{ error }}</p>
+  {% else %}
+    <header class="profile-header">
+      <h1>{{ account.username }}</h1>
+      <p class="profile-count">
+        {{ watched_count }} {{ "movie" if watched_count == 1 else "movies" }} watched
+      </p>
+    </header>
+
+    {% if watched %}
+      <ul class="movie-grid">
+        {% for movie in watched %}
+          <li class="movie-card">
+            {% if movie.poster_url %}
+              <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" loading="lazy" />
+            {% else %}
+              <div class="poster-missing">{{ movie.title }}</div>
+            {% endif %}
+            <div class="movie-info">
+              <h2>{{ movie.title }}</h2>
+              <p class="movie-meta">
+                {% if movie.release_year %}{{ movie.release_year }}{% endif %}
+                {% if movie.rating %} · ★ {{ "%.1f"|format(movie.rating) }}{% endif %}
+              </p>
+              <form method="post" action="{{ url_for('profile.remove_watched', tmdb_id=movie.tmdb_id) }}">
+                <button type="submit" class="remove-button">Remove</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">
+        Nothing here yet. Movies you mark as watched show up here and won't be
+        suggested to you again.
+      </p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
