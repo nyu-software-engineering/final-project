@@ -726,3 +726,129 @@ all checks passed, including registration, login, logout, seven-round
 gameplay, scoring, descent animation, question expiration, refresh recovery,
 final results, the leaderboard and player statistics. This resolves the
 pending live database and browser checks recorded above.
+
+## 2026-12-15 — MongoDB connection setup
+
+Supervisor `Leslie-Sampaney` directed Claude Code (Opus 5.5) to add the
+database setup the session repository was missing. A new `backend/db.py`
+reads `MONGO_URI` and `MONGO_DB_NAME`, defaulting to a local database, and
+builds one client per process with timezone-aware datetimes, majority write
+acknowledgement and a five-second server timeout. It creates a `user_id`
+index for owner-scoped reads and a compound index for the leaderboard filter
+and sort, then returns the `sessions` collection to inject into
+`SessionRepository`. `env.example` holds dummy values only. A root
+`docker-compose.yml` runs `mongo:7` on a named volume, bound to localhost
+because the development instance has no authentication. Existing backend
+and frontend files are unchanged. Registering the blueprint in the host app
+waits for team agreement and authentication.
+
+**Alternatives.** A managed database (DigitalOcean Managed MongoDB or Atlas)
+is preferred for production over a container on a droplet. The URI goes in a
+GitHub Actions secret entered by a human. mongomock was not added, to avoid a
+new dependency. Standard-library mocks cover the connection boundary.
+
+**Verification.** Claude ran 34 backend tests, which passed under Python 3.15
+in a fresh `.venv`. Trace reported 100% line coverage for `backend.db`.
+Black passed and Pylint scored 10.00/10. Docker was not running, so the
+compose file and a live connection remain untested.
+
+## 2026-12-15 — Backend as a separate service
+
+Supervisor `Leslie-Sampaney` chose to run the backend as its own service
+rather than inside the frontend container, so frontend, backend and MongoDB
+are three subsystems that can each have a container and pipeline. Claude Code
+(Opus 5.5) added `backend/app.py` on `feature/backend-service`, which builds
+on `backend/db.py` from `databaseSetUp`. `create_app()` connects through
+`backend/db.py`, creates the session indexes, registers the existing sessions
+blueprint and adds `GET /health`, which returns 200 when MongoDB answers and
+503 when it does not. `python -m backend.app` starts Flask's development
+server on `HOST` and `PORT`, defaulting to 127.0.0.1:5001. No existing file
+changed and no dependency was added.
+
+Until the authentication subsystem exists, the identity provider treats
+every request as signed out, so session routes return 401. It must never read
+an identity from request fields or client headers.
+
+**Alternatives.** Loading the blueprint into the frontend's Flask app is
+simpler, but leaves the backend without its own process, container or
+pipeline. A temporary identity from an environment variable would allow
+local demos but risks reaching production, so it was not added.
+
+**Follow-ups for the team.** The frontend JavaScript fetches
+`/api/sessions/...` from its own origin, so the frontend must forward those
+requests to the backend (or the backend must allow cross-origin requests).
+That change belongs to the frontend owner. Production needs a WSGI server
+such as gunicorn, which is a new dependency for team approval. Dockerfiles,
+compose services and CI follow in later work.
+
+**Verification.** 54 backend tests passed. The trace tool reported 95.1%
+for `backend.app`; the misses are a multi-line signature and the `__main__`
+guard. Black passed and Pylint scored 10.00/10. A live run against
+`mongo:7` in Docker (on host port 27018, because a local MongoDB Windows
+service holds 27017) returned 200 from `/health`, 401 from the session routes
+and 503 from `/health` after MongoDB was stopped. Both indexes were created.
+
+
+## 2026-12-15 — Dockerfiles for backend and frontend
+
+Supervisor `Leslie-Sampaney` asked Claude Code (Opus 5.5) for the custom
+subsystems' containers and confirmed deployment will be on DigitalOcean.
+On `feature/docker`, built from `feature/backend-service`, `backend/Dockerfile`
+and `frontend/Dockerfile` use `python:3.13-slim`. They install each
+subsystem's own `requirements.txt` before copying code, so dependency layers
+are cached, and run as a non-root user. Each `.dockerignore` keeps `.env`
+files, caches and the frontend tests out of the images. The backend is copied
+as the `backend` package because it uses relative imports. Both containers
+listen on `0.0.0.0` at `$PORT`, which DigitalOcean App Platform sets, with
+defaults of 5001 for the backend and 5000 for the frontend. Docker health
+checks call the backend's `/health` and the frontend's `/`. Images are built
+for amd64, which DigitalOcean runs. No existing file changed.
+
+**Alternatives.** Gunicorn is the production server, but it is a new
+dependency in two teammates' `requirements.txt` files, so the containers run
+Flask's development server until the team approves it. The swap is a
+one-line `CMD` change. The backend fails fast if MongoDB is unreachable at
+startup instead of retrying in code. The platform or compose restart policy
+restarts it.
+
+**Verification.** Both images built: backend 197 MB, frontend 184 MB, amd64,
+running as `appuser`, containing only app files. With `PORT=8080` and the
+compose MongoDB on a shared Docker network, both containers became healthy.
+The backend returned 200 from `/health` and 401 from `POST /api/sessions`.
+The frontend returned 200 for `/`, `/login`, `/leaderboard`, `/player-stats`
+and a static stylesheet. With MongoDB stopped, `/health` returned 503. A
+backend started without MongoDB exited with `ServerSelectionTimeoutError`
+after 5 seconds. Test containers, images and the throwaway database were
+removed.
+
+**Restoration note.** Merging `main` through GitHub's conflict editor kept
+only `main`'s side of this file, so the three entries above were dropped: the
+first in PR #7's merge `c4b28a6`, the second in this branch's merge `0dc1b0a`
+and the third in `feature/docker`'s merge `772c526`, merged as PR #14. They are
+restored unchanged from commits `6555d6e`, `14066f3` and `0280731`. When
+resolving conflicts in this file, keep both sides' entries.
+
+## 2026-12-15 — Merge backend service and authenticated gameplay
+
+Under @nonyembaezue’s supervision, Codex combined frontend-integration
+(0ea105a) with origin/main (c749591). Both decision histories are preserved.
+The authenticated factory retains ownership and cleanup of its MongoDB pool,
+shared session and gameplay identity, persistent deadlines and CSRF checks.
+Leslie’s session repository extension, MongoDB health check, HOST and PORT
+settings and module entry point now use the same factory. Production still
+requires valid authentication configuration. The temporary signed-out
+provider was superseded by verified server sessions.
+
+All 15 factory tests from both branches passed. The merged suite passed
+118 Python tests, 111 subtests and 41 JavaScript tests. Three opt-in live
+MongoDB tests were skipped. Coverage reached 99% for backend Python, 100%
+for frontend Flask and 100% of JavaScript lines (95.45% branches). Black
+passed. Pylint scored 10/10 for both resolved Python files and 9.99/10
+overall with the two existing duplicate-code findings in frontend tests.
+
+Compose configuration validated and defines MongoDB only. A module startup
+check with mocked MongoDB and Flask listener verified the Dockerfile address,
+health response and anonymous session rejection. Docker socket access was
+denied, so container startup remains unverified. Deployment still needs
+PUBLIC_ORIGIN, AUTH_SESSION_KEY, MongoDB settings and same-origin API routing.
+No deployment configuration was changed during resolution.
