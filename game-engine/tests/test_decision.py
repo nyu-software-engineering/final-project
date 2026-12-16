@@ -72,9 +72,7 @@ def test_equity_used_after_flop():
 
 def test_tighter_bots_need_stronger_hands():
     view = make_view(["9h", "8h"])
-    assert continue_line(view, sliders(tightness=1)) > continue_line(
-        view, sliders(tightness=0)
-    )
+    assert continue_line(view, sliders(tightness=1)) > continue_line(view, sliders(tightness=0))
 
 
 def test_bigger_preflop_bets_need_stronger_hands():
@@ -105,61 +103,43 @@ def test_raise_size_capped_at_stack():
 
 @pytest.mark.parametrize("tightness, expected", [(0.0, "call"), (0.9, "fold")])
 def test_tightness_decides_whether_to_play(tightness, expected):
-    action, _, _ = decide(
-        make_view(["9h", "8h"]), sliders(tightness=tightness), random.Random(1)
-    )
+    action, _, _ = decide(make_view(["9h", "8h"]), sliders(tightness=tightness), random.Random(1))
     assert action == expected
 
 
 @pytest.mark.parametrize("aggression, expected", [(1.0, "raise"), (0.0, "call")])
 def test_aggression_decides_whether_to_raise(aggression, expected):
-    action, _, _ = decide(
-        make_view(["As", "Ks"]), sliders(aggression=aggression), random.Random(1)
-    )
+    action, _, _ = decide(make_view(["As", "Ks"]), sliders(aggression=aggression), random.Random(1))
     assert action == expected
 
 
 def test_raise_uses_bet_size():
-    action, raise_to, reason = decide(
-        make_view(["As", "Ah"]), sliders(bet_size=0), random.Random(1)
-    )
+    action, raise_to, reason = decide(make_view(["As", "Ah"]), sliders(bet_size=0), random.Random(1))
     assert (action, raise_to) == ("raise", 50)
     assert "raising to 50" in reason
 
 
 def test_checks_when_free_and_weak():
-    action, _, reason = decide(
-        make_view(["7h", "2d"], to_call=0), sliders(), random.Random(1)
-    )
+    action, _, reason = decide(make_view(["7h", "2d"], to_call=0), sliders(), random.Random(1))
     assert action == "check"
     assert "checking" in reason
 
 
 def test_calls_when_raising_not_allowed():
-    action, _, _ = decide(
-        make_view(["As", "Ah"], can_raise=False), sliders(), random.Random(1)
-    )
+    action, _, _ = decide(make_view(["As", "Ah"], can_raise=False), sliders(), random.Random(1))
     assert action == "call"
 
 
 def test_folds_split_pot_to_big_bet_but_calls_small_one():
-    big = make_view(
-        ["2c", "3d"], ROYAL_BOARD, street="river", to_call=300, pot=100, players_in=2
-    )
-    small = make_view(
-        ["2c", "3d"], ROYAL_BOARD, street="river", to_call=10, pot=100, players_in=2
-    )
+    big = make_view(["2c", "3d"], ROYAL_BOARD, street="river", to_call=300, pot=100, players_in=2)
+    small = make_view(["2c", "3d"], ROYAL_BOARD, street="river", to_call=10, pot=100, players_in=2)
     assert decide(big, sliders(), random.Random(1), trials=10)[0] == "fold"
     assert decide(small, sliders(), random.Random(1), trials=10)[0] == "call"
 
 
 def test_raises_the_nuts_on_the_river():
-    view = make_view(
-        ["Ah", "Kh"], ["Qh", "Jh", "Th", "2c", "3d"], street="river", to_call=0, pot=100
-    )
-    assert (
-        decide(view, sliders(aggression=0), random.Random(1), trials=10)[0] == "raise"
-    )
+    view = make_view(["Ah", "Kh"], ["Qh", "Jh", "Th", "2c", "3d"], street="river", to_call=0, pot=100)
+    assert decide(view, sliders(aggression=0), random.Random(1), trials=10)[0] == "raise"
 
 
 @pytest.mark.parametrize(
@@ -216,9 +196,7 @@ def test_stubborn_bots_call_once_invested(stubbornness, expected):
         players_in=2,
         actions=[mine(500)],
     )
-    action, _, _ = decide(
-        view, sliders(stubbornness=stubbornness), random.Random(1), trials=10
-    )
+    action, _, _ = decide(view, sliders(stubbornness=stubbornness), random.Random(1), trials=10)
     assert action == expected
 
 
@@ -237,12 +215,8 @@ class FixedRoll(random.Random):
 
 
 def test_bluff_chance_halved_facing_bet():
-    assert bluff_chance(
-        make_view(["7h", "2d"], to_call=0), sliders(bluff=1)
-    ) == pytest.approx(0.3)
-    assert bluff_chance(
-        make_view(["7h", "2d"], to_call=20), sliders(bluff=1)
-    ) == pytest.approx(0.15)
+    assert bluff_chance(make_view(["7h", "2d"], to_call=0), sliders(bluff=1)) == pytest.approx(0.3)
+    assert bluff_chance(make_view(["7h", "2d"], to_call=20), sliders(bluff=1)) == pytest.approx(0.15)
 
 
 def test_bluffs_when_checked_to():

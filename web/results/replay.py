@@ -41,17 +41,14 @@ def seat_order(hand):
 def describe_action(name, action, total):
     kind = action.get("action", "")
     template = ACTION_TEXT.get(kind, "{name} {kind} {amount}")
-    return template.format(
-        name=name, kind=kind, amount=action.get("amount", 0), total=total
-    )
+    return template.format(name=name, kind=kind, amount=action.get("amount", 0), total=total)
 
 
 def describe_winners(winners, names):
     if not winners:
         return "Hand over"
     text = ", ".join(
-        f"{names.get(w['bot_id']) or short_id(w['bot_id'])} wins {w.get('amount', 0)}"
-        for w in winners
+        f"{names.get(w['bot_id']) or short_id(w['bot_id'])} wins {w.get('amount', 0)}" for w in winners
     )
     if len(winners) > 1:
         text = "Split pot: " + text
@@ -111,10 +108,7 @@ def build_replay(hand, names=None, starting_stack=DEFAULT_STACK):
             bets.update(dict.fromkeys(seats, 0))
             dealt = state["shown"]
             state["shown"] = min(BOARD_SIZE[state["street"]], len(board))
-            new_cards = " ".join(
-                c["rank"] + c["suit"]
-                for c in map(card_view, board[dealt : state["shown"]])
-            )
+            new_cards = " ".join(c["rank"] + c["suit"] for c in map(card_view, board[dealt : state["shown"]]))
             label = state["street"].capitalize()
             snapshot(f"{label}: {new_cards}" if new_cards else label, "street")
 

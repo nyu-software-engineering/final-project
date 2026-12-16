@@ -27,10 +27,7 @@ def table_read(stats, me):
     reads = [read for read in reads if read]
     if not reads:
         return None
-    return {
-        key: sum(read[key] for read in reads) / len(reads)
-        for key in ("fold_rate", "aggression")
-    }
+    return {key: sum(read[key] for read in reads) / len(reads) for key in ("fold_rate", "aggression")}
 
 
 def _clamp(value):
@@ -43,10 +40,6 @@ def adapted_sliders(sliders, stats, me):
         return sliders
     weight = sliders["adapt"]
     adjusted = dict(sliders)
-    adjusted["bluff"] = _clamp(
-        sliders["bluff"] + weight * (read["fold_rate"] - NORMAL_FOLD_RATE)
-    )
-    adjusted["tightness"] = _clamp(
-        sliders["tightness"] - weight * (read["aggression"] - NORMAL_AGGRESSION)
-    )
+    adjusted["bluff"] = _clamp(sliders["bluff"] + weight * (read["fold_rate"] - NORMAL_FOLD_RATE))
+    adjusted["tightness"] = _clamp(sliders["tightness"] - weight * (read["aggression"] - NORMAL_AGGRESSION))
     return adjusted

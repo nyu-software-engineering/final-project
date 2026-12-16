@@ -24,9 +24,7 @@ def test_seed_builds_a_round_robin():
         "hands": 18,
     }
     assert db.hands.count_documents({}) == 18
-    assert all(
-        sum(r["net_chips"] for r in m["results"]) == 0 for m in db.matches.find()
-    )
+    assert all(sum(r["net_chips"] for r in m["results"]) == 0 for m in db.matches.find())
     ratings = list(db.ratings.find())
     assert abs(sum(r["elo"] for r in ratings) - 4800) < 1
     assert all(r["matches_played"] == 3 for r in ratings)

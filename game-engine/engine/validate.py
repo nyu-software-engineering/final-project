@@ -50,15 +50,9 @@ def validate_play_request(body):
         raise ValidationError(f"bots must be a list of {MIN_BOTS}-{MAX_BOTS} bots")
     clean_bots = []
     for bot in bots:
-        if (
-            not isinstance(bot, dict)
-            or not isinstance(bot.get("id"), str)
-            or not bot["id"]
-        ):
+        if not isinstance(bot, dict) or not isinstance(bot.get("id"), str) or not bot["id"]:
             raise ValidationError("each bot needs a non-empty string id")
-        clean_bots.append(
-            {"id": bot["id"], "sliders": validate_sliders(bot.get("sliders"))}
-        )
+        clean_bots.append({"id": bot["id"], "sliders": validate_sliders(bot.get("sliders"))})
     if len({bot["id"] for bot in clean_bots}) != len(clean_bots):
         raise ValidationError("bot ids must be unique")
 

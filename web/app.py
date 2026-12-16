@@ -87,9 +87,7 @@ def create_app(db=None):
             username = request.form.get("username", "").strip()
             user = verify_user(db, username, request.form.get("password", ""))
             if user is None:
-                return render_template(
-                    "results/login.html", error="Wrong username or password."
-                )
+                return render_template("results/login.html", error="Wrong username or password.")
             session["user"] = username
             return redirect(url_for("home"))
         return render_template("results/login.html")

@@ -11,9 +11,7 @@ from jinja2 import DictLoader
 from results import bp
 from results.demo_data import demo_hand
 
-EXAMPLE_HAND = (
-    Path(__file__).resolve().parents[3] / "docs" / "examples" / "hand-history.json"
-)
+EXAMPLE_HAND = Path(__file__).resolve().parents[3] / "docs" / "examples" / "hand-history.json"
 
 
 @pytest.fixture
@@ -26,9 +24,7 @@ def client(db):
     app = Flask(__name__)
     app.config.update(TESTING=True, DB=db)
     app.jinja_loader = DictLoader(
-        {
-            "base.html": "{% block title %}{% endblock %}{% block content %}{% endblock %}"
-        }
+        {"base.html": "{% block title %}{% endblock %}{% block content %}{% endblock %}"}
     )
     app.register_blueprint(bp)
     return app.test_client()
@@ -44,10 +40,7 @@ def league(db):
     """Three bots and three matches, small enough to check every number by hand."""
     ids = [ObjectId() for _ in range(3)]
     db.bots.insert_many(
-        [
-            {"_id": i, "name": n, "owner": "tester"}
-            for i, n in zip(ids, ["Ace", "Bluff", "Chip"])
-        ]
+        [{"_id": i, "name": n, "owner": "tester"} for i, n in zip(ids, ["Ace", "Bluff", "Chip"])]
     )
     a, b, c = map(str, ids)
     tournament = str(ObjectId())
@@ -60,19 +53,14 @@ def league(db):
                 "seed": minute,
                 "hands_played": 100,
                 "created_at": datetime(2026, 12, 1, 12, minute),
-                "results": [
-                    {"bot_id": i, "net_chips": chips, "hands_won": won}
-                    for i, chips, won in results
-                ],
+                "results": [{"bot_id": i, "net_chips": chips, "hands_won": won} for i, chips, won in results],
             }
         ).inserted_id
 
     m1 = add_match(0, [(a, 500, 60), (b, -500, 40)])
     m2 = add_match(5, [(a, -200, 45), (c, 200, 55)])
     m3 = add_match(10, [(b, 0, 50), (c, 0, 50)], "other-tournament")
-    db.ratings.insert_many(
-        [{"_id": a, "elo": 1216.4}, {"_id": b, "elo": 1190}, {"_id": c, "elo": 1201}]
-    )
+    db.ratings.insert_many([{"_id": a, "elo": 1216.4}, {"_id": b, "elo": 1190}, {"_id": c, "elo": 1201}])
 
     folded = {
         "match_id": str(m1),

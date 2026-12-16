@@ -13,6 +13,5 @@ def schedule(bot_ids, seed):
     """Return one match per pair of bots, with match seed = tournament seed + pair index."""
     check_bot_ids(bot_ids)
     return [
-        {"bot_ids": list(pair), "seed": seed + index}
-        for index, pair in enumerate(combinations(bot_ids, 2))
+        {"bot_ids": list(pair), "seed": seed + index} for index, pair in enumerate(combinations(bot_ids, 2))
     ]

@@ -55,9 +55,7 @@ def test_play_is_repeatable(client):
 
 
 def test_play_uses_request_settings(client):
-    data = client.post(
-        "/play", json=play_body(starting_stack=200, big_blind=10, history_sample=1)
-    ).get_json()
+    data = client.post("/play", json=play_body(starting_stack=200, big_blind=10, history_sample=1)).get_json()
     assert data["histories"][0]["actions"][1]["amount"] == 10
     assert all(abs(r["net_chips"]) <= 10 * 200 for r in data["results"])
 

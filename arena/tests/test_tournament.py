@@ -26,10 +26,7 @@ def engine(monkeypatch):
                 {"bot_id": first, "net_chips": state["chips"]},
                 {"bot_id": second, "net_chips": -state["chips"]},
             ],
-            "histories": [
-                {"hand_no": n, "button": first}
-                for n in range(1, body["history_sample"] + 1)
-            ],
+            "histories": [{"hand_no": n, "button": first} for n in range(1, body["history_sample"] + 1)],
         }
 
     monkeypatch.setattr(tournament, "play", play)
@@ -38,11 +35,7 @@ def engine(monkeypatch):
 
 def add_bots(db, count):
     return [
-        str(
-            db.bots.insert_one(
-                {"name": f"bot{n}", "owner": "me", "sliders": {"bluff": n / 10}}
-            ).inserted_id
-        )
+        str(db.bots.insert_one({"name": f"bot{n}", "owner": "me", "sliders": {"bluff": n / 10}}).inserted_id)
         for n in range(count)
     ]
 
@@ -141,18 +134,13 @@ def test_draw_leaves_equal_ratings(db, engine):
 def test_every_bot_plays_every_other(db):
     bot_ids = add_bots(db, 4)
     run_tournament(db, make_job(bot_ids))
-    assert all(
-        db.ratings.find_one({"_id": bot_id})["matches_played"] == 3
-        for bot_id in bot_ids
-    )
+    assert all(db.ratings.find_one({"_id": bot_id})["matches_played"] == 3 for bot_id in bot_ids)
 
 
 @pytest.mark.usefixtures("engine")
 def test_accepts_object_id_bot_ids(db):
     bot_ids = add_bots(db, 2)
-    assert (
-        len(run_tournament(db, make_job([ObjectId(bot_id) for bot_id in bot_ids]))) == 1
-    )
+    assert len(run_tournament(db, make_job([ObjectId(bot_id) for bot_id in bot_ids]))) == 1
     assert db.matches.find_one()["bot_ids"] == bot_ids
 
 

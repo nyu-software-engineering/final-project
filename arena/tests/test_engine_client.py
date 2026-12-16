@@ -46,9 +46,7 @@ def test_engine_url_comes_from_env_without_trailing_slash(monkeypatch):
 
 def test_play_request_uses_string_ids():
     bot_id = ObjectId()
-    body = play_request(
-        [{"_id": bot_id, "sliders": {"bluff": 0.2}}], hands=50, seed=3, history_sample=5
-    )
+    body = play_request([{"_id": bot_id, "sliders": {"bluff": 0.2}}], hands=50, seed=3, history_sample=5)
     assert body == {
         "bots": [{"id": str(bot_id), "sliders": {"bluff": 0.2}}],
         "hands": 50,
@@ -93,7 +91,5 @@ def test_error_with_unexpected_json_uses_reason(monkeypatch):
 
 def test_unreachable_engine_raises_engine_error(monkeypatch):
     use_fake_post(monkeypatch, requests.ConnectionError("connection refused"))
-    with pytest.raises(
-        EngineError, match="could not reach game engine: connection refused"
-    ):
+    with pytest.raises(EngineError, match="could not reach game engine: connection refused"):
         play(BODY)

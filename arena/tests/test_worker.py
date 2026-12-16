@@ -93,9 +93,7 @@ def test_tournament_is_only_claimed_once(db):
 
 
 def test_failure_marks_failed_with_error(db, monkeypatch):
-    fail_with(
-        monkeypatch, EngineError("game engine returned 400: hands must be 1-10000")
-    )
+    fail_with(monkeypatch, EngineError("game engine returned 400: hands must be 1-10000"))
     tournament_id = queue(db)
     assert run_next(db) == "failed"
     tournament = db.tournaments.find_one({"_id": tournament_id})

@@ -13,9 +13,9 @@
             <a class="rs-tab" href = "{{ url_for('results.head_to_head') }}">Head-to-Head</a>
             <a class="rs-tab" href = "{{ url_for('results.matches') }}">Matches</a>
             {% if 'user' not in session %}
-                <a class="rs-tab nav-right" href = "{{ url_for('login') }}">Login</a>
+                <a class="rs-tab nav-right" href = "/login">Login</a>
             {% else %}
-                <a class="rs-tab nav-right" href = "{{ url_for('logout') }}">Logout</a>
+                <a class="rs-tab nav-right" href = "/logout">Logout</a>
             {% endif %}
         </nav>
 

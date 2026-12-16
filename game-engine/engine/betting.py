@@ -23,18 +23,13 @@ class BettingRound:
     def options(self, player):
         owed = self.to_call(player)
         all_in_to = self.bets[player] + self.stacks[player]
-        others_can_act = any(
-            p != player and p not in self.folded and self.stacks[p] > 0
-            for p in self.order
-        )
+        others_can_act = any(p != player and p not in self.folded and self.stacks[p] > 0 for p in self.order)
         can_raise = all_in_to > self.current_bet and others_can_act
         return {
             "to_call": owed,
             "can_check": owed == 0,
             "can_raise": can_raise,
-            "min_raise_to": (
-                min(self.current_bet + self.min_raise, all_in_to) if can_raise else 0
-            ),
+            "min_raise_to": (min(self.current_bet + self.min_raise, all_in_to) if can_raise else 0),
             "max_raise_to": all_in_to if can_raise else 0,
         }
 

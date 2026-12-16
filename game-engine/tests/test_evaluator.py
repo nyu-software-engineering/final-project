@@ -28,15 +28,11 @@ def test_wrap_around_is_not_a_straight():
 
 
 def test_kicker_breaks_tie():
-    assert score_five(["As", "Ad", "Kc", "7h", "2s"]) > score_five(
-        ["Ah", "Ac", "Qd", "7s", "2h"]
-    )
+    assert score_five(["As", "Ad", "Kc", "7h", "2s"]) > score_five(["Ah", "Ac", "Qd", "7s", "2h"])
 
 
 def test_wheel_is_lowest_straight():
-    assert score_five(["2s", "3h", "4d", "5c", "6s"]) > score_five(
-        ["As", "2h", "3d", "4c", "5s"]
-    )
+    assert score_five(["2s", "3h", "4d", "5c", "6s"]) > score_five(["As", "2h", "3d", "4c", "5s"])
 
 
 def test_best_hand_finds_royal_flush_in_seven():

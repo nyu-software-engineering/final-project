@@ -58,9 +58,7 @@ def test_showdown_three_players():
     history, net = play_hand(["p0", "p1", "p2"], passive, NoShuffle(), 0, 1000, 20)
     assert history["hole_cards"]["p2"] == ["3s", "3h"]
     assert history["board"] == ["3d", "3c", "4s", "4h", "4d"]
-    assert history["winners"] == [
-        {"bot_id": "p2", "amount": 60, "hand": "four of a kind"}
-    ]
+    assert history["winners"] == [{"bot_id": "p2", "amount": 60, "hand": "four of a kind"}]
     assert net == {"p0": -20, "p1": -20, "p2": 40}
     assert [a["action"] for a in history["actions"][:5]] == [
         "small_blind",

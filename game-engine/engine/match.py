@@ -7,9 +7,7 @@ from engine.table import play_hand
 from engine.tilt import WINDOW, tilted_sliders
 
 
-def play_match(
-    bots, hands, seed, starting_stack=1000, big_blind=20, history_sample=0, trials=50
-):
+def play_match(bots, hands, seed, starting_stack=1000, big_blind=20, history_sample=0, trials=50):
     rng = random.Random(seed)
     players = [bot["id"] for bot in bots]
     sliders = {bot["id"]: bot["sliders"] for bot in bots}
@@ -27,9 +25,7 @@ def play_match(
 
     for hand_no in range(1, hands + 1):
         button = (hand_no - 1) % len(players)
-        history, hand_net = play_hand(
-            players, choose, rng, button, starting_stack, big_blind, hand_no
-        )
+        history, hand_net = play_hand(players, choose, rng, button, starting_stack, big_blind, hand_no)
         for player, chips in hand_net.items():
             net[player] += chips
             recent[player] = (recent[player] + [chips])[-WINDOW:]
@@ -39,10 +35,7 @@ def play_match(
             histories.append(history)
 
     summary = rates(stats, hands)
-    results = [
-        {"bot_id": player, "net_chips": net[player], **summary[player]}
-        for player in players
-    ]
+    results = [{"bot_id": player, "net_chips": net[player], **summary[player]} for player in players]
     return {
         "seed": seed,
         "hands_played": hands,

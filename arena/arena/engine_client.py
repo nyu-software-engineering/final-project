@@ -32,13 +32,9 @@ def error_message(response):
 
 def play(body, url=None):
     try:
-        response = requests.post(
-            f"{url or engine_url()}/play", json=body, timeout=TIMEOUT_SECONDS
-        )
+        response = requests.post(f"{url or engine_url()}/play", json=body, timeout=TIMEOUT_SECONDS)
     except requests.RequestException as error:
         raise EngineError(f"could not reach game engine: {error}") from error
     if response.status_code != 200:
-        raise EngineError(
-            f"game engine returned {response.status_code}: {error_message(response)}"
-        )
+        raise EngineError(f"game engine returned {response.status_code}: {error_message(response)}")
     return response.json()

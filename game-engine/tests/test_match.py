@@ -5,10 +5,7 @@ from engine.validate import SLIDER_KEYS
 
 
 def bots(count=2):
-    return [
-        {"id": preset["name"], "sliders": preset["sliders"]}
-        for preset in PRESETS[:count]
-    ]
+    return [{"id": preset["name"], "sliders": preset["sliders"]} for preset in PRESETS[:count]]
 
 
 def test_chips_balance_out():
@@ -23,9 +20,7 @@ def test_chips_balance_out():
 
 
 def test_same_seed_same_match():
-    assert play_match(bots(), 15, seed=4, trials=5) == play_match(
-        bots(), 15, seed=4, trials=5
-    )
+    assert play_match(bots(), 15, seed=4, trials=5) == play_match(bots(), 15, seed=4, trials=5)
 
 
 def test_different_seeds_deal_different_hands():
@@ -55,10 +50,7 @@ def test_no_histories_by_default():
 def test_hands_won_matches_winners():
     result = play_match(bots(), 10, seed=6, trials=5, history_sample=10)
     for row in result["results"]:
-        won = sum(
-            any(w["bot_id"] == row["bot_id"] for w in h["winners"])
-            for h in result["histories"]
-        )
+        won = sum(any(w["bot_id"] == row["bot_id"] for w in h["winners"]) for h in result["histories"])
         assert row["hands_won"] == won
 
 

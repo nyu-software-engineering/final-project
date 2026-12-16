@@ -56,9 +56,7 @@ def work(db, sleep=time.sleep, rounds=None):
 
 
 def main():
-    logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
-    )
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     work(get_db())
 
 

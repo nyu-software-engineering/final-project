@@ -46,17 +46,14 @@ def test_describe_winners():
     assert describe_winners([{"bot_id": "b1", "amount": 30, "hand": None}], names) == (
         "Ace wins 30 after everyone else folded"
     )
-    assert describe_winners(
-        [{"bot_id": "b9", "amount": 300, "hand": "flush"}], names
-    ) == ("bot-b9 wins 300 with a flush")
+    assert describe_winners([{"bot_id": "b9", "amount": 300, "hand": "flush"}], names) == (
+        "bot-b9 wins 300 with a flush"
+    )
     split = [
         {"bot_id": "b1", "amount": 150, "hand": "two pair"},
         {"bot_id": "b2", "amount": 150, "hand": "two pair"},
     ]
-    assert (
-        describe_winners(split, names)
-        == "Split pot: Ace wins 150, Bluff wins 150 with two pair"
-    )
+    assert describe_winners(split, names) == "Split pot: Ace wins 150, Bluff wins 150 with two pair"
 
 
 def test_seat_order_adds_bots_missing_from_hole_cards(example_hand):
