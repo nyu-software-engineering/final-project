@@ -10,7 +10,7 @@
 
 > **Current progress** · You can try genre selection and multiplayer lobbies on `main`. The full voting and results flow is still being connected to the frontend.
 
-[Quick start](#quick-start) · [Configuration](#configuration) · [Tests](#tests) · [Deployment](#deployment) · [Team](#team)
+[Quick start](#quick-start) · [Configuration](#configuration) · [Tests](#tests) · [Deployment](#deployment) · [Team](#team) · [Gameplay](#gameplay)
 
 ## Quick start
 
@@ -68,9 +68,10 @@ Open **[Popcorn at localhost:8000](http://localhost:8000)**. No starter data imp
 ### 4. Try it out
 
 - Open [Singleplayer](http://localhost:8000/single/start), select at least one genre and submit the form to confirm your selection.
-- Open [Multiplayer](http://localhost:8000/multi/start), enter your name and a room name, choose genres and create a room. Open the invitation link in a private window to try joining as a second player. A link containing `localhost` works only on the same computer.
+- Open [Multiplayer](http://localhost:8000/multi/start), enter your name and a room name, choose genres and create a room. Open the invitation link in a private window to try joining as a second player. A link containing `localhost` works only on the same computer. Each player's winning movie is added to a final shortlist, and the host chooses the movie for the group.
 
 Stop the app with `docker compose down`. MongoDB keeps its data in the `mongo-data` volume between runs.
+
 
 ## Configuration
 
@@ -127,6 +128,18 @@ pipenv run pylint app tests
 pipenv run black --check --diff .
 ```
 
+To run only the matchup and results tests, run the following from the backend directory.
+
+```sh
+pipenv run pytest tests/test_single_algorithm.py tests/test_single_results.py tests/test_multi_results.py --no-cov
+```
+
+To run the full backend test suite to verify the overall coverage requirement:
+
+```sh
+pipenv run pytest
+```
+
 ## Deployment
 
 The [frontend workflow](./.github/workflows/frontend.yml) and [backend workflow](./.github/workflows/backend.yml) run on relevant pull requests and pushes to `main`. Both check lint, formatting and test coverage. After a successful push to `main`, the affected workflow [publishes its image](./.github/workflows/docker-publish.yml) to Docker Hub with `latest` and short commit tags, then [updates the service](./.github/workflows/deploy.yml) on DigitalOcean.
@@ -151,3 +164,44 @@ For course review, share the required private configuration with course admins t
 ## Movie data
 
 Movie details and posters come from [The Movie Database](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+
+## Gameplay
+
+### Singleplayer
+
+1. The player selects one or more genres.
+2. A pool of 21 movies is retrieved from TMDB through the movie repository.
+3. Two movies are presented to the player.
+4. The selected movie advances to the next round, while the other movie is eliminated.
+5. A new challenger is introduced each round.
+6. After 20 rounds, the last remaining movie is recommended to the player.
+
+The results include the winning movie's information, the number of rounds completed, the number of movies considered, and the IDs of the eliminated movies.
+
+### Multiplayer
+
+1. The host creates a room, selects genres, and shares an invitation link.
+2. Participants join the room using the shared join code.
+3. The host starts the game.
+4. Each participant independently completes 20 rounds using the same initial pool of 21 movies.
+5. Once everyone finishes, their individual winning movies are collected into a shortlist.
+6. Duplicate movies are combined, displaying how many participants selected each movie and who selected it.
+7. The host chooses the final movie from the shortlist.
+
+Participants can complete their rounds at their own pace without having to wait for other players between rounds. The host does not have to select the most popular movie.
+
+### Matchup and results logic
+
+Both game modes reuse the same winner-stays algorithm.
+
+| Function | Responsibility |
+| --- | --- |
+| `initialize_game()` | Initializes the game state and movie pool. |
+| `get_current_matchup()` | Returns the current two movie IDs. |
+| `record_choice()` | Records the selection, eliminates the losing movie, and advances the game. |
+| `get_singleplayer_result()` | Retrieves the winning movie and game statistics. |
+| `get_multiplayer_results()` | Collects individual winners, removes duplicates, and counts selections. |
+| `select_multiplayer_winner()` | Validates the host's final movie selection and returns the group result. |
+
+The algorithm is implemented in [`algorithm.py`](./backend/app/matchup/algorithm.py), and the results logic is implemented in [`results.py`](./backend/app/matchup/results.py).
