@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-16T00:51:42+00:00",
+  "branches": [
+    "feature/deployment"
+  ],
+  "tool": "codex",
+  "session_id": "01a27c52-a76a-71e1-8eb6-09d3cd142b81",
+  "git_user_name": "sallyhegab",
+  "git_user_email": "sh6568@nyu.edu",
+  "repository_url": "https://github.com/sallyhegab/final-project-team-project-5",
+  "last_saved": "2026-12-16T07:09:45+00:00",
+  "last_event": "SessionEnd",
+  "source_file": "rollout-2026-12-15T19-48-41-01a27c52-a76a-71e1-8eb6-09d3cd142b81.jsonl",
+  "source_sha256": "8772dd7c56e421edd8fe8aecef28cbb766486da9dcabddf14b8b2fde0ad50405",
+  "copy": {
+    "records": 344,
+    "skipped": 0,
+    "shortened": 19,
+    "redacted": 0,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 5
+}

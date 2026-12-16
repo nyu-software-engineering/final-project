@@ -852,3 +852,64 @@ health response and anonymous session rejection. Docker socket access was
 denied, so container startup remains unverified. Deployment still needs
 PUBLIC_ORIGIN, AUTH_SESSION_KEY, MongoDB settings and same-origin API routing.
 No deployment configuration was changed during resolution.
+
+## 2026-12-15 — Shared droplet deployment plan (sallyhegab)
+
+Sally selected /home/deploy/digital-descent and public HTTP port 8081
+without a domain. Codex prepared a separate host Nginx site for review.
+Loopback ports 8101 and 8102 are proposed pending Docker owner confirmation.
+The demo filters cookies because HobbyHub shares the IP. Real authentication
+requires further review. No deployment or HobbyHub changes were made.
+
+## 2026-12-16 — Deployment review (sallyhegab)
+
+Keep the staged HTTP demo offline. The integrated backend requires an exact
+HTTPS origin and session cookies, which the demo proxy filters. Preserve
+HobbyHub's existing listeners and configuration. No live changes were made.
+
+Sally selected https://45.55.89.36:8081 without DNS. Drafted a separate
+Compose project and a game-only cookie filter. Production images, IP TLS,
+shared-host cookie safety and live checks remain pending. SSH was blocked
+before authentication.
+
+Sally requested the existing Dockerfiles and no added dependencies. The
+deployment Compose file now builds both services with their original
+commands and loopback ports. Keep access limited to a supervised demo
+because the images start Flask development servers. No live changes.
+
+Sally confirmed a teammate owns Docker and CI/CD. Pause the separate SSH
+deployment path and defer workflow integration to that owner. The droplet
+uses the team's Dockerfiles, a local deployment Compose draft and a
+server-only deploy/mongo.yaml. Preserve the existing digital-descent
+project and volume during reconciliation. Remote branches were unreachable.
+
+## 2026-12-16 — Manual deployment and pre-PR review (sallyhegab)
+
+Sally deployed the existing images as Compose project `digital-descent`.
+This supersedes the HTTP proposal. Nginx serves https://45.55.89.36:8081/
+and proxies pages and API calls to loopback ports 8101 and 8102. Only the
+game session cookie is forwarded to the API. HobbyHub retains ports 80
+and 8080. The sites share Nginx and the IP, so ports alone cannot isolate
+cookies. Lego validated the IP on 443. Sally configured twice-daily renewal
+checks and a hook to test and gracefully reload Nginx after renewal.
+
+Sally explicitly authorized generating the manual runtime key on the
+droplet outside Git. The separate GitHub Actions secret remains available
+for the CI/CD owner. Switching keys invalidates active sessions. Preserve
+the private MongoDB network, database `digital_descent` and persistent
+volume `digital-descent_mongo-data` when integrating the workflow.
+
+Sally reported three healthy containers, backend health OK, HTTPS 200
+for the home page and session endpoint, 401 for anonymous stats and 200
+for HobbyHub on the droplet. Codex matched both local deployment files
+to the supplied terminal output. Base Compose validation passed with
+dummy values. Targeted auth and backend app tests passed (26 passed,
+one live MongoDB test skipped). No credentials were identified in the
+reviewed deployment files, documentation or saved deployment transcripts.
+
+The droplet-only `deploy/mongo.yaml` override is missing from the branch.
+Coordinate with the Docker owner before publishing a reproducible setup.
+External checks from the review environment could not reach either site.
+Public reachability, browser login and gameplay, and the next certificate
+renewal remain unverified. The Flask development servers limit this setup
+to a demo.
