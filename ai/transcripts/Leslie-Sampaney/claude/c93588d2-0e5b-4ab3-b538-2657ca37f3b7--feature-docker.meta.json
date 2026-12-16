@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-16T00:58:51+00:00",
+  "branches": [
+    "feature/docker"
+  ],
+  "tool": "claude",
+  "session_id": "c93588d2-0e5b-4ab3-b538-2657ca37f3b7",
+  "git_user_name": "Leslie-Sampaney",
+  "git_user_email": "168042209+Leslie-Sampaney@users.noreply.github.com",
+  "repository_url": "https://github.com/software-students-fall2026/final-project-team-project-5.git",
+  "last_saved": "2026-12-16T01:10:46+00:00",
+  "last_event": "Stop",
+  "source_file": "c93588d2-0e5b-4ab3-b538-2657ca37f3b7.jsonl",
+  "source_sha256": "9b5434532cda05739e13d3b454303368bf76e7ad205ed65ab05e18eff2a8ab4b",
+  "copy": {
+    "records": 738,
+    "skipped": 274,
+    "shortened": 21,
+    "redacted": 11,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 2
+}
