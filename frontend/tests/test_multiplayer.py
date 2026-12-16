@@ -31,7 +31,7 @@ class FakeRooms:
             "participants": [{"id": host_id, "name": host_name, "is_host": True}],
         }
         self.rooms[room["join_code"]] = room
-        return room, host_id
+        return room, host_id, f"key-{host_id}"
 
     def get_room(self, join_code):
         """Same as api_client.get_room."""
@@ -47,14 +47,15 @@ class FakeRooms:
             raise api_client.RoomClosed("started", status_code=409)
         player_id = self._new_id()
         room["participants"].append({"id": player_id, "name": name, "is_host": False})
-        return room, player_id
+        return room, player_id, f"key-{player_id}"
 
-    def start_room(self, join_code, participant_id):
+    def start_room(self, join_code, player_key):
         """Same as api_client.start_room."""
         room = self.get_room(join_code)
         if room["status"] != "lobby":
             raise api_client.RoomClosed("started", status_code=409)
-        assert participant_id == room["host_id"]
+        if player_key != f"key-{room['host_id']}":
+            raise api_client.RoomError("bad key", status_code=403)
         room["status"] = "playing"
         return room
 
@@ -142,6 +143,7 @@ def test_creating_a_room_goes_to_lobby(client, room_code):
     assert room_code == "K7Q2MX"
     with client.session_transaction() as sess:
         assert sess["players"] == {"K7Q2MX": "p1"}
+        assert sess["player_keys"] == {"K7Q2MX": "key-p1"}
 
 
 def test_create_shows_backend_reason(client, monkeypatch):
@@ -242,6 +244,7 @@ def test_joining_goes_to_lobby(guest, room_code, rooms):
     assert names == ["Alex", "Sam"]
     with guest.session_transaction() as sess:
         assert sess["players"] == {room_code: "p2"}
+        assert sess["player_keys"] == {room_code: "key-p2"}
 
 
 def test_host_opening_join_link_goes_to_lobby(client, room_code):
@@ -310,6 +313,14 @@ def test_guest_cannot_start_game(guest, room_code):
     """Only the host can start the game."""
     guest.post(f"/multi/{room_code}/join", data={"name": "Sam"})
     assert guest.post(f"/multi/{room_code}/start").status_code == 403
+
+
+def test_start_without_saved_key_is_refused(client, room_code, rooms):
+    """If this browser lost its player key, the backend refuses to start."""
+    with client.session_transaction() as sess:
+        sess["player_keys"] = {}
+    assert client.post(f"/multi/{room_code}/start").status_code == 403
+    assert rooms.rooms[room_code]["status"] == "lobby"
 
 
 def test_start_unknown_code_is_404(client):

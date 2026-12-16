@@ -7,8 +7,9 @@ Flow:
     /multi/<code>/start   host presses Start (form post, no page of its own)
     /multi/<code>/waiting after 20 rounds: who's done and who's still playing
 
-Each browser remembers which player it is in the Flask session cookie,
-under ``players[<join code>]``.
+Each browser remembers which player it is in the Flask session cookie:
+its participant id under ``players[<join code>]`` and its secret player key
+under ``player_keys[<join code>]``.
 """
 
 from flask import (
@@ -42,16 +43,24 @@ def _load_genres():
         return [], "Couldn't load genres right now. Try refreshing the page."
 
 
-def _remember_player(join_code, participant_id):
-    """Save which player this browser is in a room."""
+def _remember_player(join_code, participant_id, player_key):
+    """Save which player this browser is in a room, and their secret key."""
     players = session.get("players", {})
     players[join_code] = participant_id
     session["players"] = players
+    keys = session.get("player_keys", {})
+    keys[join_code] = player_key
+    session["player_keys"] = keys
 
 
 def _current_player(join_code):
     """Return this browser's player id in a room, or None."""
     return session.get("players", {}).get(join_code)
+
+
+def _player_key(join_code):
+    """Return this browser's secret player key for a room, or None."""
+    return session.get("player_keys", {}).get(join_code)
 
 
 def _get_room_or_404(join_code):
@@ -83,13 +92,15 @@ def start():
             error = "Pick at least one genre."
         else:
             try:
-                room, host_id = api_client.create_room(room_name, picked, host_name)
+                room, host_id, host_key = api_client.create_room(
+                    room_name, picked, host_name
+                )
             except api_client.RoomError as room_error:
                 error = room_error.message or TRY_AGAIN
             except api_client.BackendError:
                 error = TRY_AGAIN
             else:
-                _remember_player(room["join_code"], host_id)
+                _remember_player(room["join_code"], host_id, host_key)
                 return redirect(url_for("multi.lobby", join_code=room["join_code"]))
 
     return render_template(
@@ -135,7 +146,9 @@ def join(join_code):
             error = "Enter your name so your friends know who you are."
         else:
             try:
-                room, participant_id = api_client.join_room(room["join_code"], name)
+                room, participant_id, player_key = api_client.join_room(
+                    room["join_code"], name
+                )
             except api_client.RoomClosed:
                 error = "This game already started, so you can't join it."
             except api_client.RoomError as room_error:
@@ -143,7 +156,7 @@ def join(join_code):
             except api_client.BackendError:
                 error = TRY_AGAIN
             else:
-                _remember_player(room["join_code"], participant_id)
+                _remember_player(room["join_code"], participant_id, player_key)
                 return redirect(url_for("multi.lobby", join_code=room["join_code"]))
 
     return render_template("join_multi.html", room=room, error=error, name=name)
@@ -157,9 +170,11 @@ def start_game(join_code):
     if participant_id != room["host_id"]:
         abort(403)
     try:
-        api_client.start_room(room["join_code"], participant_id)
+        api_client.start_room(room["join_code"], _player_key(room["join_code"]))
     except api_client.RoomClosed:
         pass  # Already started (e.g. a double-click); the lobby shows that.
+    except api_client.RoomError:
+        abort(403)  # This browser's key is missing or wasn't accepted
     return redirect(url_for("multi.lobby", join_code=room["join_code"]))
 
 

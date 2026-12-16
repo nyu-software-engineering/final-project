@@ -54,14 +54,16 @@ def _error_message(response):
     return body.get("error") if isinstance(body, dict) else None
 
 
-def _request(method, path, json=None):
+def _request(method, path, json=None, extra_headers=None):
     """Send an authenticated request to the backend.
 
-    Adds the signed-in user's bearer token, returns the JSON body (or None
-    for empty responses), and signs the user out if the token is rejected.
+    Adds the signed-in user's bearer token (plus any ``extra_headers``),
+    returns the JSON body (or None for empty responses), and signs the user
+    out if the token is rejected.
     """
     token = auth_state.get_token()
     headers = {"Authorization": f"Bearer {token}"} if token else {}
+    headers.update(extra_headers or {})
     url = f"{current_app.config['BACKEND_URL']}{path}"
     try:
         response = requests.request(
@@ -108,13 +110,18 @@ def remove_watched(tmdb_id):
 #       "room_name": "Friday movie night",
 #       "genre_ids": [35],
 #       "movie_ids": [...],
-#       "status": "lobby" | "playing",
+#       "status": "lobby" | "playing" | "selecting" | "done",
 #       "host_id": "<participant id>",
 #       "participants": [
 #           {"id": "...", "name": "Alex", "is_host": True, "finished": False},
 #       ],
 #   }
+#
+# Creating or joining a room also returns a secret ``player_key``. Requests
+# a player makes as themselves (like starting the game) must send it.
 # ---------------------------------------------------------------------------
+
+PLAYER_KEY_HEADER = "X-Player-Key"
 
 
 class RoomError(BackendError):
@@ -132,10 +139,11 @@ class RoomClosed(RoomError):
 _ROOM_ERRORS = {400: RoomError, 403: RoomError, 404: RoomNotFound, 409: RoomClosed}
 
 
-def _room_request(method, path, json=None):
+def _room_request(method, path, json=None, player_key=None):
     """Call a ``/rooms`` route, turning refusals into room errors."""
+    extra_headers = {PLAYER_KEY_HEADER: player_key} if player_key else None
     try:
-        return _request(method, path, json=json)
+        return _request(method, path, json=json, extra_headers=extra_headers)
     except BackendError as error:
         room_error = _ROOM_ERRORS.get(error.status_code)
         if room_error is None:
@@ -148,14 +156,14 @@ def _room_request(method, path, json=None):
 def create_room(room_name, genre_ids, host_name):
     """Create a room with the host in it.
 
-    Returns ``(room, host_participant_id)``.
+    Returns ``(room, host_participant_id, host_player_key)``.
     """
     body = _room_request(
         "POST",
         "/rooms",
         json={"room_name": room_name, "genre_ids": genre_ids, "name": host_name},
     )
-    return body["room"], body["participant_id"]
+    return body["room"], body["participant_id"], body["player_key"]
 
 
 def get_room(join_code):
@@ -164,19 +172,15 @@ def get_room(join_code):
 
 
 def join_room(join_code, name):
-    """Add a player to a room. Returns ``(room, participant_id)``.
+    """Add a player to a room. Returns ``(room, participant_id, player_key)``.
 
     Raises ``RoomNotFound`` or ``RoomClosed``.
     """
     body = _room_request("POST", f"/rooms/{join_code}/join", json={"name": name})
-    return body["room"], body["participant_id"]
+    return body["room"], body["participant_id"], body["player_key"]
 
 
-def start_room(join_code, participant_id):
+def start_room(join_code, player_key):
     """Host starts the game for everyone. Returns the updated room."""
-    body = _room_request(
-        "POST",
-        f"/rooms/{join_code}/start",
-        json={"participant_id": participant_id},
-    )
+    body = _room_request("POST", f"/rooms/{join_code}/start", player_key=player_key)
     return body["room"]
