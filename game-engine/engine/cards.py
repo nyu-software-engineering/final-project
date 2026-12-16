@@ -8,7 +8,12 @@ def full_deck():
 
 
 def is_card(card):
-    return isinstance(card, str) and len(card) == 2 and card[0] in RANKS and card[1] in SUITS
+    return (
+        isinstance(card, str)
+        and len(card) == 2
+        and card[0] in RANKS
+        and card[1] in SUITS
+    )
 
 
 def rank_value(card):

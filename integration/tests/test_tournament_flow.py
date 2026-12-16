@@ -58,7 +58,11 @@ def web(db):
 def add_bots(db, count):
     ids = []
     for preset in PRESETS[:count]:
-        doc = {"name": preset["name"], "owner": "tester", "sliders": dict(preset["sliders"])}
+        doc = {
+            "name": preset["name"],
+            "owner": "tester",
+            "sliders": dict(preset["sliders"]),
+        }
         ids.append(str(db.bots.insert_one(doc).inserted_id))
     return ids
 
@@ -96,7 +100,9 @@ def test_hand_histories_are_saved_for_every_match(db):
     play_tournament(db, add_bots(db, 3))
     for match in db.matches.find():
         hands = list(db.hands.find({"match_id": str(match["_id"])}).sort("hand_no", 1))
-        assert [hand["hand_no"] for hand in hands] == list(range(1, min(HISTORY_SAMPLE, HANDS) + 1))
+        assert [hand["hand_no"] for hand in hands] == list(
+            range(1, min(HISTORY_SAMPLE, HANDS) + 1)
+        )
         assert all(len(cards) == 2 for cards in hands[0]["hole_cards"].values())
 
 
@@ -113,7 +119,10 @@ def test_two_bot_winner_moves_by_half_k(db):
     bot_ids = add_bots(db, 2)
     first, second = bot_ids[0], bot_ids[1]
     play_tournament(db, bot_ids)
-    chips = {result["bot_id"]: result["net_chips"] for result in db.matches.find_one()["results"]}
+    chips = {
+        result["bot_id"]: result["net_chips"]
+        for result in db.matches.find_one()["results"]
+    }
     sign = (chips[first] > 0) - (chips[first] < 0)
     elo = {doc["_id"]: doc["elo"] for doc in db.ratings.find()}
     assert elo[first] == pytest.approx(1200 + 16 * sign)

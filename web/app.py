@@ -6,13 +6,21 @@ from jinja2 import DictLoader
 from results import bp
 from results.presets import PRESETS
 
+
 def seed_presets(db):
     for p in PRESETS:
         db.bots.update_one(
             {"name": p["name"]},
-            {"$set": {"description": p["description"], "sliders": p["sliders"], "sprite": p["sprite"]}},
+            {
+                "$set": {
+                    "description": p["description"],
+                    "sliders": p["sliders"],
+                    "sprite": p["sprite"],
+                }
+            },
             upsert=True,
         )
+
 
 def create_app(db=None):
     """Create the Flask app, connecting to MongoDB unless a db is given."""

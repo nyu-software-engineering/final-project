@@ -2,11 +2,21 @@ from engine.stats import add_hand, new_stats, rates
 
 
 def act(bot, action, street="preflop", amount=0):
-    return {"street": street, "bot_id": bot, "action": action, "amount": amount, "reason": ""}
+    return {
+        "street": street,
+        "bot_id": bot,
+        "action": action,
+        "amount": amount,
+        "reason": "",
+    }
 
 
 FOLDED_PREFLOP = {
-    "actions": [act("a", "small_blind", amount=10), act("b", "big_blind", amount=20), act("a", "fold")],
+    "actions": [
+        act("a", "small_blind", amount=10),
+        act("b", "big_blind", amount=20),
+        act("a", "fold"),
+    ],
     "winners": [{"bot_id": "b", "amount": 30, "hand": None}],
 }
 SHOWDOWN = {

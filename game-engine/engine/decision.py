@@ -4,7 +4,9 @@ from engine.equity import estimate_equity, preflop_strength
 def hand_strength(view, rng, trials):
     if view["street"] == "preflop":
         return preflop_strength(view["hole_cards"])
-    return estimate_equity(view["hole_cards"], view["board"], view["players_in"] - 1, rng, trials)
+    return estimate_equity(
+        view["hole_cards"], view["board"], view["players_in"] - 1, rng, trials
+    )
 
 
 def continue_line(view, sliders):
@@ -23,7 +25,9 @@ def raise_line(sliders):
 def raise_size(view, sliders):
     options = view["options"]
     fraction = 0.33 + 0.9 * sliders["bet_size"]
-    return min(options["max_raise_to"], options["min_raise_to"] + round(fraction * view["pot"]))
+    return min(
+        options["max_raise_to"], options["min_raise_to"] + round(fraction * view["pot"])
+    )
 
 
 def lateness(view):
@@ -36,7 +40,11 @@ def position_discount(view, sliders):
 
 
 def invested(view):
-    return sum(action["amount"] for action in view["actions"] if action["bot_id"] == view["bot_id"])
+    return sum(
+        action["amount"]
+        for action in view["actions"]
+        if action["bot_id"] == view["bot_id"]
+    )
 
 
 def stubborn_discount(view, sliders):
@@ -58,11 +66,17 @@ def decide(view, sliders, rng, trials=50):
     edge = position_discount(view, sliders)
     need = 0.0
     if not options["can_check"]:
-        need = max(continue_line(view, sliders) - edge - stubborn_discount(view, sliders), 0.0)
+        need = max(
+            continue_line(view, sliders) - edge - stubborn_discount(view, sliders), 0.0
+        )
     line = max(raise_line(sliders) - edge, need)
     if options["can_raise"] and strength >= line:
         raise_to = raise_size(view, sliders)
-        return "raise", raise_to, f"strength {strength:.2f} over raise line {line:.2f}, raising to {raise_to}"
+        return (
+            "raise",
+            raise_to,
+            f"strength {strength:.2f} over raise line {line:.2f}, raising to {raise_to}",
+        )
     if options["can_raise"] and rng.random() < bluff_chance(view, sliders):
         raise_to = raise_size(view, sliders)
         return (
@@ -71,7 +85,11 @@ def decide(view, sliders, rng, trials=50):
             f"strength {strength:.2f} under raise line {line:.2f}, bluffing to {raise_to}",
         )
     if options["can_check"]:
-        return "check", 0, f"strength {strength:.2f} under raise line {line:.2f}, checking"
+        return (
+            "check",
+            0,
+            f"strength {strength:.2f} under raise line {line:.2f}, checking",
+        )
     if strength >= need:
         return "call", 0, f"strength {strength:.2f} worth the price {need:.2f}, calling"
     return "fold", 0, f"strength {strength:.2f} under {need:.2f}, folding"

@@ -42,7 +42,9 @@ def save_rating(db, bot_id, elo):
 def update_match_ratings(db, bot_ids, results):
     first, second = bot_ids
     chips = {result["bot_id"]: result["net_chips"] for result in results}
-    new_first, new_second = update_ratings(get_rating(db, first), get_rating(db, second), chips[first])
+    new_first, new_second = update_ratings(
+        get_rating(db, first), get_rating(db, second), chips[first]
+    )
     save_rating(db, first, new_first)
     save_rating(db, second, new_second)
 
@@ -59,7 +61,9 @@ def save_match(db, tournament_id, bot_ids, response):
     match_id = str(db.matches.insert_one(doc).inserted_id)
     histories = response.get("histories", [])
     if histories:
-        db.hands.insert_many([dict(history, match_id=match_id) for history in histories])
+        db.hands.insert_many(
+            [dict(history, match_id=match_id) for history in histories]
+        )
     return match_id
 
 
@@ -77,4 +81,7 @@ def run_tournament(db, tournament, engine_url=None):
     matches = schedule(bot_ids, tournament["seed"])
     bots = load_bots(db, bot_ids)
     hands = tournament["hands_per_match"]
-    return [play_match(db, str(tournament["_id"]), bots, match, hands, engine_url) for match in matches]
+    return [
+        play_match(db, str(tournament["_id"]), bots, match, hands, engine_url)
+        for match in matches
+    ]

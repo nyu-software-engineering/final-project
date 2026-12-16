@@ -17,14 +17,21 @@ bp = Blueprint(
 def get_db():
     return current_app.config["DB"]
 
+
 @bp.get("/bots")
 def bots():
-    return render_template("results/bots.html", bots=list(get_db().bots.find().sort("name", 1)))
+    return render_template(
+        "results/bots.html", bots=list(get_db().bots.find().sort("name", 1))
+    )
+
 
 @bp.get("/bots/<bot_id>")
 def select_bot(bot_id):
     bot_id = ObjectId(bot_id)
-    return render_template("results/bot.html", bot=get_db().bots.find_one({"_id": bot_id}))
+    return render_template(
+        "results/bot.html", bot=get_db().bots.find_one({"_id": bot_id})
+    )
+
 
 @bp.get("/leaderboard")
 def leaderboard():

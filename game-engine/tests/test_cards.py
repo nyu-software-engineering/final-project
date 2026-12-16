@@ -12,7 +12,9 @@ def test_full_deck_has_52_unique_cards():
     assert all(is_card(card) for card in deck)
 
 
-@pytest.mark.parametrize("card, expected", [("2c", 2), ("Td", 10), ("Ks", 13), ("Ah", 14)])
+@pytest.mark.parametrize(
+    "card, expected", [("2c", 2), ("Td", 10), ("Ks", 13), ("Ah", 14)]
+)
 def test_rank_value(card, expected):
     assert rank_value(card) == expected
 

@@ -31,7 +31,13 @@ def fail_with(monkeypatch, error):
 
 
 def queue(db, created_at=1, status="queued"):
-    doc = {"status": status, "bot_ids": [], "hands_per_match": 10, "seed": 1, "created_at": created_at}
+    doc = {
+        "status": status,
+        "bot_ids": [],
+        "hands_per_match": 10,
+        "seed": 1,
+        "created_at": created_at,
+    }
     return db.tournaments.insert_one(doc).inserted_id
 
 
@@ -87,7 +93,9 @@ def test_tournament_is_only_claimed_once(db):
 
 
 def test_failure_marks_failed_with_error(db, monkeypatch):
-    fail_with(monkeypatch, EngineError("game engine returned 400: hands must be 1-10000"))
+    fail_with(
+        monkeypatch, EngineError("game engine returned 400: hands must be 1-10000")
+    )
     tournament_id = queue(db)
     assert run_next(db) == "failed"
     tournament = db.tournaments.find_one({"_id": tournament_id})

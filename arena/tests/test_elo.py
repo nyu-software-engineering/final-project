@@ -1,6 +1,12 @@
 from pytest import approx
 
-from arena.elo import K_FACTOR, START_RATING, expected_score, match_score, update_ratings
+from arena.elo import (
+    K_FACTOR,
+    START_RATING,
+    expected_score,
+    match_score,
+    update_ratings,
+)
 
 
 def test_contract_constants():

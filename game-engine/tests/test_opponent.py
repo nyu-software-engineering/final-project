@@ -11,7 +11,10 @@ def hand(*moves):
 
 
 def test_counts_each_bots_actions():
-    stats = record_hand({}, hand(("a", "small_blind"), ("b", "big_blind"), ("a", "raise"), ("b", "fold")))
+    stats = record_hand(
+        {},
+        hand(("a", "small_blind"), ("b", "big_blind"), ("a", "raise"), ("b", "fold")),
+    )
     assert stats["a"]["raise"] == 1
     assert stats["b"]["fold"] == 1
     assert stats["b"]["call"] == 0

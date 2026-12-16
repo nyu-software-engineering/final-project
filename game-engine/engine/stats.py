@@ -4,7 +4,13 @@ RAISES = {"bet", "raise"}
 
 def new_stats(players):
     return {
-        player: {"hands_won": 0, "showdowns_won": 0, "biggest_pot": 0, "vpip": 0, "pfr": 0}
+        player: {
+            "hands_won": 0,
+            "showdowns_won": 0,
+            "biggest_pot": 0,
+            "vpip": 0,
+            "pfr": 0,
+        }
         for player in players
     }
 
@@ -29,6 +35,8 @@ def add_hand(stats, history):
 
 def rates(stats, hands):
     return {
-        player: dict(line, vpip=round(line["vpip"] / hands, 3), pfr=round(line["pfr"] / hands, 3))
+        player: dict(
+            line, vpip=round(line["vpip"] / hands, 3), pfr=round(line["pfr"] / hands, 3)
+        )
         for player, line in stats.items()
     }

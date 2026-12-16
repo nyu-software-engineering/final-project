@@ -27,7 +27,11 @@ def test_preflop_strength_is_between_0_and_1():
 
 
 def test_better_hands_are_stronger():
-    assert preflop_strength(["As", "Ks"]) > preflop_strength(["Ah", "Kd"]) > preflop_strength(["9h", "4c"])
+    assert (
+        preflop_strength(["As", "Ks"])
+        > preflop_strength(["Ah", "Kd"])
+        > preflop_strength(["9h", "4c"])
+    )
 
 
 def test_made_royal_flush_always_wins():
@@ -38,7 +42,9 @@ def test_made_royal_flush_always_wins():
 def test_board_royal_flush_splits_evenly():
     board = ["Ah", "Kh", "Qh", "Jh", "Th"]
     assert estimate_equity(["2c", "3d"], board, 1, random.Random(1), trials=20) == 0.5
-    assert estimate_equity(["2c", "3d"], board, 2, random.Random(1), trials=20) == pytest.approx(1 / 3)
+    assert estimate_equity(
+        ["2c", "3d"], board, 2, random.Random(1), trials=20
+    ) == pytest.approx(1 / 3)
 
 
 def test_aces_beat_one_random_hand_most_of_the_time():

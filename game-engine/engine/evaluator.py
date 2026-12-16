@@ -29,7 +29,9 @@ def _straight_high(values):
 
 def score_five(cards):
     values = sorted((rank_value(card) for card in cards), reverse=True)
-    groups = sorted(Counter(values).items(), key=lambda item: (item[1], item[0]), reverse=True)
+    groups = sorted(
+        Counter(values).items(), key=lambda item: (item[1], item[0]), reverse=True
+    )
     ordered = [value for value, _ in groups]
     shape = [count for _, count in groups]
     flush = len({suit_of(card) for card in cards}) == 1
