@@ -81,11 +81,7 @@
   <div class="trail" aria-hidden="true"></div>
   {{ terminal_cursor() }}
   <div id="award" role="status" aria-atomic="true"></div>
-  <div class="controls">
-    <span id="turns" aria-label="Questions completed"></span>
-    <label>Points <input id="points" type="number" min="0" required value="100"></label>
-    <button id="preview">Test descent</button>
-  </div>
+  <span id="turns" hidden></span>
 </main>
 {% include "question.html" %}
 <dialog id="game-help" aria-labelledby="help-title">
@@ -99,6 +95,7 @@
 </dialog>
 <script src="{{ url_for('static', filename='how-to-play.js') }}"></script>
 <script src="{{ url_for('static', filename='descent.js') }}"></script>
+<script src="{{ url_for('static', filename='auth.js') }}"></script>
 <script src="{{ url_for('static', filename='homepage.js') }}"
         data-question-src="{{ url_for('static', filename='question.js') }}"></script>
 </body>

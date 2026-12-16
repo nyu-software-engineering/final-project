@@ -1,14 +1,20 @@
-{# Development fixture, independent of the descent preview's turn counter. #}
 <form id="question" aria-labelledby="prompt" autocomplete="off">
   <div class="question-meta">
-    <span>Question 1 of 7</span>
-    <span>Development sample</span>
+    <span id="round-progress">Question —</span>
+    <span>Total score <strong id="score">—</strong></span>
+    <span>Time left <strong id="countdown" role="timer">--:--</strong></span>
   </div>
-  <h2 id="prompt">Name a programming language.</h2>
+  <h2 id="prompt">Loading question…</h2>
   <div class="answer-row">
     <label for="answer">Answer</label>
-    <input id="answer" type="text" placeholder="Type your answer" aria-describedby="answer-status">
-    <button type="submit">Submit</button>
+    <input id="answer" type="text" placeholder="Type your answer" aria-describedby="answer-status" disabled>
+    <button type="submit" disabled>Submit</button>
   </div>
-  <div id="answer-status" role="status">Local preview only. Answers aren't saved or scored.</div>
+  <div id="answer-status" role="status">Connecting…</div>
+  <button type="button" id="question-action" hidden>Retry</button>
+  <nav class="results" aria-label="Game results" hidden>
+    <a href="/leaderboard">Leaderboard</a>
+    <a href="/player-stats">Player Stats</a>
+    <a href="/">Return home</a>
+  </nav>
 </form>

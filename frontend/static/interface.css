@@ -63,3 +63,31 @@ body > main { height: auto; min-width: 0; }
 @media (max-width: 520px) {
   .answer-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+#countdown, #score { font-variant-numeric: tabular-nums; }
+#countdown.urgent, #answer-status.error { color: #ff838e; }
+#question :disabled { opacity: 0.65; cursor: default; }
+.results:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #347959;
+  padding-top: 10px;
+  margin-top: 12px;
+  color: #96bca6;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#question #question-action { margin-top: 10px; padding: 8px 12px; }
+#question .answer-row[hidden] { display: none; }
+.results a { color: #a2ffbf; font-size: 16px; padding: 8px 0; }
+
+#homepage #auth-status {
+  text-align: center;
+  color: #a2ffbf;
+  font-size: 14px;
+  margin-top: 10px;
+}
+#homepage .scores-nav { flex-wrap: wrap; }

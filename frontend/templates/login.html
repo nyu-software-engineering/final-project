@@ -6,6 +6,7 @@
   <title>System Access | CS Krillion</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='game.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+  <script defer src="{{ url_for('static', filename='auth.js') }}"></script>
 </head>
 <body class="login">
   <main aria-labelledby="access-title">
@@ -20,10 +21,22 @@
         <div class="login-cursor" aria-hidden="true">&gt;<span class="blink">_</span></div>
         <p class="login-brand">CS Krillion</p>
         <p class="login-subtitle">Digital Descent</p>
-        <details>
-          <summary>Authentication placeholder</summary>
-          <p>Sign-in is unavailable in this preview. This page collects no credentials.</p>
-        </details>
+        <form id="access" method="post" hidden>
+          <label for="username">Username</label>
+          <input id="username" autocomplete="username" pattern="[a-zA-Z0-9_]{3,24}"
+                 minlength="3" maxlength="24" required aria-describedby="handle-hint">
+          <small id="handle-hint">3–24 letters, digits or underscores. Public on the leaderboard.</small>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password"
+                 minlength="15" required aria-describedby="password-hint">
+          <small id="password-hint">15–128 characters</small>
+          <button id="enter" type="submit">Enter system</button>
+          <button id="switch-mode" type="button">Create account</button>
+        </form>
+        <p role="status" id="auth-status">Checking session…</p>
+        <a href="/" id="continue" hidden>Continue to homepage</a>
+        <button id="logout" hidden>Log out</button>
+        <button id="retry-auth" hidden>Retry</button>
       </div>
     </div>
   </main>

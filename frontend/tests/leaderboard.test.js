@@ -32,7 +32,7 @@ async function visit(...responses) {
       urls.push(url);
       return responses.shift();
     }
-  });
+  }, { filename: file });
   return { rows, message, table, button, urls };
 }
 

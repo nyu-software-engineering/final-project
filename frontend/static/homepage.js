@@ -19,6 +19,7 @@
       if (active && !window.confirm("Return to the homepage? Your current progress will be lost.")) {
         return;
       }
+      window.history?.replaceState(null, "");
       window.location.reload();
     });
     home.remove();

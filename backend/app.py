@@ -1,12 +1,17 @@
-"""Run the game sessions API as its own service, separate from the frontend."""
+"""Assemble the authenticated Digital Descent API once per worker."""
 
 import os
 from collections.abc import Callable, Mapping
+from weakref import finalize
 
 from flask import Flask, jsonify
+from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
 from . import db
+from .auth import AuthConfig, install_auth
+from .deadline_store import TURN_DEADLINES, MongoDeadlineStore
+from .gameplay_routes import create_gameplay_blueprint
 from .session_repository import SessionRepository
 from .session_routes import create_session_blueprint
 
@@ -14,26 +19,41 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 5001
 
 
-def signed_out() -> None:
-    """Treat every request as signed out until the auth subsystem exists.
-
-    Session routes return 401 with this provider. Never replace it with an
-    identity read from request fields or client-supplied headers.
-    """
-    return None
-
-
 def create_app(
-    database=None, current_user_id: Callable[[], str | None] = signed_out
+    database: Database | None = None,
+    current_user_id: Callable[[], str | None] | None = None,
 ) -> Flask:
-    """Build the API. Connect from the environment unless a database is given."""
-    if database is None:
-        _, database = db.connect()
-    repository = SessionRepository(db.sessions_collection(database))
+    """Require a trusted per-request identity. Injected databases remain caller-owned."""
+    config = AuthConfig.from_environment() if current_user_id is None else None
+    if config is None and not callable(current_user_id):
+        raise RuntimeError("A trusted current_user_id provider is required")
 
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=None)
+    if database is not None:
+        _register(app, database, current_user_id, config)
+        return app
+
+    client, database = db.connect()
+    # Keep the connection pool across requests. Close on app disposal or exit.
+    close = finalize(app, client.close)
+    try:
+        _register(app, database, current_user_id, config)
+    except Exception:
+        close()
+        raise
+    return app
+
+
+def _register(app, database, current_user_id, config):
+    if config is not None:
+        current_user_id = install_auth(app, database, config)
+    repository = SessionRepository(db.sessions_collection(database))
     app.extensions["session_repository"] = repository
+    deadlines = MongoDeadlineStore(database[TURN_DEADLINES])
     app.register_blueprint(create_session_blueprint(repository, current_user_id))
+    app.register_blueprint(
+        create_gameplay_blueprint(repository, deadlines, current_user_id)
+    )
 
     @app.get("/health")
     def health():
@@ -45,8 +65,6 @@ def create_app(
         if healthy:
             return jsonify(status="ok"), 200
         return jsonify(status="database unavailable"), 503
-
-    return app
 
 
 def address(environ: Mapping[str, str] | None = None) -> tuple[str, int]:

@@ -8,7 +8,7 @@
           <div class="online">SYSTEM ONLINE</div>
           <h1 id="game-title">Digital<br>Descent</h1>
           <div class="mascot">{{ terminal_cursor() }}</div>
-          <button type="button" id="start-descent">Start Descent</button>
+          <button type="button" disabled id="start-descent">Start Descent</button>
         </div>
       </div>
       <div class="chin" aria-hidden="true"><span>DD–01</span><i></i><b></b></div>
@@ -19,6 +19,8 @@
       <a class="scores-link" href="{{ url_for('player_stats') }}">Player Stats</a>
       <button class="scores-link" type="button" id="open-help" aria-haspopup="dialog"
               aria-controls="game-help">How to Play</button>
+      <a class="scores-link" href="/login" id="account">Sign in</a>
     </nav>
+    <div id="auth-status" role="status"></div>
   </div>
 </div>
