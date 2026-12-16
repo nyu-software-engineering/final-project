@@ -6,6 +6,8 @@ Flow:
     /multi/<code>/join    friends open the shared link and enter their name
     /multi/<code>/start   host presses Start (form post, no page of its own)
     /multi/<code>/waiting after 20 rounds: who's done and who's still playing
+    /multi/<code>/pick    everyone's winners; the host picks one, guests wait
+    /multi/<code>/result  the movie the host picked
 
 Each browser remembers which player it is in the Flask session cookie:
 its participant id under ``players[<join code>]`` and its secret player key
@@ -30,9 +32,6 @@ TRY_AGAIN = "Something went wrong on our end. Please try again."
 
 # Jade's algorithm plays 20 rounds. Used if the backend doesn't say.
 DEFAULT_TOTAL_ROUNDS = 20
-
-# Room statuses after everyone has finished their rounds
-FINISHED_STATUSES = ("selecting", "done")
 
 
 def _load_genres():
@@ -61,6 +60,25 @@ def _current_player(join_code):
 def _player_key(join_code):
     """Return this browser's secret player key for a room, or None."""
     return session.get("player_keys", {}).get(join_code)
+
+
+def _redirect_for_status(room):
+    """Send someone to the page that matches where the room is now."""
+    page = {
+        "lobby": "multi.lobby",
+        "playing": "multi.waiting",
+        "selecting": "multi.pick",
+        "done": "multi.result",
+    }[room["status"]]
+    return redirect(url_for(page, join_code=room["join_code"]))
+
+
+def _host_name(room):
+    """The host's name, for messages like "Alex is choosing"."""
+    for player in room["participants"]:
+        if player["is_host"]:
+            return player["name"]
+    return "The host"
 
 
 def _get_room_or_404(join_code):
@@ -189,8 +207,8 @@ def waiting(join_code):
     participant_id = _current_player(room["join_code"])
     if participant_id is None:
         return redirect(url_for("multi.join", join_code=room["join_code"]))
-    if room["status"] == "lobby":
-        return redirect(url_for("multi.lobby", join_code=room["join_code"]))
+    if room["status"] != "playing":
+        return _redirect_for_status(room)
 
     total_rounds = room.get("total_rounds", DEFAULT_TOTAL_ROUNDS)
     players = [
@@ -212,5 +230,56 @@ def waiting(join_code):
         total_rounds=total_rounds,
         you_finished=bool(you and you["finished"]),
         still_playing=sum(1 for player in players if not player["finished"]),
-        everyone_done=room["status"] in FINISHED_STATUSES,
+    )
+
+
+@bp.route("/<join_code>/pick", methods=["GET", "POST"])
+def pick(join_code):
+    """Everyone's winners. The host picks one; guests wait and watch."""
+    room = _get_room_or_404(join_code)
+    participant_id = _current_player(room["join_code"])
+    if participant_id is None:
+        return redirect(url_for("multi.join", join_code=room["join_code"]))
+    if room["status"] != "selecting":
+        return _redirect_for_status(room)
+
+    is_host = participant_id == room["host_id"]
+    error = None
+    if request.method == "POST":
+        if not is_host:
+            abort(403)
+        try:
+            api_client.select_movie(
+                room["join_code"],
+                _player_key(room["join_code"]),
+                request.form.get("movie_id", type=int),
+            )
+        except api_client.RoomClosed:
+            pass  # Already picked (e.g. a double-click); show the result.
+        except api_client.RoomError as room_error:
+            error = room_error.message or TRY_AGAIN
+        if error is None:
+            return redirect(url_for("multi.result", join_code=room["join_code"]))
+
+    return render_template(
+        "pick_multi.html",
+        room=room,
+        is_host=is_host,
+        host_name=_host_name(room),
+        shortlist=api_client.get_candidates(room["join_code"]),
+        error=error,
+    )
+
+
+@bp.get("/<join_code>/result")
+def result(join_code):
+    """The movie the host picked. Anyone with the link can see it."""
+    room = _get_room_or_404(join_code)
+    if room["status"] != "done":
+        return _redirect_for_status(room)
+    return render_template(
+        "result_multi.html",
+        room=room,
+        host_name=_host_name(room),
+        result=api_client.get_final_result(room["join_code"]),
     )

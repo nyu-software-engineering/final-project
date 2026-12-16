@@ -2,28 +2,20 @@
 {% block title %}Waiting · {{ room.room_name }} · Popcorn{% endblock %}
  
 {% block styles %}
-  {% if not everyone_done %}
-    {# Reload every 3 seconds so progress updates and the page moves on. #}
-    <meta http-equiv="refresh" content="3">
-  {% endif %}
+  {# Reload every 3 seconds so progress updates and the page moves on. #}
+  <meta http-equiv="refresh" content="3">
 {% endblock %}
  
 {% block content %}
 <h1>{{ room.room_name }}</h1>
  
-{% if everyone_done %}
-  {# TODO: send everyone to the host's pick page once it exists. #}
-  <h2>Everyone's done!</h2>
-  <p>The host is choosing tonight's movie…</p>
+{% if you_finished %}
+  <h2>You're done!</h2>
 {% else %}
-  {% if you_finished %}
-    <h2>You're done!</h2>
-  {% else %}
-    <h2>Still picking…</h2>
-  {% endif %}
-  {% set noun = "person" if still_playing == 1 else "people" %}
-  <p>Waiting on {{ still_playing }} more {{ noun }} to finish.</p>
+  <h2>Still picking…</h2>
 {% endif %}
+{% set noun = "person" if still_playing == 1 else "people" %}
+<p>Waiting on {{ still_playing }} more {{ noun }} to finish.</p>
  
 <ul class="progress-list">
   {% for player in players %}

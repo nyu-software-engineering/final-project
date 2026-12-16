@@ -1,10 +1,19 @@
-"""Tests for the multiplayer pages: start, lobby, join and start game."""
+"""Tests for the multiplayer pages: start, lobby, join, waiting, pick, result."""
 
 import pytest
 
 from app import api_client
 
 GENRES = [{"id": 28, "name": "Action"}, {"id": 35, "name": "Comedy"}]
+PADDINGTON = {
+    "tmdb_id": 346648,
+    "title": "Paddington 2",
+    "poster_url": "https://image.tmdb.org/t/p/w500/paddington.jpg",
+    "release_year": 2017,
+    "rating": 7.6,
+    "overview": "Paddington takes on odd jobs to buy a present.",
+}
+SHREK = {"tmdb_id": 808, "title": "Shrek", "poster_url": None, "rating": None}
 NEW_ROOM = {"room_name": "Movie night", "host_name": "Alex", "genres": ["35"]}
 
 
@@ -14,6 +23,14 @@ class FakeRooms:
     def __init__(self):
         self.rooms = {}
         self.count = 0
+        self.shortlist = {
+            "candidates": [
+                {"movie": PADDINGTON, "vote_count": 2, "selected_by": ["Alex", "Sam"]},
+                {"movie": SHREK, "vote_count": 1, "selected_by": ["Priya"]},
+            ],
+            "total_participants": 3,
+        }
+        self.final = None
 
     def _new_id(self):
         self.count += 1
@@ -59,13 +76,53 @@ class FakeRooms:
         room["status"] = "playing"
         return room
 
+    def get_candidates(self, join_code):
+        """Same as api_client.get_candidates."""
+        self.get_room(join_code)
+        return self.shortlist
+
+    def select_movie(self, join_code, player_key, movie_id):
+        """Same as api_client.select_movie."""
+        room = self.get_room(join_code)
+        if self.final is not None:
+            raise api_client.RoomClosed("picked", status_code=409)
+        if player_key != f"key-{room['host_id']}":
+            raise api_client.RoomError("x", status_code=403, message="Only the host")
+        for candidate in self.shortlist["candidates"]:
+            if candidate["movie"]["tmdb_id"] == movie_id:
+                room["status"] = "done"
+                self.final = {
+                    "winner": candidate["movie"],
+                    "vote_count": candidate["vote_count"],
+                    "selected_by": candidate["selected_by"],
+                    "total_participants": self.shortlist["total_participants"],
+                }
+                return self.final
+        raise api_client.RoomError("x", status_code=400, message="Not on the shortlist")
+
+    def get_final_result(self, join_code):
+        """Same as api_client.get_final_result."""
+        self.get_room(join_code)
+        return self.final
+
+
+ROOM_CALLS = (
+    "create_room",
+    "get_room",
+    "join_room",
+    "start_room",
+    "get_candidates",
+    "select_movie",
+    "get_final_result",
+)
+
 
 @pytest.fixture(name="rooms", autouse=True)
 def fixture_rooms(monkeypatch):
     """Serve genres and rooms without a backend."""
     fake = FakeRooms()
     monkeypatch.setattr(api_client, "get_genres", lambda: GENRES)
-    for name in ("create_room", "get_room", "join_room", "start_room"):
+    for name in ROOM_CALLS:
         monkeypatch.setattr(api_client, name, getattr(fake, name))
     return fake
 
@@ -371,13 +428,14 @@ def test_waiting_counts_people(client, playing_room):
     assert b"Waiting on 2 more people to finish." in response.data
 
 
-def test_waiting_when_everyone_is_done(client, playing_room):
-    """Once the room moves on, the page says so and stops refreshing."""
-    playing_room["status"] = "selecting"
+@pytest.mark.parametrize("status, page", [("selecting", "/pick"), ("done", "/result")])
+def test_waiting_moves_on_when_everyone_is_done(client, playing_room, status, page):
+    """Once everyone finishes, the waiting page sends people onward."""
+    playing_room["status"] = status
     response = client.get(f"/multi/{playing_room['join_code']}/waiting")
-    assert b"Everyone's done!" in response.data
-    assert b"host is choosing" in response.data
-    assert b'http-equiv="refresh"' not in response.data
+    assert response.headers["Location"].endswith(
+        f"/multi/{playing_room['join_code']}{page}"
+    )
 
 
 def test_waiting_without_progress_fields(client, guest, room_code):
@@ -411,3 +469,170 @@ def test_waiting_sends_strangers_to_join(guest, room_code):
 def test_waiting_unknown_code_is_404(client):
     """A made-up code shows the not-found page."""
     assert client.get("/multi/NOPE99/waiting").status_code == 404
+
+
+# --- Host's pick page --------------------------------------------------------
+
+
+@pytest.fixture(name="selecting_room")
+def fixture_selecting_room(playing_room):
+    """Everyone has finished; the host is choosing."""
+    playing_room["status"] = "selecting"
+    return playing_room
+
+
+def test_host_sees_shortlist_with_pick_buttons(client, selecting_room):
+    """The host sees each winner, who picked it, and a button to choose it."""
+    response = client.get(f"/multi/{selecting_room['join_code']}/pick")
+    assert response.status_code == 200
+    page = response.data
+    assert b"Pick tonight's movie" in page
+    assert b"Paddington 2" in page
+    assert b"(2017)" in page
+    assert b"\xe2\x98\x85 7.6" in page
+    assert b"paddington.jpg" in page
+    assert b"2 votes: Alex, Sam" in page
+    assert b"1 vote: Priya" in page
+    assert b"Pick Shrek" in page
+    assert b'value="346648"' in page
+    assert b'http-equiv="refresh"' not in page
+
+
+def test_movie_without_poster_or_rating(client, selecting_room):
+    """A movie with no poster gets a placeholder and no rating line."""
+    page = client.get(f"/multi/{selecting_room['join_code']}/pick").data
+    assert b"movie-poster-missing" in page
+    assert page.count(b"movie-rating") == 1
+
+
+def test_guest_waits_for_host_to_pick(guest, selecting_room):
+    """Guests see the shortlist and who's choosing, but no buttons."""
+    response = guest.get(f"/multi/{selecting_room['join_code']}/pick")
+    assert b"Alex is choosing the movie" in response.data
+    assert b"Paddington 2" in response.data
+    assert b"Pick Shrek" not in response.data
+    assert b'http-equiv="refresh"' in response.data
+
+
+def test_host_picks_and_goes_to_result(client, selecting_room, rooms):
+    """Picking a movie finishes the room and shows the result."""
+    code = selecting_room["join_code"]
+    response = client.post(f"/multi/{code}/pick", data={"movie_id": "808"})
+    assert response.headers["Location"].endswith(f"/multi/{code}/result")
+    assert rooms.final["winner"]["title"] == "Shrek"
+
+
+def test_host_double_click_still_shows_result(client, selecting_room):
+    """If the movie was already picked, the host just sees the result."""
+    code = selecting_room["join_code"]
+    client.post(f"/multi/{code}/pick", data={"movie_id": "808"})
+    selecting_room["status"] = "selecting"
+    response = client.post(f"/multi/{code}/pick", data={"movie_id": "346648"})
+    assert response.headers["Location"].endswith(f"/multi/{code}/result")
+
+
+def test_pick_not_on_shortlist_shows_reason(client, selecting_room):
+    """If the backend refuses the pick, its reason is shown."""
+    response = client.post(
+        f"/multi/{selecting_room['join_code']}/pick", data={"movie_id": "1"}
+    )
+    assert response.status_code == 200
+    assert b"Not on the shortlist" in response.data
+
+
+def test_pick_without_saved_key(client, selecting_room):
+    """If this browser lost its key, the backend refuses and says why."""
+    with client.session_transaction() as sess:
+        sess["player_keys"] = {}
+    response = client.post(
+        f"/multi/{selecting_room['join_code']}/pick", data={"movie_id": "808"}
+    )
+    assert b"Only the host" in response.data
+
+
+def test_pick_refusal_without_message(client, selecting_room, monkeypatch):
+    """A refusal with no reason shows the general message."""
+    monkeypatch.setattr(
+        api_client,
+        "select_movie",
+        _raise(api_client.RoomError("x", status_code=400)),
+    )
+    response = client.post(
+        f"/multi/{selecting_room['join_code']}/pick", data={"movie_id": "808"}
+    )
+    assert b"Something went wrong" in response.data
+
+
+def test_guest_cannot_pick(guest, selecting_room):
+    """Only the host can choose the movie."""
+    response = guest.post(
+        f"/multi/{selecting_room['join_code']}/pick", data={"movie_id": "808"}
+    )
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "status, page", [("lobby", ""), ("playing", "/waiting"), ("done", "/result")]
+)
+def test_pick_page_follows_the_room(client, playing_room, status, page):
+    """Opening the pick page at the wrong time sends you to the right page."""
+    playing_room["status"] = status
+    response = client.get(f"/multi/{playing_room['join_code']}/pick")
+    assert response.headers["Location"].endswith(
+        f"/multi/{playing_room['join_code']}{page}"
+    )
+
+
+def test_pick_sends_strangers_to_join(app, selecting_room):
+    """People who aren't in the room are sent to the join page."""
+    stranger = app.test_client()
+    response = stranger.get(f"/multi/{selecting_room['join_code']}/pick")
+    assert response.headers["Location"].endswith("/join")
+
+
+def test_host_name_fallback(guest, selecting_room):
+    """If no one is marked as host, the page still has a name to show."""
+    for player in selecting_room["participants"]:
+        player["is_host"] = False
+    response = guest.get(f"/multi/{selecting_room['join_code']}/pick")
+    assert b"The host is choosing the movie" in response.data
+
+
+def test_pick_unknown_code_is_404(client):
+    """A made-up code shows the not-found page."""
+    assert client.get("/multi/NOPE99/pick").status_code == 404
+
+
+# --- Result page -------------------------------------------------------------
+
+
+def test_result_shows_the_final_movie(client, selecting_room):
+    """Everyone sees the movie, who picked it and a Play again link."""
+    code = selecting_room["join_code"]
+    client.post(f"/multi/{code}/pick", data={"movie_id": "346648"})
+    page = client.get(f"/multi/{code}/result").data
+    assert b"Tonight you're watching" in page
+    assert b"Paddington 2" in page
+    assert b"Picked by Alex." in page
+    assert b"2 of 3 people ended up with it: Alex, Sam." in page
+    assert b"/multi/start" in page
+
+
+def test_result_works_for_anyone_with_the_link(app, selecting_room, client):
+    """Even someone who didn't play can see the final movie."""
+    code = selecting_room["join_code"]
+    client.post(f"/multi/{code}/pick", data={"movie_id": "808"})
+    page = app.test_client().get(f"/multi/{code}/result").data
+    assert b"Shrek" in page
+    assert b"1 of 3 people" in page
+
+
+def test_result_before_pick_goes_to_pick(client, selecting_room):
+    """Until the host picks, the result page sends you to the pick page."""
+    response = client.get(f"/multi/{selecting_room['join_code']}/result")
+    assert response.headers["Location"].endswith("/pick")
+
+
+def test_result_unknown_code_is_404(client):
+    """A made-up code shows the not-found page."""
+    assert client.get("/multi/NOPE99/result").status_code == 404
