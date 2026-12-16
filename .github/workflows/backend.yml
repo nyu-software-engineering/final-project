@@ -1,0 +1,60 @@
+name: backend CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: python -m pip install -r backend/requirements.txt pytest pytest-cov
+      - name: Test Python and enforce coverage
+        run: python -m pytest tests --tb=short --cov=backend --cov-branch --cov-report=term-missing --cov-fail-under=80
+      - name: Check container build
+        if: github.event_name == 'pull_request'
+        run: docker build --file backend/Dockerfile backend
+
+  release:
+    name: Backend release
+    needs: test
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'sallyhegab/final-project-team-project-5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    concurrency:
+      group: digital-descent-backend-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, publish and deploy backend
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ vars.BACKEND_IMAGE }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          DO_HOST: ${{ secrets.DO_HOST }}
+          DO_PORT: ${{ secrets.DO_PORT }}
+          DO_USER: ${{ secrets.DO_USER }}
+          DO_SSH_KEY: ${{ secrets.DO_SSH_KEY }}
+          DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
+          DO_PROJECT_DIR: ${{ secrets.DO_PROJECT_DIR }}
+        run: bash .github/scripts/release.sh backend

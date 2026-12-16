@@ -913,3 +913,30 @@ External checks from the review environment could not reach either site.
 Public reachability, browser login and gameplay, and the next certificate
 renewal remain unverified. The Flask development servers limit this setup
 to a demo.
+
+## 2026-12-16 — Subsystem workflows and status badges (nonyembaezue)
+
+Under @nonyembaezue’s supervision, Codex added independent frontend and
+backend workflows for pushes and pull requests to main and linked the
+badges to Sally’s repository. Each workflow tests Python 3.13 with an 80%
+coverage floor and builds from the existing subsystem context. Frontend
+also tests JavaScript. Only successful main push runs in the team repository
+can enter the production release job. Image names and SSH details are
+operator settings. No credentials or deployment paths were inferred.
+
+The shared release script tags by commit, deploys by digest and checks main
+before updating. Separate release groups avoid the two services displacing
+each other in a shared pending queue. Both take the same remote directory
+lock and update only their own service with no dependency restarts. A
+stdin image override preserves the base Compose file, droplet-only MongoDB
+override and host Nginx configuration. The owner must confirm the existing
+host setup and configure the production environment before release.
+
+Local Python 3.15 checks passed 14 frontend tests (100% coverage) and 104
+backend tests (98.56%, 111 subtests, three optional MongoDB skips). Node 26
+passed 41 tests. Black passed. Pylint reported the two existing duplicate-code
+warnings (9.99/10). YAML parsing, shell syntax, Compose image selection with
+dummy settings and simulated releases passed. The dry run exposed an invalid
+path reaching the SSH stub. Explicit validation now rejects malformed paths
+and image names before SSH. Docker socket access was denied. Hosted runner
+versions, real image builds, registry uploads and deployment remain unverified.
