@@ -94,6 +94,12 @@ def swat(row, col):
     return apply_action("action", {"type": "swat", "row": row, "col": col})
 
 
+@app.post("/upgrade/<kind>")
+def upgrade(kind):
+    """Buy an upgrade: 'energy' or 'field'"""
+    return apply_action("upgrade", {"type": kind})
+
+
 def apply_action(action, body=None):
     """Keep the current farm unchanged when an action fails."""
     game_id = session.get("game_id")
