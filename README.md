@@ -1,7 +1,7 @@
 # Digital Descent
 
-**Frontend CI/CD** — Badge pending · **Backend CI/CD** — Badge pending
-[GitHub Actions](https://github.com/software-students-fall2026/final-project-team-project-5/actions)
+[![Frontend CI/CD](https://github.com/sallyhegab/final-project-team-project-5/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/sallyhegab/final-project-team-project-5/actions/workflows/frontend.yml)
+[![Backend CI/CD](https://github.com/sallyhegab/final-project-team-project-5/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/sallyhegab/final-project-team-project-5/actions/workflows/backend.yml)
 
 Digital Descent is a browser-based computer science trivia game. Players answer
 seven questions to travel deeper into a computer, from Hardware through Memory
@@ -235,9 +235,54 @@ python -m pytest frontend
 node --test frontend/tests/*.test.js
 ```
 
+## GitHub Actions releases
+
+[Frontend](.github/workflows/frontend.yml) and [backend](.github/workflows/backend.yml)
+run independently for every pull request into `main` and every push to `main`.
+Both use Python 3.13 and enforce 80% coverage including branches. Frontend
+also runs Node.js 22 tests. Pull requests build images without release secrets.
+After tests pass on a push to this team's `main`, each release builds its
+Dockerfile with its subsystem directory as context, publishes a commit SHA
+tag and deploys that exact digest. A superseded commit skips deployment.
+
+### Configuration for the deployment owner
+
+Protect `main` with teammate review and require both test jobs. Restrict the
+GitHub Actions `production` environment to `main`. A human must configure
+these environment settings in GitHub before the first release. Keep values
+out of Git, transcripts and workflow logs.
+
+| Setting | Kind | Purpose |
+| --- | --- | --- |
+| `FRONTEND_IMAGE`, `BACKEND_IMAGE` | Variables | Two distinct Docker Hub repositories in `namespace/repository` form, without registry or tag |
+| `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | Secrets | Docker Hub account and token with push access to both repositories |
+| `DO_HOST`, `DO_PORT`, `DO_USER` | Secrets | Droplet DNS name or IPv4 address, SSH port and deployment account |
+| `DO_SSH_KEY` | Secret | Dedicated noninteractive SSH private key with matching public key installed on the droplet |
+| `DO_KNOWN_HOSTS` | Secret | Independently verified SSH known_hosts entry for that host and port |
+| `DO_PROJECT_DIR` | Secret | Absolute existing remote project root containing `deploy/`, using letters, digits, slash, dot, dash or underscore |
+
+Confirm the droplet architecture matches the Linux x86-64 runner. The SSH
+account needs Bash, `flock`, Docker access, Compose v2 with `--wait` support
+and pull access to both repositories. Configure private image pulls on the
+droplet separately. The runner needs SSH connectivity to the specified port.
+
+This updates an existing deployment. Confirm the host has the reviewed
+`deploy/compose.yaml`, the **server-only** `deploy/mongo.yaml`, and working
+Compose interpolation for `MONGO_URI` and the existing `AUTH_SESSION_KEY`
+when invoked noninteractively from `deploy/`. Keep the current key, private
+MongoDB network and volume, TLS site and matching `PUBLIC_ORIGIN`. Confirm
+the override preserves both service names and Dockerfile health checks.
+
+The [release script](.github/scripts/release.sh) locks the same remote
+`deploy/` directory for both workflows. It supplies a single image override
+through stdin and waits for only that service to become healthy. It never
+rewrites the host files, restarts dependencies or reloads Nginx. If a health
+check fails, inspect that service and restore its last healthy digest before
+retrying. Use the HTTPS checks above after deployment.
+
 ## Pending release steps
 
-- Publish both Docker Hub image links and add the frontend and backend CI/CD badges.
+- Add both Docker Hub links once the team confirms the repository names.
 - Document full application startup and verify from a fresh clone that a player can sign in, finish a game, and see the saved score.
 
 ## AI usage report
