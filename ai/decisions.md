@@ -407,38 +407,107 @@ repository injection to the backend host.
 Group Leaderboard and Player Stats in the game header using the existing
 link style. Move the pair below the layer and depth on narrow screens.
 
-## 2026-12-15 — Backend as a separate service
+## 2026-12-15 — How to Play (berrizy)
 
-Supervisor `Leslie-Sampaney` chose to run the backend as its own service
-rather than inside the frontend container, so frontend, backend and MongoDB
-are three subsystems that can each have a container and pipeline. Claude Code
-(Opus 5.5) added `backend/app.py` on `feature/backend-service`, which builds
-on `backend/db.py` from `databaseSetUp`. `create_app()` connects through
-`backend/db.py`, creates the session indexes, registers the existing sessions
-blueprint and adds `GET /health`, which returns 200 when MongoDB answers and
-503 when it does not. `python -m backend.app` starts Flask's development
-server on `HOST` and `PORT`, defaulting to 127.0.0.1:5001. No existing file
-changed and no dependency was added.
+**Problem and decision.** Players needed the rules without losing progress.
+berrizy chose a native dialog beside Leaderboard and Player Stats, with separate
+help styles and controls. The final layer is called Computer Core.
 
-Until the authentication subsystem exists, the identity provider treats
-every request as signed out, so session routes return 401. It must never read
-an identity from request fields or client headers.
+**Alternative considered.** The original copy called the last layer Core.
 
-**Alternatives.** Loading the blueprint into the frontend's Flask app is
-simpler, but leaves the backend without its own process, container or
-pipeline. A temporary identity from an environment variable would allow
-local demos but risks reaching production, so it was not added.
+**Reason.** Computer Core matches the in-game label. The dialog keeps the
+game and typed answer in place while players read the rules.
 
-**Follow-ups for the team.** The frontend JavaScript fetches
-`/api/sessions/...` from its own origin, so the frontend must forward those
-requests to the backend (or the backend must allow cross-origin requests).
-That change belongs to the frontend owner. Production needs a WSGI server
-such as gunicorn, which is a new dependency for team approval. Dockerfiles,
-compose services and CI follow in later work.
+## 2026-12-15 — Faster descent (berrizy)
 
-**Verification.** 54 backend tests passed. The trace tool reported 95.1%
-for `backend.app`; the misses are a multi-line signature and the `__main__`
-guard. Black passed and Pylint scored 10.00/10. A live run against
-`mongo:7` in Docker (on host port 27018, because a local MongoDB Windows
-service holds 27017) returned 200 from `/health`, 401 from the session routes
-and 503 from `/health` after MongoDB was stopped. Both indexes were created.
+**Problem and decision.** Descent felt slow in the Chrome playtest. berrizy chose
+a 50% increase across scores, raising the full-award average to 300 m/s and
+shortening the minimum trip to 600 ms.
+
+**Alternative considered.** Keep the 200 m/s full-award average and 900 ms
+minimum that berrizy tested first.
+
+**Reason.** A 1,000-meter trip now takes about 3.33 seconds instead of five.
+The easing curve, scoring and marker positions stay the same. At full speed,
+markers remain in the central 54% of the screen for at least 1⅓ seconds.
+Reduced-motion reading intervals stay unchanged.
+
+### 2026-12-15 — Chrome playtest and final review (berrizy)
+
+After testing the popup and faster descent in Chrome, berrizy chose to keep
+both as implemented. The automated Chrome run returned no usable result,
+so visual approval came from the manual playtest. Keep homepage work separate.
+
+The final checks passed 49 Python tests, 11 subtests, and 26 JavaScript tests.
+Black passed. Pylint scored the new Python test 10/10 and the full set 9.97/10
+with two duplicate-code warnings in unchanged tests.
+
+## 2026-12-15 — CRT homepage (berrizy)
+
+**Problem and decision.** berrizy wanted players to feel like they were entering
+the computer. berrizy chose a short CRT boot sequence with the existing cursor,
+followed by a zoom into Hardware on the same page. CSS handles the movement.
+Question logic loads after landing. Reduced motion skips the sequence.
+
+**Alternatives considered.** The options included a plain title screen and a
+separate landing page that would navigate to the game.
+
+**Reason.** The monitor gives the cursor a setting, and keeping the scene
+on one page allows a continuous transition. The intro leaves the player
+at zero meters without awarding points or using a question.
+
+## 2026-12-15 — In-game navigation (berrizy)
+
+**Problem and decision.** berrizy wanted the game screen to feel less crowded.
+berrizy moved Leaderboard and Player Stats to the homepage and kept the full
+How to Play label there. During play, a boxed question mark opens the same
+dialog beside Back to Homepage. Leaving an active game requires confirmation.
+
+**Alternatives considered.** The first design kept all three controls in
+the game header. berrizy also tested a smaller text-only How to Play button.
+
+**Reason.** The question mark takes less space while keeping help available.
+Confirmation protects progress through the final award and descent.
+berrizy tested the homepage and gameplay changes in Chrome and approved the design.
+
+## 2026-12-15 — Digital Descent game engine (mosada2515)
+
+After reviewing Codex's plan, mosada2515 approved a Python engine within
+the existing backend. Reuse session turn records and the frontend's award
+values. Keep rendering, authenticated routes and MongoDB persistence with
+their owners. A separate service would add deployment work and a second
+score store could disagree with the leaderboard.
+
+Use seven playable CS prompts with curated rarity tiers and explicit aliases.
+Each settled round earns 0, 10, 15, 30, 60, 85 or 100 points. Decide the
+outcome after seven rounds, with 500 points reaching Computer Core.
+Fixed tiers keep scores comparable across games without a live popularity
+dataset. The supervisor replaced the proposed flat 30-second timer with
+30 seconds for rounds 1–2, 25 for 3–5 and 20 for 6–7, and chose playable
+content over the proposed fixture catalog.
+
+Bind the deadline and score to a server-issued turn. A stable turn ID and
+the existing repository's conditional write let retries share one result.
+The engine contract specifies a durable deadline adapter so a refresh or
+second worker cannot reset the timer. Test with an injected clock and store.
+[Supervision transcript](transcripts/mosada2515/codex/01a27b9b-671b-7b22-b76e-11d1b990ecdd--feature-game-engine.jsonl)
+
+Codex verified 14 engine tests on Python 3.10 and 50 backend tests including
+the engine on Python 3.12. Standard-library trace reported 100% line
+coverage for the engine and each backend module. Black passed and Pylint
+scored the new Python files 10.00/10. Package downloads were unavailable;
+the full suite used local Flask 3.0.3. Testing used a simulated ledger and
+clock. Live MongoDB, browser integration and supervisor playtesting remain
+pending.
+
+During mosada2515's requested pre-commit review, Codex reproduced an expired
+round being returned as playable when deadline storage was slow. Checking the
+clock after the read fixed the regression. The integration contract also
+calls for a separate gameplay blueprint because the existing session request
+hook rejects answer payloads.
+
+An isolated Python 3.13 environment installed Flask 3.1.3 and PyMongo 4.19.0
+from cached wheels using the unchanged backend requirements. All 51 backend
+tests passed there; coverage.py counted 289 statements and 74 branches, all
+covered. All 15 engine tests also passed on Python 3.10. Black passed and
+Pylint scored the engine and its tests 10.00/10.

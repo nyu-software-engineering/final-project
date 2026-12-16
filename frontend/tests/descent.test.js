@@ -132,6 +132,10 @@ test("higher awards increase average speed while keeping ten meters per point", 
   for (const earned of [1, 10, 15, 30, 60, 85, 100]) {
     const { context, counter, tick } = setup();
     const duration = context.travelDuration(earned * 10, earned);
+    const fraction = earned / 100;
+    const oldSpeed = 200 * Math.sqrt(fraction) * (0.7 + 0.3 * fraction);
+    const oldDuration = Math.max(900, earned * 10000 / oldSpeed);
+    assert.ok(Math.abs(duration * 1.5 - oldDuration) < 1e-9);
     const speed = earned * 10000 / duration;
     assert.ok(speed > previous);
     previous = speed;
@@ -142,18 +146,19 @@ test("higher awards increase average speed while keeping ten meters per point", 
   }
 });
 
-test("full speed eases once and keeps each sign in the central 54% for two seconds", () => {
+test("full speed eases once and keeps each sign in the central 54% for at least 1⅓ seconds", () => {
   const { context, tick, styles } = setup();
   const times = new Map([256, 404, 512, 1024, 2048, 3141, 4096, 6144].map(at => [at, 0]));
   const duration = context.travelDuration(1000, 100);
-  assert.equal(duration, 5000);
+  assert.equal(duration, 10000 / 3);
   const css = fs.readFileSync(path.join(__dirname, "../static/game.css"), "utf8");
   const signSpeed = Number(css.match(/min\(1\.2px, ([0-9.]+)dvh\)/)[1]);
   for (let turn = 0; turn < 7; turn++) {
     context.descendForPoints(100);
     let previous = turn * 1000;
     let speed = 0;
-    for (let ms = 0; ms <= duration; ms += 20) {
+    for (let frame = 0; frame <= 250; frame++) {
+      const ms = duration * (frame / 250);
       tick(ms);
       const depth = styles["--depth"];
       const delta = depth - previous;
@@ -162,17 +167,17 @@ test("full speed eases once and keeps each sign in the central 54% for two secon
       speed = delta;
       previous = depth;
       for (const [at, time] of times) {
-        if (Math.abs(depth - at) * signSpeed <= 27) times.set(at, time + 20);
+        if (Math.abs(depth - at) * signSpeed <= 27) times.set(at, time + duration / 250);
       }
     }
   }
-  for (const [at, time] of times) assert.ok(time >= 2000, String(at));
+  for (const [at, time] of times) assert.ok(time >= 2000 / 1.5, String(at));
 });
 
 test("Root Access stays gold until a new game, with bonus particles only on 100", () => {
   const { context, tick, styles, particles } = setup();
   context.descendForPoints(100);
-  for (const ms of [0, 1700, 2500, 4999]) {
+  for (const ms of [0, 1100, 1700, 3333]) {
     tick(ms);
     assert.equal(styles["root-glow"], true);
   }
@@ -258,16 +263,16 @@ test("switching motion preferences resumes from the current depth in both direct
   const { context, motion, counter, tick, pixel, button } = setup();
   context.descendForPoints(100);
   tick(0);
-  tick(2100);
+  tick(1400);
   assert.equal(counter.textContent, "381");
   motion.matches = true;
-  tick(2116);
+  tick(1416);
   assert.equal(counter.textContent, "404");
   assert.equal(pixel(), null);
-  tick(4316);
+  tick(3616);
   assert.equal(counter.textContent, "512");
   motion.matches = false;
-  tick(4332);
+  tick(3632);
   assert.equal(counter.textContent, "512");
   tick(4800);
   assert.ok(Number(counter.textContent) > 512);
