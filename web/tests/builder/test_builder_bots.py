@@ -1,14 +1,8 @@
 import pytest
 from bson import ObjectId
 
-from builder.bots import (
-    SLIDER_KEYS,
-    BotError,
-    bot_rows,
-    create_bot,
-    get_bot,
-    parse_bot,
-)
+from app import create_app
+from builder.bots import SLIDER_KEYS, BotError, bot_rows, create_bot, get_bot, parse_bot
 
 
 def form(**changes):
@@ -79,39 +73,55 @@ def test_bot_rows_use_ratings_or_start_at_1200(db):
     assert rows["New"]["matches"] == 0
 
 
+def test_bot_rows_skip_presets(db):
+    db.bots.insert_one({"name": "Rock", "owner": None})
+    create_bot(db, parse_bot(form()))
+    assert [row["name"] for row in bot_rows(db)] == ["Rocky"]
+
+
 def test_build_page_has_all_sliders(client):
-    text = client.get("/bots/new").get_data(as_text=True)
+    text = client.get("/builder/new").get_data(as_text=True)
     assert text.count('type="range"') == 8
     assert "plays only premium hands" in text
+    assert 'name="owner"' not in text
 
 
-def test_posting_a_bot_redirects_to_its_page(client, db):
-    response = client.post("/bots/new", data=form())
-    bot = db.bots.find_one()
+def test_building_requires_login(db):
+    guest = create_app(db).test_client()
+    for response in [guest.get("/builder/new"), guest.post("/builder/new", data=form())]:
+        assert response.status_code == 302
+        assert response.headers["Location"].endswith("/login")
+    assert db.bots.count_documents({"owner": "tester"}) == 0
+
+
+def test_posting_a_bot_uses_the_logged_in_owner(client, db):
+    response = client.post("/builder/new", data=form(owner="someone else"))
+    bot = db.bots.find_one({"name": "Rocky"})
+    assert bot["owner"] == "tester"
     assert response.status_code == 302
-    assert response.headers["Location"].endswith(f"/bots/{bot['_id']}")
-    text = client.get(f"/bots/{bot['_id']}").get_data(as_text=True)
+    assert response.headers["Location"].endswith(f"/builder/{bot['_id']}")
+    text = client.get(f"/builder/{bot['_id']}").get_data(as_text=True)
     assert "Rocky" in text
     assert "0.70" in text
 
 
 def test_bad_bot_shows_error_and_keeps_input(client, db):
-    response = client.post("/bots/new", data=form(name="Keep me", tilt="2"))
+    response = client.post("/builder/new", data=form(name="Keep me", tilt="2"))
     text = response.get_data(as_text=True)
     assert response.status_code == 400
     assert "tilt must be between 0 and 1" in text
     assert 'value="Keep me"' in text
-    assert db.bots.count_documents({}) == 0
+    assert db.bots.count_documents({"owner": "tester"}) == 0
 
 
-def test_bots_page_lists_bots(client, db):
+def test_builder_page_lists_bots(client, db):
     create_bot(db, parse_bot(form(name="Listed")))
-    assert "Listed" in client.get("/bots").get_data(as_text=True)
+    assert "Listed" in client.get("/builder").get_data(as_text=True)
 
 
-def test_empty_bots_page(client):
-    assert "No bots yet" in client.get("/bots").get_data(as_text=True)
+def test_empty_builder_page(client):
+    assert "No bots yet" in client.get("/builder").get_data(as_text=True)
 
 
 def test_unknown_bot_page_is_404(client):
-    assert client.get("/bots/not-an-id").status_code == 404
+    assert client.get("/builder/not-an-id").status_code == 404

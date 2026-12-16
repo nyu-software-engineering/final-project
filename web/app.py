@@ -5,6 +5,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from results import bp
 from results.presets import PRESETS
 from tournaments import bp as tournaments_bp
+from builder import bp as builder_bp
 
 
 def seed_presets(db):
@@ -37,6 +38,7 @@ def create_app(db=None):
 
     app.config.update(TESTING=False, DB=db)
     app.register_blueprint(bp)
+    app.register_blueprint(builder_bp)
     app.register_blueprint(tournaments_bp)
 
     @app.route("/")

@@ -1,7 +1,5 @@
-{% extends "base.html" %}
-{% block title %}{{ bot.name }}{% endblock %}
+{% extends "results/base.html" %}
 {% block content %}
-{% include "results/_header.html" %}
 <section class="rs-page">
   <a class="rs-back" href="{{ url_for('builder.bots') }}">&larr; All bots</a>
   <div class="rs-hero">

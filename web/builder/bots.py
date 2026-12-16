@@ -62,7 +62,7 @@ def get_bot(db, bot_id):
 def bot_rows(db):
     ratings = {str(doc["_id"]): doc for doc in db.ratings.find()}
     rows = []
-    for bot in db.bots.find().sort("name", 1):
+    for bot in db.bots.find({"owner": {"$ne": None}}).sort("name", 1):
         rating = ratings.get(str(bot["_id"]), {})
         rows.append(
             {

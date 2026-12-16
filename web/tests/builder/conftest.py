@@ -1,13 +1,7 @@
-from pathlib import Path
-
 import mongomock
 import pytest
-from flask import Flask
 
-from builder import bp as builder_bp
-from results import bp as results_bp
-
-TEMPLATES = Path(__file__).resolve().parents[2] / "templates"
+from app import create_app
 
 
 @pytest.fixture
@@ -17,8 +11,7 @@ def db():
 
 @pytest.fixture
 def client(db):
-    app = Flask(__name__, template_folder=str(TEMPLATES))
-    app.config.update(TESTING=True, DB=db)
-    app.register_blueprint(results_bp)
-    app.register_blueprint(builder_bp)
-    return app.test_client()
+    test_client = create_app(db).test_client()
+    with test_client.session_transaction() as session:
+        session["user"] = "tester"
+    return test_client
