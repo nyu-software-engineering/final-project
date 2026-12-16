@@ -7,6 +7,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY results ./results
+COPY tournaments ./tournaments
 COPY app.py .
 
 EXPOSE 3000
