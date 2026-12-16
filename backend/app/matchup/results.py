@@ -69,3 +69,23 @@ def get_multiplayer_results(participants):
         "candidates": list(candidates.values()),
         "total_participants": len(participants),
     }
+
+
+def select_multiplayer_winner(participants, selected_movie_id):
+    """Return the final movie selected by the host."""
+
+    # instead of reconciling things ourselves, we let the host take everybody's top choice
+    # then the host chooses themselves, doesn't rank again.
+
+    results = get_multiplayer_results(participants)
+
+    for candidate in results["candidates"]:
+        if candidate["movie"]["tmdb_id"] == selected_movie_id:
+            return {
+                "winner": candidate["movie"],
+                "vote_count": candidate["vote_count"],
+                "selected_by": candidate["selected_by"],
+                "total_participants": results["total_participants"],
+            }
+
+    raise ValueError("Selected movie is not in the final candidates")
