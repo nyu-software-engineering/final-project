@@ -1,41 +1,42 @@
-{% extends "base.html" %}
-{% block title %}Head-to-head{% endblock %}
-{% block content %}
-{% include "results/_header.html" %}
-<section class="rs-page">
-  <div class="rs-hero">
-    <h1>Head-to-head</h1>
-    <p>See how every bot does against every other bot, one matchup at a time.</p>
-    <a class="rs-button" href="{{ url_for('results.leaderboard') }}">View leaderboard</a>
-  </div>
+{% extends "results/base.html" %}
 
-  <h2>Records</h2>
-  {% if bots|length > 1 %}
-  <p class="rs-sub">Each cell is the row bot's wins and losses against the column bot. Click a cell to see those matches.</p>
-  <div class="rs-scroll">
-    <table class="rs-table">
-      <tr><th></th>{% for col in bots %}<th class="rs-center">{{ col.name }}</th>{% endfor %}</tr>
-      {% for row in bots %}
-      <tr>
-        <th>{{ row.name }}</th>
-        {% for col in bots %}
-          {% set cell = cells.get((row.bot_id, col.bot_id)) %}
-          {% if row.bot_id == col.bot_id %}
-          <td class="rs-cell-self"></td>
-          {% elif cell %}
-          <td class="rs-center rs-cell-{{ cell.edge }}">
-            <a href="{{ url_for('results.matches', bot=row.bot_id, vs=col.bot_id) }}">{{ cell.wins }}-{{ cell.losses }}{% if cell.draws %}-{{ cell.draws }}{% endif %}</a>
-          </td>
-          {% else %}
-          <td class="rs-center rs-muted">-</td>
-          {% endif %}
+{% block content %}
+
+  <section class="rs-page">
+    <div class="rs-hero">
+      <h1>Head-to-head</h1>
+      <p>See how every bot does against every other bot, one matchup at a time.</p>
+      <a class="rs-button" href="{{ url_for('results.leaderboard') }}">View leaderboard</a>
+    </div>
+
+    <h2>Records</h2>
+    {% if bots|length > 1 %}
+    <p class="rs-sub">Each cell is the row bot's wins and losses against the column bot. Click a cell to see those matches.</p>
+    <div class="rs-scroll">
+      <table class="rs-table">
+        <tr><th></th>{% for col in bots %}<th class="rs-center">{{ col.name }}</th>{% endfor %}</tr>
+        {% for row in bots %}
+        <tr>
+          <th>{{ row.name }}</th>
+          {% for col in bots %}
+            {% set cell = cells.get((row.bot_id, col.bot_id)) %}
+            {% if row.bot_id == col.bot_id %}
+            <td class="rs-cell-self"></td>
+            {% elif cell %}
+            <td class="rs-center rs-cell-{{ cell.edge }}">
+              <a href="{{ url_for('results.matches', bot=row.bot_id, vs=col.bot_id) }}">{{ cell.wins }}-{{ cell.losses }}{% if cell.draws %}-{{ cell.draws }}{% endif %}</a>
+            </td>
+            {% else %}
+            <td class="rs-center rs-muted">-</td>
+            {% endif %}
+          {% endfor %}
+        </tr>
         {% endfor %}
-      </tr>
-      {% endfor %}
-    </table>
-  </div>
-  {% else %}
-  <p>Head-to-head records need at least two bots.</p>
-  {% endif %}
-</section>
+      </table>
+    </div>
+    {% else %}
+    <p>Head-to-head records need at least two bots.</p>
+    {% endif %}
+  </section>
+
 {% endblock %}

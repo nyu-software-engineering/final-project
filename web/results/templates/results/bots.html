@@ -1,0 +1,25 @@
+{% extends "results/base.html" %}
+
+{% block content %}
+
+    <section class="rs-page">
+        <div class="rs-hero">
+            <h1>Bots</h1>
+            <p>Pick your bot from the presets</p>
+        </div>
+        <div class="rs-cards">
+            {% for bot in bots %}
+                <a href="{{ url_for('results.select_bot', bot_id = bot._id) }}" class="card-link">
+                    <div class="card">
+                        <img src = "{{ url_for('results.static', filename='images/' + bot.sprite) }}" width = "100%">
+                        <div class="container">
+                            <h4><b>{{ bot.name }}</b></h4>
+                            <p>{{ bot.description }}</p>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+{% endblock %}

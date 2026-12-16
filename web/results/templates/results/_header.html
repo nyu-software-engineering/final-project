@@ -1,6 +1,0 @@
-<link rel="stylesheet" href="{{ url_for('results.static', filename='results.css') }}">
-<nav class="rs-tabs">
-  {% for endpoint, label in [("leaderboard", "Leaderboard"), ("head_to_head", "Head-to-head"), ("matches", "Matches")] %}
-  <a class="rs-tab{% if active == endpoint %} is-active{% endif %}" href="{{ url_for('results.' + endpoint) }}">{{ label }}</a>
-  {% endfor %}
-</nav>
