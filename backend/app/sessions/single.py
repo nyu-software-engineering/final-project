@@ -12,19 +12,22 @@ Sessions are stored in the ``sessions`` collection with ``mode: "single"``::
         "completed_at": datetime | None,
     }
 """
+
 import secrets
 from datetime import UTC, datetime
 
 from app.db import get_db
-from app.matchup.algorithm import TOTAL_ROUNDS, initialize_game
-from app.movies import get_movie_pool
+from app.matchup.algorithm import TOTAL_ROUNDS, get_current_matchup, initialize_game
+from app.movies import get_movie, get_movie_pool
 from app.profile import get_excluded_ids, mark_seen
+from app.matchup.results import get_singleplayer_result
 
 # need to est mode for every singleplayer session
 MODE = "single"
 
-# algorithm needs one more movie than it has rounds 
+# algorithm needs one more movie than it has rounds
 POOL_SIZE = TOTAL_ROUNDS + 1
+
 
 # bad request handling
 class SessionError(Exception):
@@ -44,6 +47,7 @@ class SessionConflict(SessionError):
 
     status = 409
 
+
 def _clean_genre_ids(genre_ids):
     """Check that at least one genre id was given, and that they are numbers."""
     if not isinstance(genre_ids, list) or not genre_ids:
@@ -52,7 +56,8 @@ def _clean_genre_ids(genre_ids):
         return [int(genre_id) for genre_id in genre_ids]
     except (TypeError, ValueError) as error:
         raise SessionError("Genre ids must be numbers") from error
-    
+
+
 def create_session(genre_ids, account_id=None):
     """Start a singleplayer game and save its first state."""
     # ensure valid genre ids
@@ -84,6 +89,26 @@ def create_session(genre_ids, account_id=None):
 
     if account_id is not None:
         mark_seen(account_id, movie_ids)
-    
+
     # public session builds clean response for the front-end to utilize
     return public_session(session)
+
+
+def public_session(session):
+    """builds the API response for either mid-game matchup or the end result"""
+    state = session["state"]
+    response = {
+        "session_id": session["session_id"],
+        "mode": session["mode"],
+        "genre_ids": session["genre_ids"],
+        "rounds_completed": state["rounds_completed"],
+        "total_rounds": state["total_rounds"],
+        "completed": state["completed"],
+    }
+    if state["completed"]:
+        # only possible once the game is over or it raises exception
+        response["result"] = get_singleplayer_result(state)
+    else:
+        matchup_ids = get_current_matchup(state)
+        response["matchup"] = [get_movie(movie_id) for movie_id in matchup_ids]
+    return response
