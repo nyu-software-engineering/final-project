@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Pick the movie · {{ room.room_name }} · Popcorn{% endblock %}
+
+{% block styles %}
+    {% if not is_host %}
+        {# Guests reload every 3 seconds and move on once the host picks. #}
+            <meta http-equiv="refresh" content="3">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<h1>{{ room.room_name }}</h1>
+
+{% if is_host %}
+    <h2>Pick tonight's movie</h2>
+    <p>Here's what everyone ended up with. Choose one for the group.</p>
+{% else %}
+    <h2>{{ host_name }} is choosing the movie…</h2>
+    <p>Here's what everyone ended up with.</p>
+{% endif %}
+
+{% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+{% endif %}
+
+<ul class="candidate-list">
+    {% for candidate in shortlist.candidates %}
+        <li class="candidate">
+            {% with movie=candidate.movie %}{% include "_movie_card.html" %}{% endwith %}
+            {% set votes = "vote" if candidate.vote_count == 1 else "votes" %}
+            <p class="candidate-votes">
+                {{ candidate.vote_count }} {{ votes }}: {{ candidate.selected_by | join(", ") }}
+            </p>
+            {% if is_host %}
+            <form method="post">
+                <input type="hidden" name="movie_id" value="{{ candidate.movie.tmdb_id }}">
+                <button type="submit">Pick {{ candidate.movie.title }}</button>
+            </form>
+            {% endif %}
+        </li>
+  {% endfor %}
+</ul>
+{% endblock %}

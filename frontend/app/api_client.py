@@ -184,3 +184,32 @@ def start_room(join_code, player_key):
     """Host starts the game for everyone. Returns the updated room."""
     body = _room_request("POST", f"/rooms/{join_code}/start", player_key=player_key)
     return body["room"]
+
+
+def get_candidates(join_code):
+    """Everyone's winning movies once all players are done.
+
+    Returns ``{"candidates": [{"movie", "vote_count", "selected_by"}, ...],
+    "total_participants"}``.
+    """
+    return _room_request("GET", f"/rooms/{join_code}/candidates")
+
+
+def select_movie(join_code, player_key, movie_id):
+    """Host picks the final movie. Returns the result (see ``get_final_result``)."""
+    body = _room_request(
+        "POST",
+        f"/rooms/{join_code}/select",
+        json={"movie_id": movie_id},
+        player_key=player_key,
+    )
+    return body["result"]
+
+
+def get_final_result(join_code):
+    """The movie the host picked.
+
+    Returns ``{"winner": movie, "vote_count", "selected_by",
+    "total_participants"}``.
+    """
+    return _room_request("GET", f"/rooms/{join_code}/result")["result"]

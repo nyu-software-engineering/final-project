@@ -90,6 +90,35 @@ def test_start_room(app, backend):
     assert backend.headers["X-Player-Key"] == "secret"
 
 
+def test_get_candidates(app, backend):
+    """get_candidates returns the backend's shortlist as is."""
+    shortlist = {"candidates": [], "total_participants": 2}
+    backend.reply = reply(200, shortlist)
+    with app.test_request_context():
+        assert api_client.get_candidates("K7Q2MX") == shortlist
+    assert backend.sent[-1] == ("GET", "/rooms/K7Q2MX/candidates", None)
+
+
+def test_select_movie(app, backend):
+    """select_movie sends the pick with the host's key."""
+    result = {"winner": {"title": "Shrek"}, "vote_count": 1}
+    backend.reply = reply(200, {"room": ROOM, "result": result})
+    with app.test_request_context():
+        assert api_client.select_movie("K7Q2MX", "secret", 808) == result
+    assert backend.sent[-1] == ("POST", "/rooms/K7Q2MX/select", {"movie_id": 808})
+    assert backend.headers["X-Player-Key"] == "secret"
+
+
+def test_get_final_result(app, backend):
+    """get_final_result returns the picked movie for anyone."""
+    result = {"winner": {"title": "Shrek"}, "vote_count": 1}
+    backend.reply = reply(200, {"result": result})
+    with app.test_request_context():
+        assert api_client.get_final_result("K7Q2MX") == result
+    assert backend.sent[-1] == ("GET", "/rooms/K7Q2MX/result", None)
+    assert "X-Player-Key" not in backend.headers
+
+
 @pytest.mark.parametrize(
     "status_code, error_class",
     [
