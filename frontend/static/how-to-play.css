@@ -1,0 +1,36 @@
+#game-help {
+  box-sizing: border-box;
+  width: min(440px, 92vw);
+  max-height: 90dvh;
+  padding: clamp(18px, 4vw, 28px);
+  background: #031811;
+  color: #e0ffed;
+  border: 1px solid #60ffa2;
+  box-shadow: inset 3px 0 #60ffa2, 0 0 28px #60ffa225;
+  font: 16px/1.45 "Courier New", monospace;
+}
+
+#game-help::backdrop { background: #020e0cc9; }
+#game-help h2, #game-help strong { color: #a2ffbf; }
+#game-help h2 { margin: 0 40px 0 0; font-size: 21px; }
+#game-help h2::before { content: "> "; }
+#game-help .reward { color: #ffda68; }
+#game-help .dismiss {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 10px;
+  font-size: 20px;
+}
+
+@media (max-width: 940px) {
+  header:has(#open-help) { flex-wrap: wrap; row-gap: 10px; }
+  .scores-nav:has(#open-help) { order: 1; flex-basis: 100%; }
+}
+
+@media (max-width: 420px) {
+  .scores-nav:has(#open-help) .scores-link {
+    padding: 10px 5px;
+    font-size: 13px;
+  }
+}
