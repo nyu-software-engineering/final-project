@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-16T18:41:05+00:00",
+  "branches": [
+    "report-agents-leslie"
+  ],
+  "tool": "claude",
+  "session_id": "c93588d2-0e5b-4ab3-b538-2657ca37f3b7",
+  "git_user_name": "Leslie Sampaney",
+  "git_user_email": "168042209+Leslie-Sampaney@users.noreply.github.com",
+  "repository_url": "https://github.com/software-students-fall2026/final-project-team-project-5.git",
+  "last_saved": "2026-12-16T18:44:08+00:00",
+  "last_event": "Stop",
+  "source_file": "c93588d2-0e5b-4ab3-b538-2657ca37f3b7.jsonl",
+  "source_sha256": "69f5596a4771b4d23ba8cc14191065943947921e8440146222b08a87448e9212",
+  "copy": {
+    "records": 1149,
+    "skipped": 447,
+    "shortened": 26,
+    "redacted": 11,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 3
+}
