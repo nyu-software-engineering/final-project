@@ -151,3 +151,23 @@ def test_game_api_unavailable(client, game_api):
     response = client.get("/")
     assert response.status_code == 503
     assert b"Unable to connect to the game service" in response.data
+
+
+def test_upgrade_sends_action(client, game_api):
+    """Buying an upgrade sends the right request to the game API"""
+    set_game(client)
+    response = client.post("/upgrade/energy")
+    assert response.status_code == 303
+    game_api["post"].assert_called_once_with(
+        api_url(client, "/games/game-123/upgrade"),
+        json={"type": "energy"},
+        timeout=5,
+    )
+
+
+def test_field_upgrade_hidden_at_max_size(client, game_api):
+    """A full-size field has no expand button"""
+    row = [{"crop": None, "bug": False} for _ in range(5)]
+    game_api["state"]["plots"] = [list(row) for _ in range(5)]
+    response = client.get("/")
+    assert b"/upgrade/field" not in response.data

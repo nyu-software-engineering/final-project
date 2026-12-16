@@ -9,7 +9,7 @@ body {
 
 #field {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--cols, 3), 1fr);
   width: min(84vmin, 432px);
   gap: clamp(4px, 1vmin, 8px);
 }
@@ -110,3 +110,5 @@ main button[aria-pressed="true"] { background: #75432e; }
   image-rendering: pixelated;
   pointer-events: none;
 }
+
+#shop { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; }

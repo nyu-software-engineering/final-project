@@ -34,6 +34,12 @@ def game_api(monkeypatch):
         "PLANT_ENERGY": 1,
         "HARVEST_ENERGY": 1,
         "SWAT_ENERGY": 1,
+        "START_ENERGY": 5,
+        "ENERGY_UPGRADE_AMOUNT": 5,
+        "ENERGY_UPGRADE_COSTS": [20, 40, 60],
+        "MAX_ENERGY": 20,
+        "GRID_MAX": 5,
+        "EXPAND_COSTS": {"4": 30, "5": 60},
     }
 
     def get_response(url, **_kwargs):

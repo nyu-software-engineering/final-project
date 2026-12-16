@@ -70,7 +70,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Wind
    docker compose up --build
    ```
 
-4. Open <!-- TODO: confirm port matches docker-compose.yml --> [http://localhost:5000](http://localhost:5000) to play.
+4. Open [http://localhost:8080](http://localhost:8080) to play.
 
 To stop everything, press `Ctrl+C`, then run `docker compose down`. Add `-v` (`docker compose down -v`) to also wipe the database.
 

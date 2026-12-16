@@ -36,7 +36,7 @@
       "swat": "Swat · %s energy" | format(config.SWAT_ENERGY),
       "harvest": "Harvest · %s energy" | format(config.HARVEST_ENERGY)
     } %}
-    <form id="field" method="post">
+    <form id="field" method="post" style="--cols: {{ plots | length }}">
       {% for row in plots %}
         {% set r = loop.index0 %}
         {% for plot in row %}
@@ -59,11 +59,33 @@
       {% endfor %}
     </form>
     <button id="plant" type="button" aria-pressed="false" {% if status != "active" %}disabled{% endif %}>Plant</button>
+
+    {% if status == "active" %}
+      {% set size = plots | length %}
+      {% set bought = (max_energy - config.START_ENERGY) // config.ENERGY_UPGRADE_AMOUNT %}
+      <section id="shop" aria-label="Upgrades">
+        {% if max_energy < config.MAX_ENERGY %}
+          <form method="post" action="{{ url_for('upgrade', kind='energy') }}">
+            <button type="submit">+{{ config.ENERGY_UPGRADE_AMOUNT }} max energy · {{ config.ENERGY_UPGRADE_COSTS[bought] }} coins</button>
+          </form>
+        {% else %}
+          <button type="button" disabled>Max energy reached</button>
+        {% endif %}
+        {% if size < config.GRID_MAX %}
+          <form method="post" action="{{ url_for('upgrade', kind='field') }}">
+            <button type="submit">Expand to {{ size + 1 }}×{{ size + 1 }} · {{ config.EXPAND_COSTS[(size + 1) | string] }} coins</button>
+          </form>
+        {% else %}
+          <button type="button" disabled>Field at max size</button>
+        {% endif %}
+      </section>
+    {% endif %}
+
     {% if status != "active" %}
       <section id="season-over">
         <h2>Season Over!</h2>
         <p>Final score: {{ score }}</p>
-  
+
         {% if player is none %}
           <form method="post" action="{{ url_for('submit_initials') }}">
             <label for="initials">Enter your initials:</label>
