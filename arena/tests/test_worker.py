@@ -31,7 +31,13 @@ def fail_with(monkeypatch, error):
 
 
 def queue(db, created_at=1, status="queued"):
-    doc = {"status": status, "bot_ids": [], "hands_per_match": 10, "seed": 1, "created_at": created_at}
+    doc = {
+        "status": status,
+        "bot_ids": [],
+        "hands_per_match": 10,
+        "seed": 1,
+        "created_at": created_at,
+    }
     return db.tournaments.insert_one(doc).inserted_id
 
 

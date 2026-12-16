@@ -38,7 +38,13 @@ def play_hand(players, decide, rng, button, starting_stack, big_blind, hand_no=1
     stacks[players[sb]] -= small
     stacks[players[bb]] -= big_blind
     actions = [
-        {"street": "preflop", "bot_id": players[sb], "action": "small_blind", "amount": small, "reason": ""},
+        {
+            "street": "preflop",
+            "bot_id": players[sb],
+            "action": "small_blind",
+            "amount": small,
+            "reason": "",
+        },
         {
             "street": "preflop",
             "bot_id": players[bb],
@@ -73,7 +79,13 @@ def play_hand(players, decide, rng, button, starting_stack, big_blind, hand_no=1
             action, raise_to, reason = decide(view)
             name, added = rnd.act(player, action, raise_to)
             actions.append(
-                {"street": street, "bot_id": player, "action": name, "amount": added, "reason": reason}
+                {
+                    "street": street,
+                    "bot_id": player,
+                    "action": name,
+                    "amount": added,
+                    "reason": reason,
+                }
             )
         live = rnd.remaining()
         if len(live) == 1:

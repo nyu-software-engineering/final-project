@@ -1,6 +1,11 @@
 import pytest
 
-from engine.validate import SLIDER_KEYS, ValidationError, validate_play_request, validate_sliders
+from engine.validate import (
+    SLIDER_KEYS,
+    ValidationError,
+    validate_play_request,
+    validate_sliders,
+)
 
 SLIDERS = {key: 0.5 for key in SLIDER_KEYS}
 ONE_BOT = [{"id": "b1", "sliders": SLIDERS}]

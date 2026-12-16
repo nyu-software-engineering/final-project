@@ -164,11 +164,23 @@ def test_position_slider_off_ignores_seat():
 
 
 def mine(amount):
-    return {"street": "flop", "bot_id": "me", "action": "call", "amount": amount, "reason": ""}
+    return {
+        "street": "flop",
+        "bot_id": "me",
+        "action": "call",
+        "amount": amount,
+        "reason": "",
+    }
 
 
 def test_invested_counts_only_own_chips():
-    other = {"street": "flop", "bot_id": "x", "action": "bet", "amount": 500, "reason": ""}
+    other = {
+        "street": "flop",
+        "bot_id": "x",
+        "action": "bet",
+        "amount": 500,
+        "reason": "",
+    }
     view = make_view(["As", "Ah"], actions=[mine(20), other, mine(80)])
     assert invested(view) == 100
 

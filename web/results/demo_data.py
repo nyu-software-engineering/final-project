@@ -60,10 +60,7 @@ def demo_hand(match_id, hand_no, bot_a, bot_b):
         "button": button,
         "hole_cards": {button: ["Ah", "Kd"], other: ["7s", "7h"]},
         "board": ["Ks", "7d", "2c", "9h", "3s"],
-        "actions": [
-            dict(zip(("street", "bot_id", "action", "amount", "reason"), step))
-            for step in steps
-        ],
+        "actions": [dict(zip(("street", "bot_id", "action", "amount", "reason"), step)) for step in steps],
         "winners": [{"bot_id": other, "amount": 580, "hand": "three of a kind"}],
     }
 
@@ -125,13 +122,9 @@ def seed(db, n_bots=6, hands_per_match=200, saved_hands=3, random_seed=7):
             ).inserted_id
         )
         if saved_hands:
-            db.hands.insert_many(
-                [demo_hand(match_id, n, a, b) for n in range(1, saved_hands + 1)]
-            )
+            db.hands.insert_many([demo_hand(match_id, n, a, b) for n in range(1, saved_hands + 1)])
 
-        elo[a], elo[b] = update_elo(
-            elo[a], elo[b], 1.0 if net > 0 else 0.0 if net < 0 else 0.5
-        )
+        elo[a], elo[b] = update_elo(elo[a], elo[b], 1.0 if net > 0 else 0.0 if net < 0 else 0.5)
         played[a] += 1
         played[b] += 1
 
@@ -154,9 +147,7 @@ def seed(db, n_bots=6, hands_per_match=200, saved_hands=3, random_seed=7):
 def main():
     client = MongoClient(os.environ.get("MONGO_URI", "mongodb://localhost:27017"))
     summary = seed(client[os.environ.get("MONGO_DBNAME", "poker_arena")])
-    print(
-        f"Seeded {summary['bots']} bots, {summary['matches']} matches and {summary['hands']} hands"
-    )
+    print(f"Seeded {summary['bots']} bots, {summary['matches']} matches and {summary['hands']} hands")
 
 
 if __name__ == "__main__":  # pragma: no cover

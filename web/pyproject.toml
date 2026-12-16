@@ -1,0 +1,21 @@
+[tool.black]
+line-length = 110
+target-version = ["py312"]
+
+[tool.pylint.format]
+max-line-length = 110
+
+[tool.pylint."messages control"]
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "too-many-arguments",
+    "too-many-positional-arguments",
+    "too-many-locals",
+    "redefined-outer-name",
+    "too-few-public-methods",
+]
+
+[tool.pylint.design]
+max-returns = 9

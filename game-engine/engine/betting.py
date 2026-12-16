@@ -29,7 +29,7 @@ class BettingRound:
             "to_call": owed,
             "can_check": owed == 0,
             "can_raise": can_raise,
-            "min_raise_to": min(self.current_bet + self.min_raise, all_in_to) if can_raise else 0,
+            "min_raise_to": (min(self.current_bet + self.min_raise, all_in_to) if can_raise else 0),
             "max_raise_to": all_in_to if can_raise else 0,
         }
 

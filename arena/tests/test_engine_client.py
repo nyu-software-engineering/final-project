@@ -81,7 +81,10 @@ def test_error_without_json_uses_text(monkeypatch):
 
 
 def test_error_with_unexpected_json_uses_reason(monkeypatch):
-    use_fake_post(monkeypatch, FakeResponse(500, ["not", "a", "dict"], reason="Internal Server Error"))
+    use_fake_post(
+        monkeypatch,
+        FakeResponse(500, ["not", "a", "dict"], reason="Internal Server Error"),
+    )
     with pytest.raises(EngineError, match="returned 500: Internal Server Error"):
         play(BODY)
 

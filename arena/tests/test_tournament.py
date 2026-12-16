@@ -124,7 +124,10 @@ def test_draw_leaves_equal_ratings(db, engine):
     engine["chips"] = 0
     bot_ids = add_bots(db, 2)
     run_tournament(db, make_job(bot_ids))
-    assert [db.ratings.find_one({"_id": bot_id})["elo"] for bot_id in bot_ids] == [1200, 1200]
+    assert [db.ratings.find_one({"_id": bot_id})["elo"] for bot_id in bot_ids] == [
+        1200,
+        1200,
+    ]
 
 
 @pytest.mark.usefixtures("engine")

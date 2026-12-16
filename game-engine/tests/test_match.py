@@ -11,7 +11,11 @@ def bots(count=2):
 def test_chips_balance_out():
     result = play_match(bots(3), 20, seed=1, trials=5)
     assert result["hands_played"] == 20
-    assert [r["bot_id"] for r in result["results"]] == ["Rock", "Maniac", "Calling Station"]
+    assert [r["bot_id"] for r in result["results"]] == [
+        "Rock",
+        "Maniac",
+        "Calling Station",
+    ]
     assert sum(r["net_chips"] for r in result["results"]) == 0
 
 
@@ -27,7 +31,11 @@ def test_different_seeds_deal_different_hands():
 
 def test_button_moves_every_hand():
     result = play_match(bots(3), 6, seed=2, trials=5, history_sample=6)
-    assert [h["button"] for h in result["histories"]] == ["Rock", "Maniac", "Calling Station"] * 2
+    assert [h["button"] for h in result["histories"]] == [
+        "Rock",
+        "Maniac",
+        "Calling Station",
+    ] * 2
 
 
 def test_history_sample_keeps_first_hands():
@@ -61,20 +69,38 @@ def spy_on_decide(monkeypatch):
 def test_calm_bots_keep_their_sliders(monkeypatch):
     used = spy_on_decide(monkeypatch)
     calm = {key: 0.5 for key in SLIDER_KEYS} | {"tilt": 0.0, "adapt": 0.0}
-    play_match([{"id": "a", "sliders": calm}, {"id": "b", "sliders": calm}], 40, seed=8, trials=5)
+    play_match(
+        [{"id": "a", "sliders": calm}, {"id": "b", "sliders": calm}],
+        40,
+        seed=8,
+        trials=5,
+    )
     assert all(sliders == calm for sliders in used)
 
 
 def test_tilt_and_reads_shift_sliders(monkeypatch):
     used = spy_on_decide(monkeypatch)
     moody = {key: 0.5 for key in SLIDER_KEYS} | {"tilt": 1.0, "adapt": 1.0}
-    play_match([{"id": "a", "sliders": moody}, {"id": "b", "sliders": moody}], 40, seed=8, trials=5)
+    play_match(
+        [{"id": "a", "sliders": moody}, {"id": "b", "sliders": moody}],
+        40,
+        seed=8,
+        trials=5,
+    )
     assert any(sliders != moody for sliders in used)
 
 
 def test_results_include_play_style():
     row = play_match(bots(), 20, seed=9, trials=5)["results"][0]
-    assert set(row) == {"bot_id", "net_chips", "hands_won", "showdowns_won", "biggest_pot", "vpip", "pfr"}
+    assert set(row) == {
+        "bot_id",
+        "net_chips",
+        "hands_won",
+        "showdowns_won",
+        "biggest_pot",
+        "vpip",
+        "pfr",
+    }
     assert 0 <= row["vpip"] <= 1
 
 

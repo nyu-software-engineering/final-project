@@ -4,7 +4,13 @@ RAISES = {"bet", "raise"}
 
 def new_stats(players):
     return {
-        player: {"hands_won": 0, "showdowns_won": 0, "biggest_pot": 0, "vpip": 0, "pfr": 0}
+        player: {
+            "hands_won": 0,
+            "showdowns_won": 0,
+            "biggest_pot": 0,
+            "vpip": 0,
+            "pfr": 0,
+        }
         for player in players
     }
 

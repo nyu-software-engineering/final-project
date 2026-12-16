@@ -1,56 +1,58 @@
-{% extends "base.html" %}
-{% from "results/_macros.html" import chips %}
-{% block title %}Matches{% endblock %}
-{% block content %}
-{% include "results/_header.html" %}
-<section class="rs-page">
-  <div class="rs-hero">
-    <h1>Matches</h1>
-    <p>Every match played in the arena, newest first. Pick two bots to see their matchup.</p>
-    <form class="rs-filters" method="get" action="{{ url_for('results.matches') }}">
-      {% for field, label in [("bot", "Bot"), ("vs", "Against")] %}
-      <label>{{ label }}
-        <select name="{{ field }}">
-          <option value="">Any</option>
-          {% for b in data.bots %}
-          <option value="{{ b.bot_id }}"{% if b.bot_id == data[field] %} selected{% endif %}>{{ b.name }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      {% endfor %}
-      {% if data.tournament %}<input type="hidden" name="tournament" value="{{ data.tournament }}">{% endif %}
-      <button type="submit">Filter</button>
-    </form>
-    {% if data.tournament %}
-    <p class="rs-sub">Tournament {{ data.tournament[-6:] }} (<a href="{{ url_for('results.matches') }}">clear</a>)</p>
-    {% endif %}
-  </div>
+{% extends "results/base.html" %}
 
-  <h2>Results</h2>
-  <p class="rs-sub">{{ data.total }} match{{ "es" if data.total != 1 }}</p>
-  {% if data.rows %}
-  <table class="rs-table">
-    <tr><th>When</th><th>Players</th><th>Winner</th><th class="rs-num">Hands</th><th></th></tr>
-    {% for m in data.rows %}
-    <tr>
-      <td>{{ m.when }}</td>
-      <td>{% for p in m.players %}{{ p.name }} {{ chips(p.net_chips) }}{% if not loop.last %} vs {% endif %}{% endfor %}</td>
-      <td>{{ m.winner or "Draw" }}</td>
-      <td class="rs-num">{{ m.hands_played }}</td>
-      <td><a href="{{ url_for('results.match_detail', match_id=m.match_id) }}">Details</a></td>
-    </tr>
-    {% endfor %}
-  </table>
-  {% if data.pages > 1 %}
-  {% set keep = {"bot": data.bot or None, "vs": data.vs or None, "tournament": data.tournament or None} %}
-  <p class="rs-pager">
-    {% if data.page > 1 %}<a href="{{ url_for('results.matches', page=data.page - 1, **keep) }}">&larr; Newer</a>{% endif %}
-    <span>Page {{ data.page }} of {{ data.pages }}</span>
-    {% if data.page < data.pages %}<a href="{{ url_for('results.matches', page=data.page + 1, **keep) }}">Older &rarr;</a>{% endif %}
-  </p>
-  {% endif %}
-  {% else %}
-  <p>No matches found.</p>
-  {% endif %}
-</section>
+{% from "results/_macros.html" import chips %}
+
+{% block content %}
+
+  <section class="rs-page">
+    <div class="rs-hero">
+      <h1>Matches</h1>
+      <p>Every match played in the arena, newest first. Pick two bots to see their matchup.</p>
+      <form class="rs-filters" method="get" action="{{ url_for('results.matches') }}">
+        {% for field, label in [("bot", "Bot"), ("vs", "Against")] %}
+        <label>{{ label }}
+          <select name="{{ field }}">
+            <option value="">Any</option>
+            {% for b in data.bots %}
+            <option value="{{ b.bot_id }}"{% if b.bot_id == data[field] %} selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endfor %}
+        {% if data.tournament %}<input type="hidden" name="tournament" value="{{ data.tournament }}">{% endif %}
+        <button type="submit">Filter</button>
+      </form>
+      {% if data.tournament %}
+      <p class="rs-sub">Tournament {{ data.tournament[-6:] }} (<a href="{{ url_for('results.matches') }}">clear</a>)</p>
+      {% endif %}
+    </div>
+
+    <h2>Results</h2>
+    <p class="rs-sub">{{ data.total }} match{{ "es" if data.total != 1 }}</p>
+    {% if data.rows %}
+    <table class="rs-table">
+      <tr><th>When</th><th>Players</th><th>Winner</th><th class="rs-num">Hands</th><th></th></tr>
+      {% for m in data.rows %}
+      <tr>
+        <td>{{ m.when }}</td>
+        <td>{% for p in m.players %}{{ p.name }} {{ chips(p.net_chips) }}{% if not loop.last %} vs {% endif %}{% endfor %}</td>
+        <td>{{ m.winner or "Draw" }}</td>
+        <td class="rs-num">{{ m.hands_played }}</td>
+        <td><a href="{{ url_for('results.match_detail', match_id=m.match_id) }}">Details</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% if data.pages > 1 %}
+    {% set keep = {"bot": data.bot or None, "vs": data.vs or None, "tournament": data.tournament or None} %}
+    <p class="rs-pager">
+      {% if data.page > 1 %}<a href="{{ url_for('results.matches', page=data.page - 1, **keep) }}">&larr; Newer</a>{% endif %}
+      <span>Page {{ data.page }} of {{ data.pages }}</span>
+      {% if data.page < data.pages %}<a href="{{ url_for('results.matches', page=data.page + 1, **keep) }}">Older &rarr;</a>{% endif %}
+    </p>
+    {% endif %}
+    {% else %}
+    <p>No matches found.</p>
+    {% endif %}
+  </section>
+
 {% endblock %}

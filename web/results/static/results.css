@@ -50,3 +50,23 @@
 .rs-narration { text-align: center; font-size: 18px; margin: 8px 0 4px; }
 .rs-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; }
 .rs-page .rs-controls button { padding: 10px 22px; }
+
+body { margin: 0; font-family: Arial, sans-serif; background-color: #e6e6e6; color: #243047; line-height: 1.5; }
+.nav-right { margin-left: auto; }
+
+.auth-form { max-width: 500px; margin-top: 25px; }
+.form-group { display: flex; flex-direction: column; margin-bottom: 20px; }
+.form-group label { font-weight: 600; margin-bottom: 6px; }
+.form-group input{ width: 100%; padding: 12px; font-size: 16px; }
+.form-actions { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+.form-actions a, .form-actions a:visited, .left-col a { color: #0066cc; text-decoration: none; }
+.form-actions button { font-size: 15px; background-color: #7b9669; color: white; border: none; border-radius: 5px; padding: 10px 16px; cursor: pointer; text-decoration: none; font-size: 14px; }
+
+.rs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.card { box-shadow: 0 4px 8px 0 rgba(0,0,0,0.5); transition: 0.3s; width: 300px; height: 100%; }
+.card:hover { box-shadow: 0 12px 24px 0 rgba(0,0,0,0.5); }
+.container { padding: 2px 16px; }
+.card-link { display: block; color: inherit; text-decoration: none; }
+.bot-row { display: flex; gap: 20px; }
+.sliders { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.left-col { flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }

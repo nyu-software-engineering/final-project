@@ -1,0 +1,39 @@
+{% extends "results/base.html" %}
+
+{% block content %}
+
+    <section class="rs-page">
+        <div class="rs-hero">
+            <h1>Bots</h1>
+            <p>Pick your bot from the presets</p>
+        </div>
+        <div class="bot-row">
+            <div class = "left-col">
+                <div class="card">
+                    <img src = "{{ url_for('results.static', filename='images/' + bot.sprite) }}" width = "100%">
+                    <div class="container">
+                        <h4><b>{{ bot.name }}</b></h4>
+                        <p>{{ bot.description }}</p>
+                    </div>
+                </div>
+                <a href = "{{ url_for('results.bots') }}">Back</a>
+            </div>
+            <div class="sliders">
+                {% for slider in bot.sliders %}
+                    <label for="stat">{{ slider.title().replace("_", " ") }}</label>
+                    <input 
+                        type="range" 
+                        id="stat" 
+                        name="stat" 
+                        min="0" 
+                        max="1" 
+                        value= "{{ bot.sliders[slider] }}"
+                        step="0.1"
+                        disabled
+                    >
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

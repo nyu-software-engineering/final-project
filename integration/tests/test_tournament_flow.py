@@ -58,7 +58,11 @@ def web(db):
 def add_bots(db, count):
     ids = []
     for preset in PRESETS[:count]:
-        doc = {"name": preset["name"], "owner": "tester", "sliders": dict(preset["sliders"])}
+        doc = {
+            "name": preset["name"],
+            "owner": "tester",
+            "sliders": dict(preset["sliders"]),
+        }
         ids.append(str(db.bots.insert_one(doc).inserted_id))
     return ids
 

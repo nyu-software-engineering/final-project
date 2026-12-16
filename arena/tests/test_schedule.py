@@ -26,7 +26,14 @@ def test_each_bot_plays_every_other_bot():
 
 
 def test_match_seed_is_tournament_seed_plus_pair_index():
-    assert [match["seed"] for match in schedule(FOUR, 100)] == [100, 101, 102, 103, 104, 105]
+    assert [match["seed"] for match in schedule(FOUR, 100)] == [
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+    ]
 
 
 def test_order_is_fixed():

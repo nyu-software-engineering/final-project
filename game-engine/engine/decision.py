@@ -62,7 +62,11 @@ def decide(view, sliders, rng, trials=50):
     line = max(raise_line(sliders) - edge, need)
     if options["can_raise"] and strength >= line:
         raise_to = raise_size(view, sliders)
-        return "raise", raise_to, f"strength {strength:.2f} over raise line {line:.2f}, raising to {raise_to}"
+        return (
+            "raise",
+            raise_to,
+            f"strength {strength:.2f} over raise line {line:.2f}, raising to {raise_to}",
+        )
     if options["can_raise"] and rng.random() < bluff_chance(view, sliders):
         raise_to = raise_size(view, sliders)
         return (
@@ -71,7 +75,11 @@ def decide(view, sliders, rng, trials=50):
             f"strength {strength:.2f} under raise line {line:.2f}, bluffing to {raise_to}",
         )
     if options["can_check"]:
-        return "check", 0, f"strength {strength:.2f} under raise line {line:.2f}, checking"
+        return (
+            "check",
+            0,
+            f"strength {strength:.2f} under raise line {line:.2f}, checking",
+        )
     if strength >= need:
         return "call", 0, f"strength {strength:.2f} worth the price {need:.2f}, calling"
     return "fold", 0, f"strength {strength:.2f} under {need:.2f}, folding"

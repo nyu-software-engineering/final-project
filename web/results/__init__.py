@@ -1,7 +1,7 @@
 """Results pages: leaderboard, head to head records, match pages and the hand replay viewer"""
 
 from flask import Blueprint, abort, current_app, render_template, request
-
+from bson.objectid import ObjectId
 from . import queries
 from .replay import DEFAULT_STACK, build_replay
 
@@ -18,6 +18,17 @@ def get_db():
     return current_app.config["DB"]
 
 
+@bp.get("/bots")
+def bots():
+    return render_template("results/bots.html", bots=list(get_db().bots.find().sort("name", 1)))
+
+
+@bp.get("/bots/<bot_id>")
+def select_bot(bot_id):
+    bot_id = ObjectId(bot_id)
+    return render_template("results/bot.html", bot=get_db().bots.find_one({"_id": bot_id}))
+
+
 @bp.get("/leaderboard")
 def leaderboard():
     return render_template(
@@ -30,9 +41,7 @@ def leaderboard():
 @bp.get("/head-to-head")
 def head_to_head():
     return render_template(
-        "results/head_to_head.html",
-        **queries.head_to_head(get_db()),
-        active="head_to_head"
+        "results/head_to_head.html", **queries.head_to_head(get_db()), active="head_to_head"
     )
 
 
@@ -66,9 +75,7 @@ def replay(match_id, hand_no):
         abort(404)
 
     names = {p["bot_id"]: p["name"] for p in match["players"]}
-    frames = build_replay(
-        hand, names, current_app.config.get("STARTING_STACK", DEFAULT_STACK)
-    )
+    frames = build_replay(hand, names, current_app.config.get("STARTING_STACK", DEFAULT_STACK))
     numbers = [h["hand_no"] for h in match["hands"]]
     i = numbers.index(hand_no)
     return render_template(
