@@ -30,12 +30,16 @@ def reply(status_code=200, body=None, not_json=False):
 
 @pytest.fixture(name="backend")
 def fixture_backend(monkeypatch):
-    """Record each request as ``(method, path, json)`` and send ``reply``."""
-    backend = SimpleNamespace(reply=reply(200, {}), sent=[])
+    """Record each request as ``(method, path, json)`` and send ``reply``.
+
+    The headers of the last request are kept in ``backend.headers``.
+    """
+    backend = SimpleNamespace(reply=reply(200, {}), sent=[], headers={})
 
     def fake_request(method, url, **kwargs):
         path = "/" + url.split("://", 1)[1].split("/", 1)[1]
         backend.sent.append((method, path, kwargs.get("json")))
+        backend.headers = kwargs.get("headers") or {}
         return backend.reply
 
     monkeypatch.setattr(requests, "request", fake_request)
@@ -43,12 +47,15 @@ def fixture_backend(monkeypatch):
 
 
 def test_create_room(app, backend):
-    """create_room posts the form and returns the room and host id."""
-    backend.reply = reply(201, {"room": ROOM, "participant_id": "host1"})
+    """create_room posts the form and returns the room, host id and key."""
+    backend.reply = reply(
+        201, {"room": ROOM, "participant_id": "host1", "player_key": "secret"}
+    )
     with app.test_request_context():
-        room, host_id = api_client.create_room("Movie night", [35], "Alex")
+        created = api_client.create_room("Movie night", [35], "Alex")
 
-    assert (room, host_id) == (ROOM, "host1")
+    assert created == (ROOM, "host1", "secret")
+    assert "X-Player-Key" not in backend.headers
     assert backend.sent[-1] == (
         "POST",
         "/rooms",
@@ -65,23 +72,22 @@ def test_get_room(app, backend):
 
 
 def test_join_room(app, backend):
-    """join_room posts the player's name."""
-    backend.reply = reply(201, {"room": ROOM, "participant_id": "p2"})
+    """join_room posts the player's name and returns their id and key."""
+    backend.reply = reply(
+        201, {"room": ROOM, "participant_id": "p2", "player_key": "secret2"}
+    )
     with app.test_request_context():
-        assert api_client.join_room("K7Q2MX", "Sam") == (ROOM, "p2")
+        assert api_client.join_room("K7Q2MX", "Sam") == (ROOM, "p2", "secret2")
     assert backend.sent[-1] == ("POST", "/rooms/K7Q2MX/join", {"name": "Sam"})
 
 
 def test_start_room(app, backend):
-    """start_room sends the host's participant id."""
+    """start_room proves it's the host by sending their secret key."""
     backend.reply = reply(200, {"room": ROOM})
     with app.test_request_context():
-        assert api_client.start_room("K7Q2MX", "host1") == ROOM
-    assert backend.sent[-1] == (
-        "POST",
-        "/rooms/K7Q2MX/start",
-        {"participant_id": "host1"},
-    )
+        assert api_client.start_room("K7Q2MX", "secret") == ROOM
+    assert backend.sent[-1] == ("POST", "/rooms/K7Q2MX/start", None)
+    assert backend.headers["X-Player-Key"] == "secret"
 
 
 @pytest.mark.parametrize(
