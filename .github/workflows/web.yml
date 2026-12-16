@@ -27,7 +27,7 @@ jobs:
           cache-dependency-path: web/requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: black --check .
-      - run: pylint app.py results tests --disable=C0116,C0114,R0914,R0913,R0917,W0621,W0613
+      - run: pylint app.py results builder tournaments tests --disable=C0116,C0114,R0914,R0913,R0917,W0621,W0613
       # Justification for each disabled test:
       # C0116 - missing-function-docstring: A self-explainatory function is actually an indicator of good code
       # C0114 - missing-module-docstring: A self-explainatory module is actually an indicator of good code
@@ -36,7 +36,7 @@ jobs:
       # R0917 - too-many-positional-arguments: Disabled because having too many positional arguments in a function is not necessarily an indicator of bad code
       # W0621 - redefined-outer-name: Pytest requires this to be disabled
       # W0613 - unused-argument: Pytest requires this to be disabled
-      - run: python -m pytest --cov=app --cov=results --cov-report=term-missing --cov-fail-under=80
+      - run: python -m pytest --cov=app --cov=results --cov=builder --cov=tournaments --cov-report=term-missing --cov-fail-under=80
 
   build:
     needs: test

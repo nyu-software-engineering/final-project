@@ -1,0 +1,21 @@
+{% extends "results/base.html" %}
+{% block content %}
+<section class="rs-page">
+  <a class="rs-back" href="{{ url_for('builder.bots') }}">&larr; All bots</a>
+  <div class="rs-hero">
+    <h1>{{ bot.name }}</h1>
+    <p>Built by {{ bot.owner }}</p>
+  </div>
+  <table class="rs-table">
+    <tr><th>Slider</th><th class="rs-num">Value</th><th>0 means</th><th>1 means</th></tr>
+    {% for key, low, high in sliders %}
+    <tr>
+      <td>{{ key.replace('_', ' ') | capitalize }}</td>
+      <td class="rs-num">{{ "%.2f" | format(bot.get('sliders', {}).get(key, 0.5)) }}</td>
+      <td class="rs-muted">{{ low }}</td>
+      <td class="rs-muted">{{ high }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}
