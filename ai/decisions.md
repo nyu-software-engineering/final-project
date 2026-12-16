@@ -406,3 +406,39 @@ repository injection to the backend host.
 
 Group Leaderboard and Player Stats in the game header using the existing
 link style. Move the pair below the layer and depth on narrow screens.
+
+## 2026-12-15 — Backend as a separate service
+
+Supervisor `Leslie-Sampaney` chose to run the backend as its own service
+rather than inside the frontend container, so frontend, backend and MongoDB
+are three subsystems that can each have a container and pipeline. Claude Code
+(Opus 5.5) added `backend/app.py` on `feature/backend-service`, which builds
+on `backend/db.py` from `databaseSetUp`. `create_app()` connects through
+`backend/db.py`, creates the session indexes, registers the existing sessions
+blueprint and adds `GET /health`, which returns 200 when MongoDB answers and
+503 when it does not. `python -m backend.app` starts Flask's development
+server on `HOST` and `PORT`, defaulting to 127.0.0.1:5001. No existing file
+changed and no dependency was added.
+
+Until the authentication subsystem exists, the identity provider treats
+every request as signed out, so session routes return 401. It must never read
+an identity from request fields or client headers.
+
+**Alternatives.** Loading the blueprint into the frontend's Flask app is
+simpler, but leaves the backend without its own process, container or
+pipeline. A temporary identity from an environment variable would allow
+local demos but risks reaching production, so it was not added.
+
+**Follow-ups for the team.** The frontend JavaScript fetches
+`/api/sessions/...` from its own origin, so the frontend must forward those
+requests to the backend (or the backend must allow cross-origin requests).
+That change belongs to the frontend owner. Production needs a WSGI server
+such as gunicorn, which is a new dependency for team approval. Dockerfiles,
+compose services and CI follow in later work.
+
+**Verification.** 54 backend tests passed. The trace tool reported 95.1%
+for `backend.app`; the misses are a multi-line signature and the `__main__`
+guard. Black passed and Pylint scored 10.00/10. A live run against
+`mongo:7` in Docker (on host port 27018, because a local MongoDB Windows
+service holds 27017) returned 200 from `/health`, 401 from the session routes
+and 503 from `/health` after MongoDB was stopped. Both indexes were created.
