@@ -1,0 +1,17 @@
+name: digital-descent
+services:
+  frontend:
+    build: ../frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8101:5000"
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8102:5001"
+    environment:
+      PUBLIC_ORIGIN: https://45.55.89.36:8081
+      AUTH_SESSION_KEY: ${AUTH_SESSION_KEY:?required}
+      MONGO_URI: ${MONGO_URI:?required}
+      MONGO_DB_NAME: digital_descent

@@ -8,10 +8,12 @@ seven questions to travel deeper into a computer, from Hardware through Memory
 and Network to the Computer Core. Rarer answers earn more points, and each
 point takes the player another 10 meters down.
 
+**[Play Digital Descent on DigitalOcean](https://45.55.89.36:8081/)**
+
 > **Local setup**
 > Docker Compose starts MongoDB only. You can run the frontend and backend
 > separately. Authenticated gameplay requires shared-origin routing, which
-> is still pending.
+> is configured on the deployed site.
 
 ## Team
 
@@ -37,6 +39,19 @@ To build the images locally from the repository root, use these local tags.
 docker build -t digital-descent-frontend frontend
 docker build -t digital-descent-backend backend
 ```
+
+On DigitalOcean, the `digital-descent` Compose project uses `deploy/compose.yaml`
+with the droplet's `deploy/mongo.yaml` override. Nginx serves HTTPS on port
+8081 and forwards requests to the frontend on `127.0.0.1:8101` and the backend
+on `127.0.0.1:8102`. Lego uses port 443 for certificate renewal. MongoDB stays
+on a private network. Keep `AUTH_SESSION_KEY` outside Git and leave
+`AUTH_LOCAL_DEV` unset. Use disposable accounts for this Flask demo.
+
+After deployment, check that `/` and `/api/auth/session` return 200 over HTTPS
+and that `/api/sessions/stats` returns 401 when signed out. For rollback,
+disable only the game’s Nginx site and port 8081 access, validate Nginx
+before reloading, and stop only `digital-descent`. Preserve its database
+volume and verify HobbyHub still responds.
 
 ## Getting started
 
@@ -179,7 +194,8 @@ python -m flask --app frontend.app run --port 5000
 
 The browser requests `/api/auth/*` and `/api/sessions/*` from the same origin
 as the pages. Running the two servers on separate ports lets you preview the
-pages, but login, gameplay, and live data require the pending routing setup.
+pages. On DigitalOcean, Nginx routes `/api/*` to the backend and pages and
+static files to the frontend under one HTTPS origin.
 
 Registration accepts public usernames of 3–24 ASCII letters, digits, or
 underscores and passwords of 15–128 characters. Usernames appear on the leaderboard.
@@ -222,9 +238,7 @@ node --test frontend/tests/*.test.js
 ## Pending release steps
 
 - Publish both Docker Hub image links and add the frontend and backend CI/CD badges.
-- Route `/api/*` to the backend and pages and static files to the frontend under one origin.
 - Document full application startup and verify from a fresh clone that a player can sign in, finish a game, and see the saved score.
-- Add the public DigitalOcean URL and access instructions.
 
 ## AI usage report
 
