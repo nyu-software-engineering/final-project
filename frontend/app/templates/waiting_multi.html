@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Waiting · {{ room.room_name }} · Popcorn{% endblock %}
+ 
+{% block styles %}
+  {# Reload every 3 seconds so progress updates and the page moves on. #}
+  <meta http-equiv="refresh" content="3">
+{% endblock %}
+ 
+{% block content %}
+<h1>{{ room.room_name }}</h1>
+ 
+{% if you_finished %}
+  <h2>You're done!</h2>
+{% else %}
+  <h2>Still picking…</h2>
+{% endif %}
+{% set noun = "person" if still_playing == 1 else "people" %}
+<p>Waiting on {{ still_playing }} more {{ noun }} to finish.</p>
+ 
+<ul class="progress-list">
+  {% for player in players %}
+    <li>
+      <span class="player-name">
+        {{ player.name }}{% if player.is_you %} (you){% endif %}{% if player.is_host %} · host{% endif %}
+      </span>
+      {% if player.finished %}
+        <span class="player-status">Done ✓</span>
+      {% else %}
+        <progress value="{{ player.rounds_completed }}" max="{{ total_rounds }}"
+                  aria-label="{{ player.name }}'s progress"></progress>
+        <span class="player-status">{{ player.rounds_completed }} of {{ total_rounds }} rounds</span>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

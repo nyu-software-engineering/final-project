@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Tonight's movie · {{ room.room_name }} · Popcorn{% endblock %}
+
+{% block content %}
+<h1>Tonight you're watching…</h1>
+
+{% with movie=result.winner %}{% include "_movie_card.html" %}{% endwith %}
+
+{% set people = "person" if result.total_participants == 1 else "people" %}
+<p class="result-votes">Picked by {{ host_name }}.</p>
+<p class="result-votes">
+  {{ result.vote_count }} of {{ result.total_participants }} {{ people }} ended up with it: {{ result.selected_by | join(", ") }}.
+</p>
+
+<p>
+  <a href="{{ url_for('multi.start') }}">Play again</a>
+  ·
+  <a href="/">Home</a>
+</p>
+{% endblock %}

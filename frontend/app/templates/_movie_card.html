@@ -1,0 +1,23 @@
+{#
+    One movie's details. Reusable on any page:
+      {% with movie=some_movie %}{% include "_movie_card.html" %}{% endwith %}
+    Uses the movie fields from the backend: title, poster_url, release_year,
+    rating and overview. Any of them except title can be missing.
+#}
+<article class="movie-card">
+    {% if movie.poster_url %}
+        <img class="movie-poster" src="{{ movie.poster_url }}"
+            alt="Poster for {{ movie.title }}" loading="lazy">
+    {% else %}
+        <div class="movie-poster movie-poster-missing" aria-hidden="true">🎬</div>
+    {% endif %}
+        <h3 class="movie-title">
+        {{ movie.title }}{% if movie.release_year %} <span class="movie-year">({{ movie.release_year }})</span>{% endif %}
+        </h3>
+    {% if movie.rating %}
+        <p class="movie-rating">★ {{ "%.1f" | format(movie.rating) }}</p>
+    {% endif %}
+    {% if movie.overview %}
+        <p class="movie-overview">{{ movie.overview }}</p>
+    {% endif %}
+</article>

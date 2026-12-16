@@ -2,12 +2,6 @@
 {% block title %}Start a party room · Popcorn{% endblock %}
  
 {% block content %}
-{% if created %}
-    {# Temporary confirmation until the lobby page exists. #}
-    <h1>{{ room_name }}</h1>
-    <p>Genres: {{ picked_names | join(", ") }}</p>
- 
-{% else %}
     <h1>Start a party room</h1>
  
 {% if error %}
@@ -15,10 +9,15 @@
 {% endif %}
  
 <form method="post">
-        <label for="room_name">Party room name</label>
-        <input id="room_name" type="text" name="room_name"
-            value="{{ room_name }}" maxlength="40" required
-            placeholder="Friday movie night">
+    <label for="room_name">Party room name</label>
+    <input id="room_name" type="text" name="room_name"
+        value="{{ room_name }}" maxlength="40" required
+        placeholder="Friday movie night">
+
+    <label for="host_name">Your name</label>
+    <input id="host_name" type="text" name="host_name"
+        value="{{ host_name }}" maxlength="32" required
+        placeholder="Alex">
  
     <fieldset>
         <legend>Pick genres</legend>
@@ -33,5 +32,4 @@
  
     <button type="submit">Create room</button>
 </form>
-{% endif %}
 {% endblock %}
