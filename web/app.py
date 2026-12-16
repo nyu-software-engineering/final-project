@@ -2,7 +2,6 @@ import os
 from pymongo import MongoClient
 from flask import Flask, render_template, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
-from jinja2 import DictLoader
 from results import bp
 from results.presets import PRESETS
 

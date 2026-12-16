@@ -1,8 +1,8 @@
 """Results pages: leaderboard, head to head records, match pages and the hand replay viewer"""
 
 from flask import Blueprint, abort, current_app, render_template, request
-from . import queries
 from bson.objectid import ObjectId
+from . import queries
 from .replay import DEFAULT_STACK, build_replay
 
 bp = Blueprint(
