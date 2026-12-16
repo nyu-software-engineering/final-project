@@ -17,10 +17,11 @@ import secrets
 from datetime import UTC, datetime
 
 from app.db import get_db
-from app.matchup.algorithm import TOTAL_ROUNDS, get_current_matchup, initialize_game
-from app.movies import get_movie, get_movie_pool
-from app.profile import get_excluded_ids, mark_seen
+from app.matchup.algorithm import TOTAL_ROUNDS, initialize_game
 from app.matchup.results import get_singleplayer_result
+from app.movies import get_movie_pool
+from app.profile import get_excluded_ids, mark_seen
+from app.sessions import gameplay
 
 # need to est mode for every singleplayer session
 MODE = "single"
@@ -101,14 +102,46 @@ def public_session(session):
         "session_id": session["session_id"],
         "mode": session["mode"],
         "genre_ids": session["genre_ids"],
-        "rounds_completed": state["rounds_completed"],
-        "total_rounds": state["total_rounds"],
         "completed": state["completed"],
     }
     if state["completed"]:
         # only possible once the game is over or it raises exception
         response["result"] = get_singleplayer_result(state)
     else:
-        matchup_ids = get_current_matchup(state)
-        response["matchup"] = [get_movie(movie_id) for movie_id in matchup_ids]
+        response["matchup"] = gameplay.matchup_view(state)
     return response
+
+
+# load a session based on the id
+def get_session(session_id):
+    """Return the stored session, or raise ``SessionNotFound``."""
+    session = get_db().sessions.find_one({"session_id": str(session_id), "mode": MODE})
+    if session is None:
+        raise SessionNotFound("No session has that id")
+    return session
+
+
+def vote(session_id, movie_id, round_number):
+    """Record the player's pick and return the next matchup or the result."""
+    session = get_session(session_id)
+    state = session["state"]
+    previous_rounds = state["rounds_completed"]
+
+    # raises a GameplayError (400/409) if the pick isn't allowed
+    new_state = gameplay.play(state, movie_id, round_number)
+
+    changes = {"state": new_state}
+    if new_state["completed"]:
+        changes["completed_at"] = datetime.now(UTC)
+
+    # save before building the response, so a refresh always finds the final state
+    # the rounds check stops two requests from both counting
+    saved = get_db().sessions.update_one(
+        {"_id": session["_id"], "state.rounds_completed": previous_rounds},
+        {"$set": changes},
+    )
+    if saved.modified_count == 0:
+        raise SessionConflict("That round was already answered")
+
+    session["state"] = new_state
+    return public_session(session)
