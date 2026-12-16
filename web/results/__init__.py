@@ -20,13 +20,18 @@ def get_db():
 
 @bp.get("/bots")
 def bots():
-    return render_template("results/bots.html", bots=list(get_db().bots.find().sort("name", 1)))
+    presets = get_db().bots.find({"sprite": {"$exists": True}}).sort("name", 1)
+    return render_template("results/bots.html", bots=list(presets))
 
 
 @bp.get("/bots/<bot_id>")
 def select_bot(bot_id):
-    bot_id = ObjectId(bot_id)
-    return render_template("results/bot.html", bot=get_db().bots.find_one({"_id": bot_id}))
+    if not ObjectId.is_valid(bot_id):
+        abort(404)
+    bot = get_db().bots.find_one({"_id": ObjectId(bot_id)})
+    if bot is None:
+        abort(404)
+    return render_template("results/bot.html", bot=bot)
 
 
 @bp.get("/leaderboard")

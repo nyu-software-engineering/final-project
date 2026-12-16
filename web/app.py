@@ -9,7 +9,7 @@ from results.presets import PRESETS
 def seed_presets(db):
     for p in PRESETS:
         db.bots.update_one(
-            {"name": p["name"]},
+            {"name": p["name"], "owner": None},
             {
                 "$set": {
                     "description": p["description"],
@@ -31,8 +31,7 @@ def create_app(db=None):
         client = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017"))
         db = client[os.getenv("MONGO_DBNAME", "poker_arena")]
 
-    db.bots.create_index("name", unique=True)
-    db.entries.create_index([("tournament_id", 1), ("bot_id", 1)], unique=True)
+    db.bots.create_index([("owner", 1), ("name", 1)], unique=True)
     seed_presets(db)
 
     app.config.update(TESTING=False, DB=db)
