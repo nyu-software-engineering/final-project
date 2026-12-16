@@ -1,10 +1,5 @@
-# Final Project
-
-An exercise to put to practice software development teamwork, subsystem communication, containers, deployment, and CI/CD pipelines. See [instructions](./instructions.md) for details.
-
-<!-- TODO: badge URLs assume the subsystem workflows are named game-logic.yml and web-app.yml; update if they're named differently -->
-[![Game Logic CI/CD](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/game-logic.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/game-logic.yml)
-[![Web App CI/CD](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/web-app.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/web-app.yml)
+[![Game Logic CI](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/game-logic-ci.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/game-logic-ci.yml)
+[![Web App CI](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/web-app-ci.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/web-app-ci.yml)
 [![Lint](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/lint.yml/badge.svg)](https://github.com/software-students-fall2026/final-project-durable-dinos/actions/workflows/lint.yml)
 
 # Durable Dinos Farm 🌱🐛
