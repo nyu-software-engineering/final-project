@@ -573,8 +573,42 @@ guard. Black passed and Pylint scored 10.00/10. A live run against
 service holds 27017) returned 200 from `/health`, 401 from the session routes
 and 503 from `/health` after MongoDB was stopped. Both indexes were created.
 
+
+## 2026-12-15 — Dockerfiles for backend and frontend
+
+Supervisor `Leslie-Sampaney` asked Claude Code (Opus 5.5) for the custom
+subsystems' containers and confirmed deployment will be on DigitalOcean.
+On `feature/docker`, built from `feature/backend-service`, `backend/Dockerfile`
+and `frontend/Dockerfile` use `python:3.13-slim`. They install each
+subsystem's own `requirements.txt` before copying code, so dependency layers
+are cached, and run as a non-root user. Each `.dockerignore` keeps `.env`
+files, caches and the frontend tests out of the images. The backend is copied
+as the `backend` package because it uses relative imports. Both containers
+listen on `0.0.0.0` at `$PORT`, which DigitalOcean App Platform sets, with
+defaults of 5001 for the backend and 5000 for the frontend. Docker health
+checks call the backend's `/health` and the frontend's `/`. Images are built
+for amd64, which DigitalOcean runs. No existing file changed.
+
+**Alternatives.** Gunicorn is the production server, but it is a new
+dependency in two teammates' `requirements.txt` files, so the containers run
+Flask's development server until the team approves it. The swap is a
+one-line `CMD` change. The backend fails fast if MongoDB is unreachable at
+startup instead of retrying in code. The platform or compose restart policy
+restarts it.
+
+**Verification.** Both images built: backend 197 MB, frontend 184 MB, amd64,
+running as `appuser`, containing only app files. With `PORT=8080` and the
+compose MongoDB on a shared Docker network, both containers became healthy.
+The backend returned 200 from `/health` and 401 from `POST /api/sessions`.
+The frontend returned 200 for `/`, `/login`, `/leaderboard`, `/player-stats`
+and a static stylesheet. With MongoDB stopped, `/health` returned 503. A
+backend started without MongoDB exited with `ServerSelectionTimeoutError`
+after 5 seconds. Test containers, images and the throwaway database were
+removed.
+
 **Restoration note.** Merging `main` through GitHub's conflict editor kept
-only `main`'s side of this file, so the two entries above were dropped: the
-first in PR #7's merge `c4b28a6`, the second in this branch's merge `0dc1b0a`.
-They are restored unchanged from commits `6555d6e` and `14066f3`. When
+only `main`'s side of this file, so the three entries above were dropped: the
+first in PR #7's merge `c4b28a6`, the second in this branch's merge `0dc1b0a`
+and the third in `feature/docker`'s merge `772c526`, merged as PR #14. They are
+restored unchanged from commits `6555d6e`, `14066f3` and `0280731`. When
 resolving conflicts in this file, keep both sides' entries.
