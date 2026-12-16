@@ -5,6 +5,7 @@
 Docker Hub:
 [Web](https://hub.docker.com/r/thenice28/poker-game-web)
 [Engine](https://hub.docker.com/r/thenice28/poker-game-engine)
+[Arena](https://hub.docker.com/r/thenice28/poker-arena)
 
 A poker bot arena simulator. Each bot plays against other bots, and the results are displayed in a web UI.
 

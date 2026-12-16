@@ -53,6 +53,8 @@ services:
         condition: service_healthy
       engine:
         condition: service_started
+    links:
+      - mongo:mongo
     restart: unless-stopped
     develop:
       watch:
