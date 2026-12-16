@@ -36,3 +36,42 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t web-app .
+      
+  deliver-and-deploy:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: web-app
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/durable-dinos-web-app:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/durable-dinos-web-app:${{ github.sha }}
+
+      - name: Deploy to Digital Ocean
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: ${{ secrets.DROPLET_USER }}
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          script: |
+            cd /opt/durable-dinos
+            docker compose pull web-app
+            docker compose up -d web-app
+            docker image prune -f
