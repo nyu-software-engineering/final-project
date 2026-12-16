@@ -13,7 +13,7 @@ def hardware():
 
 @app.get("/login")
 def login():
-    """Display the system entrance preview without collecting credentials."""
+    """Render the sign-in and registration interface."""
     return render_template("login.html")
 
 

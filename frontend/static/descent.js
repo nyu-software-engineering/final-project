@@ -37,7 +37,7 @@ let showingAward = false;
 
 const turns = scene.querySelector("#turns");
 let completed = 0;
-points.max = settings.previewMaxPoints;
+if (points) points.max = settings.previewMaxPoints;
 
 const pixelsPerMeter = 1.2;
 const readingMs = 2200;
@@ -67,6 +67,7 @@ function gameOver() {
 
 function updatePreview() {
   turns.textContent = completed + "/" + settings.questions;
+  if (!preview) return;
   const done = gameOver();
   preview.disabled = moving || showingAward || done;
   points.disabled = moving || showingAward || done;
@@ -127,7 +128,7 @@ function descend(meters, earned = meters / settings.metersPerPoint) {
   return true;
 }
 
-function animateDescent(meters, earned) {
+function animateDescent(meters, earned, onFinish) {
   meters = Math.min(meters, settings.maxDepth - depth);
   moving = true;
   updatePreview();
@@ -163,6 +164,7 @@ function animateDescent(meters, earned) {
     } else {
       moving = false;
       updatePreview();
+      onFinish?.();
     }
   }
 
@@ -176,7 +178,7 @@ function descendForPoints(earned) {
 }
 
 // Present an already-earned award. The preview also accepts custom distances.
-function showAward(earned) {
+function showAward(earned, onFinish) {
   if (moving || showingAward || gameOver() || !Number.isSafeInteger(earned) || earned < 0) return false;
   completed++;
   const category = settings.categories.find(item => item.points === earned);
@@ -192,13 +194,27 @@ function showAward(earned) {
   setTimeout(() => {
     award.textContent = "";
     showingAward = false;
-    if (earned) animateDescent(Math.round(earned * settings.metersPerPoint), earned);
-    else updatePreview();
+    if (earned) animateDescent(Math.round(earned * settings.metersPerPoint), earned, onFinish);
+    else {
+      updatePreview();
+      onFinish?.();
+    }
   }, settings.feedbackMs);
   return true;
 }
 
-preview.addEventListener("click", () => {
+preview?.addEventListener("click", () => {
   if (preview.disabled || !points.reportValidity()) return;
   showAward(points.valueAsNumber);
 });
+
+// On reload, paint the saved position without replaying settled turns.
+function restoreDescent(state) {
+  completed = state.completed_turns;
+  depth = state.total_score * settings.metersPerPoint;
+  if (state.turns.some(turn => settings.categories.some(c => c.gold && c.points === turn.points))) {
+    scene.classList.add("root-glow");
+  }
+  renderDepth();
+  updatePreview();
+}

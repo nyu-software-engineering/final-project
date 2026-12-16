@@ -511,3 +511,218 @@ from cached wheels using the unchanged backend requirements. All 51 backend
 tests passed there; coverage.py counted 289 statements and 74 branches, all
 covered. All 15 engine tests also passed on Python 3.10. Black passed and
 Pylint scored the engine and its tests 10.00/10.
+
+## 2026-12-15 — Dynamic question panel with local fixtures
+
+Supervisor `nonyembaezue` approved installing the declared backend requirements
+in the isolated environment and preparing the interface before gameplay HTTP
+handlers are available. Cached wheels supplied PyMongo and dnspython. The
+baseline passed 73 Python tests, 104 subtests and 31 Node tests.
+
+The existing homepage loads the panel after the entrance animation. Two
+labeled samples exercise the engine's OpenRound and Receipt fields without
+copying answer keys or predicting API routes. The panel submits only the
+issued turn ID and text to a local fixture. It displays the receipt total
+directly. Manual sample navigation keeps the descent preview independent.
+The timer uses an absolute deadline. Expiry locks input and offers a local
+replay without assigning points. Live timeout resolution and progression
+will require the backend and coordination with the animation owner.
+
+After implementation, 73 Python tests, 104 subtests and 35 Node tests
+passed. Python statement coverage was 100% across the frontend app and
+backend. Node reported 100% line coverage for question.js and 97.78%
+branch coverage. Node omitted leaderboard.js from the coverage report.
+Frontend Black and Pylint passed. A separate check passed serialized
+Python OpenRound and Receipt values through the JavaScript panel.
+
+## 2026-12-15 — Persistent turn deadlines
+
+Supervisor `nonyembaezue` approved a MongoDeadlineStore implementing the
+existing DeadlineStore protocol with a separate `turn_deadlines` collection.
+An in-memory timer would lose deadlines across workers and restarts. Using
+the engine-issued turn ID as MongoDB's unique document ID and an atomic
+`$setOnInsert` preserves the first deadline without changing session documents.
+The adapter returns the stored UTC timestamp at BSON millisecond precision.
+On duplicate key it reads the winner from the primary. Missing winners and
+storage failures propagate so the engine cannot grant an unconfirmed extension.
+
+Nine unit tests passed, including an eight-worker simulation, real BSON
+conversion and reopening through a fresh PlayerGame and store. The regression
+run passed 82 Python tests, 104 subtests and 35 Node tests. Python coverage
+was 100% including branches. Black passed on 24 files. Pylint scored the two
+new files 10/10 and the full project 9.98/10 due to two existing R0801
+findings in the leaderboard and player statistics tests.
+
+The opt-in live test uses a unique local database, races eight workers and
+checks a fresh client before cleanup. Local socket and Docker access were
+blocked, so live MongoDB concurrency and persistence remain unverified.
+With local MongoDB running, use
+`RUN_DEADLINE_MONGO=1 .venv/bin/python -m pytest tests/test_deadline_store.py`.
+
+## 2026-12-15 — Human verification of MongoDB deadlines
+
+Supervisor `nonyembaezue` ran the command above independently in the VS Code
+terminal against local MongoDB on port 27017. All 10 tests passed in 0.18s,
+including the isolated eight-worker race and read through a new client.
+This resolves the live verification limitation recorded above.
+
+## 2026-12-15 — Authenticated gameplay HTTP blueprint
+
+Supervisor `nonyembaezue` approved round opening and answer submission under
+`/api/sessions`. The existing session blueprint rejects nonempty JSON
+objects, so a separate gameplay blueprint accepts the engine's payloads.
+It requires an injected identity callback on every request. PlayerGame
+uses the authenticated owner and shared stores for access checks, deadlines,
+scoring, replay and completion. Only the tests supply simulated identities.
+Production registration remains a separate task.
+
+The handlers serialize rounds and receipts, mark responses private and
+non-cacheable, and return the same 404 for foreign and missing sessions.
+An unresolved storage conflict or unconfirmed write returns 503 so callers
+can retry the same turn without assuming an award.
+
+All nine new HTTP tests passed with the real engine, SessionRepository and
+MongoDeadlineStore over mock collections. Regression results were 91 Python
+tests and 104 subtests passed, 35 Node tests passed, and 100% Python statement
+and branch coverage. The optional live test was skipped by default. A separate
+agent rerun failed at the localhost permission check before database access.
+The supervisor's successful live run above remains the database evidence.
+Black passed on 26 files. Pylint scored the new files 10/10 and the project
+9.99/10 with two pre-existing duplicate-code findings in the leaderboard
+and player statistics tests. Docker and deployment remain teammate-owned.
+
+## 2026-12-15 — Backend application factory and registration
+
+Supervisor `nonyembaezue` approved assembling both blueprints in a backend
+Flask factory. Each factory call requires a trusted identity callback before
+opening MongoDB. Both blueprints use that same callback on every request
+and share one SessionRepository. MongoDeadlineStore uses the turn_deadlines
+collection from the same database. Production authentication remains pending.
+
+The factory reuses db.connect and db.sessions_collection so the existing
+connection settings and indexes apply. Creating the app once per worker
+keeps the client pool across requests. A factory-owned client closes on
+startup failure, app disposal or normal process exit. A caller injecting
+a database retains responsibility for closing its client.
+
+Five factory tests checked registration, signed-out access to all seven
+endpoints, a turn across both blueprints and client lifetime using test
+identities and mock collections. The full default suite passed 96 Python
+tests, 111 subtests and 35 Node tests. The opt-in live deadline test was
+skipped. Python statement and branch coverage reached 100%. Black passed
+on 28 files. Pylint scored the new files 10/10 and the project 9.99/10
+with the two existing duplicate-code findings in the ranking and stats tests.
+
+## 2026-12-15 — Seven-round HTTP verification
+
+Supervisor `nonyembaezue` approved testing the registered backend through
+Flask's HTTP test client. One scenario runs against collection doubles and
+an opt-in, uniquely named local database. It uses generated test identities,
+reopens rounds, expires round six, retries each turn with a changed answer,
+and verifies seven recorded turns, a 600-point win, history, statistics,
+rankings and private access. The live variant waits for the real deadline
+and removes its database after testing.
+
+The simulated run passed. Localhost access failed at the live MongoDB ping
+before database creation. The earlier human deadline-store check did not
+exercise this game. Run the new check from a terminal with MongoDB access:
+
+```sh
+RUN_GAME_MONGO=1 .venv/bin/python -m pytest tests/test_game_integration.py -v
+```
+
+Default regression results were 97 Python tests and 111 subtests passed,
+two opt-in MongoDB tests skipped, and 35 Node tests passed. Python statement
+and branch coverage was 100%. Black passed on 29 files. Pylint scored the
+new test 10/10 and the project 9.99/10 with two existing R0801 findings.
+
+### Authentication configuration proposal awaiting approval
+
+Keep the System Access page on the frontend and verify identity in the
+backend through the shared current_user_id callback. Prefer revocable
+server-side sessions over browser-held identity claims. No provider was
+found in this checkout. Authentication is still unimplemented.
+
+The deployment owner would route /api/* to the backend and page requests
+to the frontend on one HTTPS origin. Preserve cookies, Set-Cookie, Origin
+and X-CSRF-Token, and disable caching of private responses. Configure
+PUBLIC_ORIGIN and MONGO_DB_NAME. Supply MONGO_URI and a high-entropy
+AUTH_SESSION_KEY through backend-only runtime environment variables.
+Humans configure production secrets. No secret values belong in the
+frontend, images, logs or repository. Proposed limits are 30 minutes idle
+and eight hours absolute. No deployment or networking files changed.
+
+## 2026-12-15 — Account and session authentication
+
+Supervisor `nonyembaezue` approved Tasks 5A–5F together. The backend now
+uses the declared argon2-cffi dependency for Argon2id password hashes.
+The users collection uses unique lowercase public handles as document IDs
+to match the existing leaderboard. Registration reserves handles already
+attached to game records so a new account cannot inherit another player's
+history. The login form explains that handles are public.
+
+The existing identity callback reads a verified MongoDB session. Revocable
+server records support logout across workers and enforce 30 minutes idle
+and eight hours absolute independently of TTL cleanup. Session identifiers
+rotate after registration or login. A keyed digest binds CSRF protection
+to the current cookie, including before login. All writes require the
+configured origin and CSRF header. Login and registration share throttling.
+Only explicit local development permits HTTP on loopback. The Hardware
+page uses same-origin requests and Start Descent rechecks sign-in before
+the existing animation. Gameplay fixtures remain independent of auth.
+
+See [authentication configuration](../backend/AUTHENTICATION.md) for the
+database, secret provisioning, local launcher and deployment handoff.
+The deployment owner retains Docker and networking configuration.
+
+PyPI DNS failed in the agent environment, so real Argon2id and live
+MongoDB authentication verification are pending. The production factory
+fails closed without the package. The tests used an isolated password
+double and simulated MongoDB collections to check registration, login,
+logout, expiration, CSRF, gameplay and owner separation. No credential
+or session values were included in the report.
+
+Regression checks passed 107 Python and 40 JavaScript tests plus 111 Python
+subtests. Four checks skipped (Argon2id and three live MongoDB tests).
+Coverage with branches reached 99% for backend Python and 100% for the
+frontend Flask app. Node reported 100% lines and 96.63% branches on the
+instrumented scripts, excluding leaderboard.js. Black passed on 33 files.
+Pylint scored the authentication changes 10/10 and all Python files 9.99/10
+with the two existing R0801 findings.
+
+### 2026-12-15 — Authenticated Digital Descent gameplay
+
+Approved by nonyembaezue and implemented with Codex on frontend-integration.
+The existing login check supplies the in-memory CSRF proof for same-origin
+session and gameplay writes. The production page no longer offers sample
+questions or manual point controls. The server selects prompts, settles
+timeouts and supplies all awards and outcomes. Reopening the same round
+after expiry or an uncertain answer response avoids a second submission.
+
+The existing award animation signals completion before the next round opens.
+Saved turns restore depth and gold directly. Only the game ID goes into the
+current browser history entry so reloads recover server progress without
+storing credentials or duplicating score logic. Returning home via the game
+button clears that entry. Final results link to the existing rankings and
+player statistics. Docker, deployment and networking remain teammate-owned.
+
+The authenticated Flask test completed seven rounds with 610 points and
+verified history, stats, leaderboard and cross-player denial. A separate
+seven-round test included expiry and duplicate submissions. Both used
+collection doubles. Python passed 108 tests and 111 subtests. Three live
+MongoDB tests were skipped because loopback access was denied. Backend
+coverage was 99% and Flask frontend coverage 100% including branches.
+All 41 Node tests passed with 100% line and 95.45% branch coverage.
+Black passed on 33 files. Pylint scored 10/10 on the changed Python tests
+and 9.99/10 overall, below the configured 10 due to two existing R0801
+reports in leaderboard and player stats tests. Chrome and live database
+verification remain pending. See backend/AUTHENTICATION.md for local steps.
+
+### 2026-12-15 — Human verification before submission
+
+@nonyembaezue independently ran the live MongoDB regression tests and
+manually verified the application in Chrome. The supervisor reported that
+all checks passed, including registration, login, logout, seven-round
+gameplay, scoring, descent animation, question expiration, refresh recovery,
+final results, the leaderboard and player statistics. This resolves the
+pending live database and browser checks recorded above.

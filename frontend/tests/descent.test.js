@@ -343,3 +343,21 @@ test("invalid control entries leave feedback, turns and depth untouched", () => 
     assert.ok(!award.textContent);
   }
 });
+
+test("saved depth skips replay and progression waits for feedback and motion", () => {
+  const { context, counter, tick, finishAward } = setup();
+  context.restoreDescent({completed_turns: 2, total_score: 185, turns: [{points:100}, {points:85}]});
+  assert.equal(counter.textContent, "1850");
+  let finished = 0;
+  context.showAward(10, () => finished++);
+  finishAward();
+  tick(0);
+  assert.equal(finished, 0);
+  tick(12000);
+  assert.equal(counter.textContent, "1950");
+  assert.equal(finished, 1);
+  context.showAward(0, () => finished++);
+  assert.equal(finished, 1);
+  finishAward();
+  assert.equal(finished, 2);
+});

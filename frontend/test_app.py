@@ -36,8 +36,9 @@ def test_descent_script():
         assert b"function showAward(" in script.data
 
 
-def test_points_input():
-    """Declare a required nonnegative integer input for preview awards."""
+def test_no_manual_awards():
+    """The gameplay page accepts answers only."""
     page = app.test_client().get("/").get_data(as_text=True)
-    assert '<input id="points" type="number" min="0" required' in page
-    assert '<button id="preview">' in page
+    assert 'id="points"' not in page
+    assert 'id="preview"' not in page
+    assert 'id="answer"' in page

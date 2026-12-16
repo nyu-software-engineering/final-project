@@ -65,15 +65,27 @@
   text-transform: uppercase;
 }
 
-.login details {
-  background: #020e0c;
-  border: 1px dashed #55ea92;
-  text-align: left;
-  font-size: 16px;
-  line-height: 1.5;
+.login form { text-align: left; }
+.login label, .login #auth-status { font-size: 16px; }
+.login small {
+  font: 14px/1.4 "Courier New", monospace;
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 5px 0 16px;
 }
-
-.login summary { cursor: pointer; padding: 12px; }
-.login summary:hover { background: #11452e; }
-.login summary:focus-visible { outline: 2px solid #edfff5; outline-offset: 4px; }
-.login details p { margin: 0; padding: 12px; font-weight: normal; }
+.login input, .login button {
+  font: bold 16px "Courier New", monospace;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  color: #edfff5;
+  background: #020e0c;
+  border: 1px solid #347959;
+}
+.login button { color: #a2ffbf; cursor: pointer; }
+.login #enter { background: #11452e; border-color: #55ea92; }
+.login button:hover { box-shadow: 0 0 10px #44ff8955; }
+.login button:disabled { opacity: .6; cursor: wait; }
+.login a { color: #72ffac; font-size: 16px; }
+.login :focus-visible { outline: 2px solid #edfff5; outline-offset: 3px; }
