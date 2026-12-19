@@ -27,8 +27,8 @@ point takes the player another 10 meters down.
 
 | Component | Purpose | Docker Hub |
 | --- | --- | --- |
-| [Frontend](./frontend/) · [Dockerfile](./frontend/Dockerfile) | Flask serves the game, login, leaderboard, and player statistics pages on port 5000. | Image link pending |
-| [Backend](./backend/) · [Dockerfile](./backend/Dockerfile) | The Flask API handles authentication, gameplay, scores, and rankings on port 5001. | Image link pending |
+| [Frontend](./frontend/) · [Dockerfile](./frontend/Dockerfile) | Flask serves the game, login, leaderboard, and player statistics pages on port 5000. | [lesliesampaney/cs-krillion-frontend](https://hub.docker.com/r/lesliesampaney/cs-krillion-frontend) |
+| [Backend](./backend/) · [Dockerfile](./backend/Dockerfile) | The Flask API handles authentication, gameplay, scores, and rankings on port 5001. | [lesliesampaney/cs-krillion-backend](https://hub.docker.com/r/lesliesampaney/cs-krillion-backend) |
 | [MongoDB](./docker-compose.yml) | PyMongo stores accounts, login sessions, game sessions, and turn deadlines in MongoDB. | [Official MongoDB image](https://hub.docker.com/_/mongo) · `mongo:7` |
 
 Both Dockerfiles use `python:3.13-slim`, run as a non-root user, and accept
